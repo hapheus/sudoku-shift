@@ -2385,7 +2385,7 @@ input:focus-visible {
     flex-direction: column;
     gap: 0.2rem;
     min-width: 0;
-    flex: 1 1 200px;
+    flex: 1 1 120px;
 }
 
 .settings-guide-row__title {
@@ -2407,6 +2407,9 @@ input:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
+    margin-left: auto;
+    flex: none;
+    white-space: nowrap;
 }
 
 .settings-language {
