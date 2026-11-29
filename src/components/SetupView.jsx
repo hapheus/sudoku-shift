@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from 'framework7-react';
 import { APP_STORE_URL, getPlayStoreUrl } from '../utils/app-routing.js';
+import { IconCompass, IconX } from './AppIcons.jsx';
 import { DifficultySelector } from './DifficultySelector.jsx';
 import { VariantSelector } from './VariantSelector.jsx';
 
@@ -8,21 +9,25 @@ const APPLE_LOGO_PATH = 'M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.
 const PLAY_STORE_LOGO_PATH = 'M3.609 1.814L13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.34V3.154c0-.517.224-.998.609-1.34zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z';
 
 export function SetupView({
+    hidden = false,
     variant,
     difficulty,
     canResumeGame,
     isNativeApp,
     landscapeArtwork = null,
+    showTutorialHint = false,
     onVariantChange,
     onDifficultyChange,
     onPlay,
     onResume,
+    onOpenTutorial = null,
+    onDismissTutorialHint = null,
     onOpenLegalPage,
     messages,
 }) {
     const playStoreUrl = getPlayStoreUrl();
     return (
-        <section id="play-setup" className="play-setup split-layout" aria-label={messages.setupTitle}>
+        <section hidden={hidden} id="play-setup" className="play-setup split-layout" aria-label={messages.setupTitle}>
             <div className="split-region split-region--primary">
                 <header className="play-setup__header f7-large-header">
                     <h1 className="play-setup__title">{messages.gameTitle}</h1>
@@ -30,6 +35,42 @@ export function SetupView({
                         <p className="play-setup__tagline">{messages.splashTagline}</p>
                     )}
                 </header>
+                {showTutorialHint && onOpenTutorial && (
+                    <aside
+                        id="setup-tutorial-nudge"
+                        className="tutorial-nudge"
+                        aria-label={messages.tutorialNudgeTitle}
+                    >
+                        <span className="tutorial-nudge__icon" aria-hidden="true">
+                            <IconCompass className="tutorial-icon" />
+                        </span>
+                        <div className="tutorial-nudge__copy">
+                            <p className="tutorial-nudge__title">{messages.tutorialNudgeTitle}</p>
+                            <p className="tutorial-nudge__desc">{messages.tutorialNudgeDesc}</p>
+                        </div>
+                        <div className="tutorial-nudge__actions">
+                            <button
+                                type="button"
+                                id="setup-tutorial-nudge-open"
+                                className="tutorial-nudge__cta"
+                                onClick={onOpenTutorial}
+                            >
+                                {messages.tutorialNudgeAction}
+                            </button>
+                            {onDismissTutorialHint && (
+                                <button
+                                    type="button"
+                                    id="setup-tutorial-nudge-dismiss"
+                                    className="tutorial-nudge__dismiss"
+                                    aria-label={messages.tutorialNudgeDismiss}
+                                    onClick={onDismissTutorialHint}
+                                >
+                                    <IconX className="tutorial-icon tutorial-icon--sm" />
+                                </button>
+                            )}
+                        </div>
+                    </aside>
+                )}
                 {landscapeArtwork && (
                     <div className="setup-enamel-tray" aria-hidden="true">
                         <img
@@ -77,6 +118,17 @@ export function SetupView({
                         >
                             {messages.resumePuzzle}
                         </Button>
+                    )}
+                    {onOpenTutorial && !showTutorialHint && (
+                        <button
+                            type="button"
+                            id="setup-tutorial-btn"
+                            className="setup-tutorial-link"
+                            onClick={onOpenTutorial}
+                        >
+                            <IconCompass className="tutorial-icon tutorial-icon--sm" />
+                            <span>{messages.tutorialSetupLink}</span>
+                        </button>
                     )}
                 </div>
 

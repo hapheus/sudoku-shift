@@ -2,7 +2,7 @@ import React from 'react';
 import { getVariantSpec } from '../domain/sudoku-variants.js';
 import enMessages from '../locales/en.json';
 
-function VariantGridIcon({ variant }) {
+export function VariantGridIcon({ variant }) {
     const { gridSize, boxRows, boxCols } = getVariantSpec(variant);
     const dividers = Array.from({ length: gridSize - 1 }, (_, index) => index + 1);
 
