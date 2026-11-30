@@ -21,9 +21,7 @@ describe('useNavigationAndSetup', () => {
         const client = { leaveGameChannel: vi.fn(), leaveLobby: vi.fn() };
         const ensureHostOnlineSession = vi.fn();
         const setters = Object.fromEntries([
-            'setCurrentMembers',
-            'setHostCursorIndex', 'setGuestCursors', 'setRemoteActiveDigit',
-            'setHintsMap',
+            'setCurrentMembers', 'clearRemoteCursors', 'setHintsMap',
         ].map(name => [name, vi.fn()]));
         const { result } = renderHook(() => useNavigationAndSetup({
             ...setters, stateRef, updateSession: patch => Object.assign(stateRef.current, patch), onlineClientRef: { current: client },
@@ -65,9 +63,8 @@ describe('useNavigationAndSetup', () => {
             setHintsMap: vi.fn(),
             setSelectedIndex: vi.fn(),
             setActiveDigit: vi.fn(),
-            setHostCursorIndex: vi.fn(),
-            setGuestCursors: vi.fn(),
-            setRemoteActiveDigit: vi.fn(),
+            clearRemoteCursors: vi.fn(),
+            clearBoardInteraction: vi.fn(),
             setNotesMode: vi.fn(),
             setHostJoinPolicy: vi.fn(),
             setIncomingJoinRequests: vi.fn(),
@@ -146,9 +143,8 @@ describe('useNavigationAndSetup', () => {
             setHintsMap: vi.fn(),
             setSelectedIndex: vi.fn(),
             setActiveDigit: vi.fn(),
-            setHostCursorIndex: vi.fn(),
-            setGuestCursors: vi.fn(),
-            setRemoteActiveDigit: vi.fn(),
+            clearRemoteCursors: vi.fn(),
+            clearBoardInteraction: vi.fn(),
             setNotesMode: vi.fn(),
             setHostJoinPolicy: vi.fn(),
             setIncomingJoinRequests,

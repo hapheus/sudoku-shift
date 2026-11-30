@@ -59,7 +59,6 @@ export function useGameTimersAndModals({
                     return prev;
                 }
                 const next = { ...prev, elapsedSeconds: (prev.elapsedSeconds || 0) + 1 };
-                stateRef.current.gameState = next;
                 if (stateRef.current.mode === 'solo' && next.elapsedSeconds % 5 === 0) {
                     saveSoloGameSnapshot(next, stateRef.current.onlineGameId, stateRef.current.boardBackground?.id || null);
                 }

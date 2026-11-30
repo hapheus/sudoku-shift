@@ -74,6 +74,7 @@ export function useOnlineSession({
     setPendingJoinRequest,
     setActiveLobbyRooms,
     setRemoteRetroMode = null,
+    clearBoardInteraction,
     triggerHintHighlight,
     clearHintHighlight,
     clearUnitCelebration,
@@ -235,6 +236,7 @@ export function useOnlineSession({
         setRemoteActiveDigit,
         setHostJoinPolicy,
         setRemoteRetroMode,
+        clearBoardInteraction,
         triggerHintHighlight,
         clearHintHighlight,
         clearUnitCelebration,
@@ -253,6 +255,7 @@ export function useOnlineSession({
     }), [
         joinRequests,
         announce,
+        clearBoardInteraction,
         clearHintHighlight,
         clearHintsForCell,
         clearPendingHint,
@@ -316,7 +319,6 @@ export function useOnlineSession({
         const cur = stateRef.current;
         const next = rememberCoopPlayers(cur.gameState, members);
         if (next === cur.gameState) return;
-        stateRef.current.gameState = next;
         setGameState(next);
         persistSnapshotIfNeeded(next);
     }, [persistSnapshotIfNeeded, setGameState, stateRef]);
@@ -331,7 +333,6 @@ export function useOnlineSession({
     const handleGamePresenceChange = useCallback((members) => {
         const resolved = onlineClientRef.current?.getGameMembers() || members || [];
         setCurrentMembers(resolved);
-        stateRef.current.currentMembers = resolved;
         ticTacToe?.onMembersChange(resolved);
         clearRematchWithoutPartner();
 
@@ -354,7 +355,6 @@ export function useOnlineSession({
         const authoritative = onlineClientRef.current?.getGameMembers();
         const nextMembers = authoritative || (prevMembers.some((m) => m.id === member.id) ? prevMembers : [...prevMembers, member]);
         setCurrentMembers(nextMembers);
-        stateRef.current.currentMembers = nextMembers;
         ticTacToe?.onMembersChange(nextMembers);
 
         const cur = stateRef.current;
@@ -386,17 +386,10 @@ export function useOnlineSession({
     ]);
 
     const handleGameMemberLeave = useCallback((member) => {
-        const authoritative = onlineClientRef.current?.getGameMembers();
-        if (authoritative) {
-            setCurrentMembers(authoritative);
-            stateRef.current.currentMembers = authoritative;
-            ticTacToe?.onMembersChange(authoritative);
-        } else {
-            const remaining = stateRef.current.currentMembers.filter((m) => m.id !== member.id);
-            stateRef.current.currentMembers = remaining;
-            setCurrentMembers(remaining);
-            ticTacToe?.onMembersChange(remaining);
-        }
+        const remaining = onlineClientRef.current?.getGameMembers()
+            || stateRef.current.currentMembers.filter((m) => m.id !== member.id);
+        setCurrentMembers(remaining);
+        ticTacToe?.onMembersChange(remaining);
 
         clearRematchWithoutPartner();
 
@@ -488,13 +481,8 @@ export function useOnlineSession({
         setHostJoinPolicy(normalizeJoinPolicy(lobbyRoom?.join_policy));
 
         const snapshot = loadOnlineGameSnapshot(gameId);
-        if (snapshot?.gameState) {
-            setGameState(snapshot.gameState);
-            stateRef.current.gameState = snapshot.gameState;
-        }
-        const nextBg = getBoardBackgroundById(snapshot?.boardBackgroundId) || selectBoardBackground({ seed: gameId });
-        setBoardBackground(nextBg);
-        stateRef.current.boardBackground = nextBg;
+        if (snapshot?.gameState) setGameState(snapshot.gameState);
+        setBoardBackground(getBoardBackgroundById(snapshot?.boardBackgroundId) || selectBoardBackground({ seed: gameId }));
 
         enterSpectatorView(gameId, 'Connecting to live Sudoku match...');
         updateBrowserUrl(`/games/${gameId}?watch=1`);
@@ -590,36 +578,17 @@ export function useOnlineSession({
     ]);
 
     const resetBoardInteraction = useCallback(() => {
-        setSelectedIndex(null);
-        setActiveDigit(null);
-        setHostCursorIndex(null);
-        setGuestCursors(new Map());
-        setRemoteActiveDigit(null);
+        clearBoardInteraction();
         setNotesMode(false);
-        setHintsMap(new Map());
-        updateSession({ rematchRequestedBy: null });
         setRemoteRetroMode?.(false);
-    }, [
-        setSelectedIndex,
-        setActiveDigit,
-        setHostCursorIndex,
-        setGuestCursors,
-        setRemoteActiveDigit,
-        setNotesMode,
-        setHintsMap,
-        setRemoteRetroMode,
-        updateSession,
-    ]);
+    }, [clearBoardInteraction, setNotesMode, setRemoteRetroMode]);
 
     const completeApprovedJoin = useCallback((gameId, initialGameState = null) => {
         clearUnitCelebration();
         onlineClientRef.current?.leaveLobby();
         resetBoardInteraction();
 
-        if (initialGameState) {
-            setGameState(initialGameState);
-            stateRef.current.gameState = initialGameState;
-        }
+        if (initialGameState) setGameState(initialGameState);
 
         saveParticipantSession(gameId, 'guest');
         updateBrowserUrl(`/games/${gameId}`);
@@ -860,13 +829,7 @@ export function useOnlineSession({
         joinRequests.clearQueue();
         setGameState(nextState);
         setBoardBackground(nextBg);
-        if (!keepActiveRoom) {
-            setCurrentMembers([]);
-            stateRef.current.currentMembers = [];
-        }
-
-        stateRef.current.gameState = nextState;
-        stateRef.current.boardBackground = nextBg;
+        if (!keepActiveRoom) setCurrentMembers([]);
 
         if (startSession || isRestoringSaved) {
             saveSoloGameSnapshot(nextState, roomId, nextBg?.id || null);
@@ -910,11 +873,8 @@ export function useOnlineSession({
             initialState = snapshot.gameState;
             setGameState(snapshot.gameState);
             updateSession({ rematchRequestedBy: snapshot.rematchRequestedBy });
-            stateRef.current.gameState = snapshot.gameState;
         }
-        const nextBg = getBoardBackgroundById(snapshot?.boardBackgroundId) || selectBoardBackground({ seed: gameId });
-        setBoardBackground(nextBg);
-        stateRef.current.boardBackground = nextBg;
+        setBoardBackground(getBoardBackgroundById(snapshot?.boardBackgroundId) || selectBoardBackground({ seed: gameId }));
 
         const stored = loadParticipantSession(gameId);
         if (stored) {
@@ -930,7 +890,6 @@ export function useOnlineSession({
             onPresenceChange: (members) => {
                 const resolved = onlineClientRef.current?.getGameMembers() || members || [];
                 setCurrentMembers(resolved);
-                stateRef.current.currentMembers = resolved;
 
                 const host = resolved.find((m) => m.role === 'host');
                 const resolvedPolicy = normalizeJoinPolicy(host?.join_policy);

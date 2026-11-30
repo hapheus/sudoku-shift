@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSudokuGame, setCellValue } from '../src/domain/sudoku-engine.js';
 import { useNavigationAndSetup } from '../src/hooks/useNavigationAndSetup.js';
+import { liveBoardSetters } from './helpers/live-state.js';
 
 function setup(overrides = {}) {
     const gameState = createSudokuGame({ difficulty: 'easy', variant: '2x3' });
@@ -12,17 +13,19 @@ function setup(overrides = {}) {
         incomingJoinRequests: [], pendingJoinRequest: null, boardBackground: null,
         rematchRequestedBy: null, ...overrides,
     } };
-    const callbacks = Object.fromEntries([
-        'setDifficulty', 'setVariant',
-        'setGameState',
-        'setBoardBackground', 'setCurrentMembers', 'setHintsMap',
-        'setSelectedIndex', 'setActiveDigit', 'setHostCursorIndex', 'setGuestCursors',
-        'setRemoteActiveDigit', 'setNotesMode', 'setHostJoinPolicy', 'setIncomingJoinRequests',
-        'setPendingJoinRequest', 'setPendingConfirm', 'setLegalPage', 'clearUnitCelebration',
-        'persistSnapshotIfNeeded', 'syncLobbyProgress', 'openWatchDirectory',
-        'ensureHostOnlineSession', 'startNewSoloGame', 'broadcastCursor',
-        'broadcastActiveDigit', 'resetTicTacToe', 'announce', 'showFeedback',
-    ].map(name => [name, vi.fn()]));
+    const callbacks = {
+        ...Object.fromEntries([
+            'setDifficulty', 'setVariant', 'setNotesMode', 'setHostJoinPolicy', 'setIncomingJoinRequests',
+            'setPendingJoinRequest', 'setPendingConfirm', 'setLegalPage', 'clearRemoteCursors',
+            'clearBoardInteraction', 'clearUnitCelebration',
+            'persistSnapshotIfNeeded', 'syncLobbyProgress', 'openWatchDirectory',
+            'ensureHostOnlineSession', 'startNewSoloGame', 'broadcastCursor',
+            'broadcastActiveDigit', 'resetTicTacToe', 'announce', 'showFeedback',
+        ].map(name => [name, vi.fn()])),
+        ...liveBoardSetters(stateRef, [
+            'setGameState', 'setBoardBackground', 'setCurrentMembers', 'setHintsMap', 'setSelectedIndex', 'setActiveDigit',
+        ]),
+    };
     const client = Object.fromEntries(['disconnect', 'leaveGameChannel', 'leaveLobby', 'broadcastGameEvent'].map(name => [name, vi.fn()]));
     const params = { ...callbacks, stateRef,
         updateSession: patch => Object.assign(stateRef.current, patch), onlineClientRef: { current: client },
@@ -49,9 +52,8 @@ describe('navigation and rematch lifecycle', () => {
         expect(h.client.disconnect).toHaveBeenCalledOnce();
         expect(h.openWatchDirectory).toHaveBeenCalledOnce();
         expect(h.stateRef.current.mode).toBe('watch');
-        expect(h.setCurrentMembers).toHaveBeenCalledWith([]);
-        // Model the parent applying its controlled membership setter on rerender.
-        h.stateRef.current.currentMembers = [];
+        expect(h.stateRef.current.currentMembers).toEqual([]);
+        expect(h.clearRemoteCursors).toHaveBeenCalledOnce();
         act(() => h.api.current.switchMode('solo'));
         expect(h.startNewSoloGame).toHaveBeenCalledWith(null, null, { restoreSaved: true, startSession: false });
     });
@@ -80,6 +82,8 @@ describe('navigation and rematch lifecycle', () => {
         const original = h.stateRef.current.gameState;
         act(() => h.api.current.handleNewPuzzleAction());
         expect(h.stateRef.current.gameState).not.toBe(original);
+        expect(h.clearBoardInteraction).toHaveBeenCalledOnce();
+        expect(h.setNotesMode).toHaveBeenCalledWith(false);
         expect(h.client.broadcastGameEvent).toHaveBeenLastCalledWith('lifecycle-room', 'new-puzzle-accept', expect.objectContaining({ gameState: expect.any(Object) }));
         expect(h.syncLobbyProgress).toHaveBeenCalledWith(h.stateRef.current.gameState);
     });

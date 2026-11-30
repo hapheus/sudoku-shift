@@ -13,7 +13,6 @@ import {
     normalizeVariant,
 } from './domain/sudoku-variants.js';
 import { createSudokuGame } from './domain/sudoku-engine.js';
-import { selectBoardBackground } from './services/board-backgrounds.js';
 import { formatPlayerTag } from './services/player-name.js';
 import { getOrCreateClientId } from './services/ws-config.js';
 import { ALLOWED_REACTIONS, aggregateHintsByCell } from './utils/watcher-helpers.js';
@@ -27,6 +26,7 @@ import { getStorageItem } from './utils/storage.js';
 import { useAppPreferences } from './hooks/useAppPreferences.js';
 import { useAudioPlayers } from './hooks/useAudioPlayers.js';
 import { useBoardActions } from './hooks/useBoardActions.js';
+import { useBoardState } from './hooks/useBoardState.js';
 import { useFeedbackTimers } from './hooks/useFeedbackTimers.js';
 import { useGameTimersAndModals } from './hooks/useGameTimersAndModals.js';
 import { useKeyboardNavigation } from './hooks/useKeyboardNavigation.js';
@@ -143,7 +143,8 @@ export function App() {
         rematchRequestedBy: null,
     }));
     const { navTab, isPlayingGame, mode, isSpectating, onlineGameId, myRole, rematchRequestedBy } = session;
-    const stateRef = useRef(session);
+    const stateRef = useRef(null);
+    if (stateRef.current === null) stateRef.current = { ...session };
     const updateSession = useCallback((patch) => {
         // Transport callbacks can run again before React commits the transition.
         Object.assign(stateRef.current, patch);
@@ -180,19 +181,28 @@ export function App() {
     const [variant, setVariant] = useState(() => normalizeVariant(getStorageItem('sudoku_variant', '3x3') || '3x3'));
     const [spectatedGameMode, setSpectatedGameMode] = useState(null);
     const [hostJoinPolicy, setHostJoinPolicy] = useState('confirm');
-    const [gameState, setGameState] = useState(() => createSudokuGame({
-        difficulty: getStorageItem('sudoku_difficulty', 'medium') || 'medium',
-        variant: normalizeVariant(getStorageItem('sudoku_variant', '3x3') || '3x3'),
-    }));
+    const {
+        gameState, setGameState,
+        boardBackground, setBoardBackground,
+        currentMembers, setCurrentMembers,
+        selectedIndex, setSelectedIndex,
+        activeDigit, setActiveDigit,
+        hostCursorIndex, setHostCursorIndex,
+        guestCursors, setGuestCursors,
+        remoteActiveDigit, setRemoteActiveDigit,
+        notesMode, setNotesMode,
+        hintsMap, setHintsMap,
+        clearRemoteCursors,
+        clearBoardInteraction,
+    } = useBoardState({
+        stateRef,
+        updateSession,
+        createInitialGame: () => createSudokuGame({
+            difficulty: getStorageItem('sudoku_difficulty', 'medium') || 'medium',
+            variant: normalizeVariant(getStorageItem('sudoku_variant', '3x3') || '3x3'),
+        }),
+    });
     const [elapsedSeconds, setElapsedSeconds] = useState(() => gameState.elapsedSeconds || 0);
-    const [boardBackground, setBoardBackground] = useState(() => selectBoardBackground());
-    const [selectedIndex, setSelectedIndex] = useState(null);
-    const [activeDigit, setActiveDigit] = useState(null);
-    const [hostCursorIndex, setHostCursorIndex] = useState(null);
-    const [guestCursors, setGuestCursors] = useState(() => new Map());
-    const [remoteActiveDigit, setRemoteActiveDigit] = useState(null);
-    const [notesMode, setNotesMode] = useState(false);
-    const [currentMembers, setCurrentMembers] = useState([]);
     const [activeLobbyRooms, setActiveLobbyRooms] = useState([]);
     const [connectionStatus, setConnectionStatus] = useState('disconnected');
     const [openPanel, setOpenPanel] = useState(null);
@@ -211,7 +221,6 @@ export function App() {
     const [incomingJoinRequests, setIncomingJoinRequests] = useState([]);
     const incomingJoinRequest = incomingJoinRequests[0] || null;
     const [pendingJoinRequest, setPendingJoinRequest] = useState(null);
-    const [hintsMap, setHintsMap] = useState(() => new Map());
     const [floatingReactions, setFloatingReactions] = useState([]);
 
     const cellRefs = useRef([]);
@@ -255,13 +264,15 @@ export function App() {
         triggerUnitCelebration,
         triggerFistBump,
     } = useFeedbackTimers({
+        stateRef,
         messagesRef,
         onBroadcastHintClear: handleBroadcastHintClear,
     });
 
     const ticTacToe = useTicTacToe({ stateRef, onlineClientRef });
     const ticTacToeActive = Boolean(ticTacToe.challenge.game);
-    // Publish committed UI data to callbacks that outlive a render.
+    // Publish committed UI data to callbacks that outlive a render. Session and live board
+    // fields are written by their own commands and are carried over unchanged.
     useLayoutEffect(() => {
         stateRef.current = {
             ...stateRef.current,
@@ -269,18 +280,11 @@ export function App() {
             variant,
             playerName,
             joinPolicy,
-            gameState,
-            boardBackground,
-            currentMembers,
-            hintsMap,
-            selectedIndex,
-            activeDigit,
             isHelpOpen,
             isGameInfoOpen,
             pendingConfirm,
             incomingJoinRequests,
             pendingJoinRequest,
-            pendingHint,
             activeLobbyRooms,
             messages,
             ticTacToeActive,
@@ -457,6 +461,7 @@ export function App() {
         setPendingJoinRequest,
         setActiveLobbyRooms,
         setRemoteRetroMode,
+        clearBoardInteraction,
         triggerHintHighlight,
         clearHintHighlight,
         clearUnitCelebration,
@@ -576,7 +581,7 @@ export function App() {
     }, [handleKonamiInput, handleShift, isRetroMode]);
 
     const handleEraseDigit = useCallback(() => applyPlayerDigit(0), [applyPlayerDigit]);
-    const handleToggleNotesMode = useCallback(() => setNotesMode((prev) => !prev), []);
+    const handleToggleNotesMode = useCallback(() => setNotesMode((prev) => !prev), [setNotesMode]);
     const handleShiftRowAction = useCallback((dir) => handleShiftWithKonami('row', dir), [handleShiftWithKonami]);
     const handleShiftColAction = useCallback((dir) => handleShiftWithKonami('col', dir), [handleShiftWithKonami]);
 
@@ -626,15 +631,14 @@ export function App() {
         setHintsMap,
         setSelectedIndex,
         setActiveDigit,
-        setHostCursorIndex,
-        setGuestCursors,
-        setRemoteActiveDigit,
         setNotesMode,
         setHostJoinPolicy,
         setIncomingJoinRequests,
         setPendingJoinRequest,
         setPendingConfirm,
         setLegalPage,
+        clearRemoteCursors,
+        clearBoardInteraction,
         clearUnitCelebration,
         persistSnapshotIfNeeded,
         syncLobbyProgress,

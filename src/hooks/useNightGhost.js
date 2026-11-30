@@ -132,9 +132,7 @@ export function useScheduledNightGhost({
         clearPendingHint(false);
         clearHintHighlight();
         clearUnitCelebration();
-        cur.hintsMap = new Map();
-        setHintsMap(cur.hintsMap);
-        cur.gameState = next;
+        setHintsMap(new Map());
         setGameState(next);
         showNightGhost(swap, next);
         persistSnapshotIfNeeded(next);

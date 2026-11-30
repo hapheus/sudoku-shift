@@ -7,10 +7,18 @@ the remote event router share this command.
 
 The command applies the patch to the live callback ref before scheduling the
 React update. Local actions and consecutive transport callbacks can therefore
-read a complete room transition before React commits. Other callback data,
-including board, membership and UI settings, is published from a layout effect
-after commit. The board domain and the transport's convergence cache keep their
-existing responsibilities.
+read a complete room transition before React commits.
+
+Board state has the same single owner in `hooks/useBoardState.js`. The setters
+for the puzzle, artwork, room members, selection, digit lock and spectator
+hints publish to the live ref themselves (`useLiveState`), and the pending hint
+does the same in `useFeedbackTimers`. Hooks and the remote router only call the
+setter; no module writes these fields to the ref directly, and no ref is written
+while rendering. `clearBoardInteraction` and `clearRemoteCursors` define once
+what a replaced puzzle or a left room must not carry over. Remaining callback
+data (preferences, dialogs, lobby list, messages) is published from a layout
+effect after commit. The board domain and the transport's convergence cache keep
+their existing responsibilities.
 
 ## Existing behavior and responsibilities
 
@@ -58,10 +66,13 @@ field, focus rule or transport lifecycle is changed.
 A React reducer can represent the next render but its dispatch alone cannot
 make a transition visible to a subsequent synchronous broker callback. The
 current command keeps that synchronous ordering in one place. Seven navigation
-and rematch setters are now one hook input, while board and presentation effects
-remain in the existing orchestrators. Further narrowing should start with the
-board replacement and presence contracts, which still have multiple call
-sites and require focused tests for timers, reconnect and snapshot migration.
+and rematch setters are now one hook input. Board setters stay individual hook
+inputs so each hook's dependencies remain visible; their ownership moved, not
+their number. A live selection also fixed one ordering defect: the sync sent
+after a shift now carries the moved host cursor instead of the previous cell.
+
+Deliberately not done: a reducer or state framework, grouping setters into an
+opaque object, and unifying the solver's two backtracking loops (hot path).
 
 ## Verification boundary
 
