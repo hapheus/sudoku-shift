@@ -6,6 +6,7 @@ import { PlayerTag } from './PlayerTag.jsx';
 import {
     IconAudioLines,
     IconBookOpen,
+    IconCompass,
     IconContrast,
     IconGlobe,
     IconHelpCircle,
@@ -42,6 +43,7 @@ export function SettingsPanel({
     onChangeSoundEnabled = () => {},
     onChangeSoundVolume = () => {},
     onOpenGuide,
+    onOpenTutorial = null,
     messages = enMessages,
 }) {
     const [draftPlayerName, setDraftPlayerName] = useState(playerName || '');
@@ -290,6 +292,26 @@ export function SettingsPanel({
                 </div>
 
                 <div className="f7-inset-list">
+                    {onOpenTutorial && (
+                        <div className="f7-inset-list__item settings-guide-row settings-tutorial-row">
+                            <div className="settings-guide-row__copy">
+                                <h2 className="settings-guide-row__title">
+                                    <IconCompass className="tutorial-icon" />
+                                    <span>{messages.tutorialSettingsTitle}</span>
+                                </h2>
+                                <p className="settings-guide-row__desc">{messages.tutorialSettingsDesc}</p>
+                            </div>
+                            <button
+                                type="button"
+                                id="settings-tutorial-btn"
+                                className="button button-tonal btn-secondary settings-guide-row__btn"
+                                onClick={onOpenTutorial}
+                            >
+                                <IconCompass className="tutorial-icon tutorial-icon--sm" />
+                                <span>{messages.tutorialOpenBtn}</span>
+                            </button>
+                        </div>
+                    )}
                     <div className="f7-inset-list__item settings-guide-row">
                         <div className="settings-guide-row__copy">
                             <h2 className="settings-guide-row__title">

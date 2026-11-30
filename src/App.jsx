@@ -42,11 +42,18 @@ import { WatchDirectory } from './components/WatchDirectory.jsx';
 import { PlayerControls } from './components/PlayerControls.jsx';
 import { WatcherInteractions } from './components/WatcherInteractions.jsx';
 import { HelpDialog } from './components/HelpDialog.jsx';
+import { TutorialDialog } from './components/TutorialDialog.jsx';
 import { BottomNav } from './components/BottomNav.jsx';
 import { SettingsPanel } from './components/SettingsPanel.jsx';
 import { SpectatorBackButton } from './components/SpectatorBackButton.jsx';
 import { IconArrowLeft } from './components/AppIcons.jsx';
 import { LegalPage } from './components/LegalPage.jsx';
+import {
+    loadCompletedTutorialLessons,
+    loadTutorialHintDismissed,
+    saveCompletedTutorialLessons,
+    saveTutorialHintDismissed,
+} from './services/tutorial-progress.js';
 
 function getRestartState(messages, partnerOnline, rematchRequestedBy, myRole) {
     if (!partnerOnline || !rematchRequestedBy) {
@@ -63,10 +70,31 @@ export function App() {
     const [landscapeArtwork] = useState(() => selectLandscapeArtwork());
     const guideOpenerRef = useRef(null);
     const gameInfoOpenerRef = useRef(null);
+    const tutorialOpenerRef = useRef(null);
+    const [tutorialHintDismissed, setTutorialHintDismissed] = useState(() => loadTutorialHintDismissed());
+    const [completedTutorialLessons, setCompletedTutorialLessons] = useState(() => loadCompletedTutorialLessons());
     const closePanel = useCallback(() => setOpenPanel(null), []);
     const openGuide = useCallback((event) => {
         guideOpenerRef.current = event?.currentTarget || document.activeElement;
         setOpenPanel('guide');
+    }, []);
+    const dismissTutorialHint = useCallback(() => {
+        setTutorialHintDismissed(true);
+        saveTutorialHintDismissed(true);
+    }, []);
+    const openTutorial = useCallback((event) => {
+        tutorialOpenerRef.current = event?.currentTarget || document.activeElement;
+        if (!tutorialHintDismissed) {
+            setTutorialHintDismissed(true);
+            saveTutorialHintDismissed(true);
+        }
+        setOpenPanel('tutorial');
+    }, [tutorialHintDismissed]);
+    const handleCompleteTutorialLesson = useCallback((lessonId) => {
+        setCompletedTutorialLessons((prev) => {
+            if (prev.includes(lessonId)) return prev;
+            return saveCompletedTutorialLessons([...prev, lessonId]);
+        });
     }, []);
     const initialRoute = useMemo(() => parseInitialRoute(), []);
 
@@ -133,6 +161,7 @@ export function App() {
     const [openPanel, setOpenPanel] = useState(null);
     const isHelpOpen = openPanel === 'guide';
     const isGameInfoOpen = openPanel === 'info';
+    const isTutorialOpen = openPanel === 'tutorial';
     useEffect(() => {
         setElapsedSeconds(stateRef.current.gameState?.elapsedSeconds || 0);
     }, [gameState, isGameInfoOpen]);
@@ -595,7 +624,7 @@ export function App() {
     });
 
     useKeyboardNavigation({
-        isHelpOpen: isHelpOpen || isGameInfoOpen,
+        isHelpOpen: isHelpOpen || isGameInfoOpen || isTutorialOpen,
         pendingConfirm,
         navTab,
         isPlayingGame: isPlayingGame && !ticTacToe.challenge.game,
@@ -672,6 +701,8 @@ export function App() {
 
     const inlineGuide = landscapeLayout && !showBottomNav && isHelpOpen;
     const settingsGuide = landscapeLayout && navTab === 'settings' && !showLegalPage && isHelpOpen;
+    const setupTutorial = landscapeLayout && navTab === 'play' && !isPlayingGame && !showLegalPage && isTutorialOpen;
+    const settingsTutorial = landscapeLayout && navTab === 'settings' && !showLegalPage && isTutorialOpen;
     const sessionNotices = (
         <SessionNotices
             pendingConfirm={pendingConfirm}
@@ -889,19 +920,36 @@ export function App() {
                 {!showLegalPage && !showGame && (
                     <main className="landscape-screen__main">
                         {navTab === 'play' && !isPlayingGame && (
-                            <SetupView
-                                variant={variant}
-                                difficulty={difficulty}
-                                canResumeGame={canResumeGame}
-                                isNativeApp={isNativeApp}
-                                landscapeArtwork={landscapeArtwork}
-                                onVariantChange={handleVariantChange}
-                                onDifficultyChange={handleDifficultyChange}
-                                onPlay={handlePlayFromSetup}
-                                onResume={handleResumeFromSetup}
-                                onOpenLegalPage={openLegalPage}
-                                messages={messages}
-                            />
+                            <>
+                                <SetupView
+                                    hidden={setupTutorial}
+                                    variant={variant}
+                                    difficulty={difficulty}
+                                    canResumeGame={canResumeGame}
+                                    isNativeApp={isNativeApp}
+                                    landscapeArtwork={landscapeArtwork}
+                                    showTutorialHint={!tutorialHintDismissed}
+                                    onVariantChange={handleVariantChange}
+                                    onDifficultyChange={handleDifficultyChange}
+                                    onPlay={handlePlayFromSetup}
+                                    onResume={handleResumeFromSetup}
+                                    onOpenTutorial={openTutorial}
+                                    onDismissTutorialHint={dismissTutorialHint}
+                                    onOpenLegalPage={openLegalPage}
+                                    messages={messages}
+                                />
+                                {setupTutorial && (
+                                    <TutorialDialog
+                                        isOpen
+                                        panel
+                                        completedLessons={completedTutorialLessons}
+                                        onCompleteLesson={handleCompleteTutorialLesson}
+                                        returnFocusRef={tutorialOpenerRef}
+                                        onClose={closePanel}
+                                        messages={messages}
+                                    />
+                                )}
+                            </>
                         )}
 
                         {navTab === 'watch' && !isSpectating && (
@@ -921,7 +969,7 @@ export function App() {
                         {navTab === 'settings' && (
                             <>
                                 <SettingsPanel
-                                    hidden={settingsGuide}
+                                    hidden={settingsGuide || settingsTutorial}
                                     theme={theme}
                                     language={language}
                                     playerName={playerName}
@@ -943,10 +991,22 @@ export function App() {
                                     onChangeSoundEnabled={handleSoundEnabledChange}
                                     onChangeSoundVolume={handleSoundVolumeChange}
                                     onOpenGuide={openGuide}
+                                    onOpenTutorial={openTutorial}
                                     messages={messages}
                                 />
                                 {settingsGuide && (
                                     <HelpDialog isOpen panel onClose={closePanel} returnFocusRef={guideOpenerRef} messages={messages} />
+                                )}
+                                {settingsTutorial && (
+                                    <TutorialDialog
+                                        isOpen
+                                        panel
+                                        completedLessons={completedTutorialLessons}
+                                        onCompleteLesson={handleCompleteTutorialLesson}
+                                        returnFocusRef={tutorialOpenerRef}
+                                        onClose={closePanel}
+                                        messages={messages}
+                                    />
                                 )}
                             </>
                         )}
@@ -1033,6 +1093,14 @@ export function App() {
                 <HelpDialog
                     isOpen={isHelpOpen && !inlineGuide && !settingsGuide}
                     returnFocusRef={guideOpenerRef}
+                    onClose={closePanel}
+                    messages={messages}
+                />
+                <TutorialDialog
+                    isOpen={isTutorialOpen && !setupTutorial && !settingsTutorial}
+                    completedLessons={completedTutorialLessons}
+                    onCompleteLesson={handleCompleteTutorialLesson}
+                    returnFocusRef={tutorialOpenerRef}
                     onClose={closePanel}
                     messages={messages}
                 />
