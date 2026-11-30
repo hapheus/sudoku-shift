@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSudokuGame, setCellValue } from '../src/domain/sudoku-engine.js';
 import { useNavigationAndSetup } from '../src/hooks/useNavigationAndSetup.js';
+import { liveBoardSetters } from './helpers/live-state.js';
 
 function setup(overrides = {}) {
     const gameState = createSudokuGame({ difficulty: 'easy', variant: '2x3' });
@@ -12,19 +13,22 @@ function setup(overrides = {}) {
         incomingJoinRequests: [], pendingJoinRequest: null, boardBackground: null,
         rematchRequestedBy: null, ...overrides,
     } };
-    const callbacks = Object.fromEntries([
-        'setNavTab', 'setIsPlayingGame', 'setMode', 'setDifficulty', 'setVariant',
-        'setIsSpectating', 'setOnlineGameId', 'setMyRole', 'setGameState',
-        'setBoardBackground', 'setRematchRequestedBy', 'setCurrentMembers', 'setHintsMap',
-        'setSelectedIndex', 'setActiveDigit', 'setHostCursorIndex', 'setGuestCursors',
-        'setRemoteActiveDigit', 'setNotesMode', 'setHostJoinPolicy', 'setIncomingJoinRequests',
-        'setPendingJoinRequest', 'setPendingConfirm', 'setLegalPage', 'clearUnitCelebration',
-        'persistSnapshotIfNeeded', 'syncLobbyProgress', 'openWatchDirectory',
-        'ensureHostOnlineSession', 'startNewSoloGame', 'broadcastCursor',
-        'broadcastActiveDigit', 'resetTicTacToe', 'announce', 'showFeedback',
-    ].map(name => [name, vi.fn()]));
+    const callbacks = {
+        ...Object.fromEntries([
+            'setDifficulty', 'setVariant', 'setNotesMode', 'setHostJoinPolicy', 'setIncomingJoinRequests',
+            'setPendingJoinRequest', 'setPendingConfirm', 'setLegalPage', 'clearRemoteCursors',
+            'clearBoardInteraction', 'clearUnitCelebration',
+            'persistSnapshotIfNeeded', 'syncLobbyProgress', 'openWatchDirectory',
+            'ensureHostOnlineSession', 'startNewSoloGame', 'broadcastCursor',
+            'broadcastActiveDigit', 'resetTicTacToe', 'announce', 'showFeedback',
+        ].map(name => [name, vi.fn()])),
+        ...liveBoardSetters(stateRef, [
+            'setGameState', 'setBoardBackground', 'setCurrentMembers', 'setHintsMap', 'setSelectedIndex', 'setActiveDigit',
+        ]),
+    };
     const client = Object.fromEntries(['disconnect', 'leaveGameChannel', 'leaveLobby', 'broadcastGameEvent'].map(name => [name, vi.fn()]));
-    const params = { ...callbacks, stateRef, onlineClientRef: { current: client },
+    const params = { ...callbacks, stateRef,
+        updateSession: patch => Object.assign(stateRef.current, patch), onlineClientRef: { current: client },
         pendingJoinTimerRef: { current: null }, cellRefs: { current: [] }, isNativeApp: false };
     const { result } = renderHook(() => useNavigationAndSetup(params));
     return { api: result, stateRef, client, ...callbacks };
@@ -48,9 +52,8 @@ describe('navigation and rematch lifecycle', () => {
         expect(h.client.disconnect).toHaveBeenCalledOnce();
         expect(h.openWatchDirectory).toHaveBeenCalledOnce();
         expect(h.stateRef.current.mode).toBe('watch');
-        expect(h.setCurrentMembers).toHaveBeenCalledWith([]);
-        // Model the parent applying its controlled membership setter on rerender.
-        h.stateRef.current.currentMembers = [];
+        expect(h.stateRef.current.currentMembers).toEqual([]);
+        expect(h.clearRemoteCursors).toHaveBeenCalledOnce();
         act(() => h.api.current.switchMode('solo'));
         expect(h.startNewSoloGame).toHaveBeenCalledWith(null, null, { restoreSaved: true, startSession: false });
     });
@@ -59,12 +62,12 @@ describe('navigation and rematch lifecycle', () => {
         const h = setup();
         window.history.replaceState({}, '', '/privacy');
         act(() => h.api.current.handleSelectNavTab('settings'));
-        expect(h.setNavTab).toHaveBeenCalledWith('settings');
+        expect(h.stateRef.current.navTab).toBe('settings');
         expect(h.client.disconnect).not.toHaveBeenCalled();
         expect(window.location.pathname).toBe('/');
         h.stateRef.current.mode = 'watch';
         act(() => h.api.current.handleSelectNavTab('watch'));
-        expect(h.setNavTab).toHaveBeenLastCalledWith('watch');
+        expect(h.stateRef.current.navTab).toBe('watch');
         act(() => h.api.current.handleSelectNavTab('play'));
         expect(h.startNewSoloGame).toHaveBeenCalled();
     });
@@ -74,11 +77,13 @@ describe('navigation and rematch lifecycle', () => {
         act(() => h.api.current.handleNewPuzzleAction());
         expect(h.client.broadcastGameEvent).toHaveBeenCalledWith('lifecycle-room', 'new-puzzle-request', { role: 'host' });
         act(() => h.api.current.handleCancelRematch());
-        expect(h.setRematchRequestedBy).toHaveBeenLastCalledWith(null);
+        expect(h.stateRef.current.rematchRequestedBy).toBeNull();
         h.stateRef.current.rematchRequestedBy = 'guest';
         const original = h.stateRef.current.gameState;
         act(() => h.api.current.handleNewPuzzleAction());
         expect(h.stateRef.current.gameState).not.toBe(original);
+        expect(h.clearBoardInteraction).toHaveBeenCalledOnce();
+        expect(h.setNotesMode).toHaveBeenCalledWith(false);
         expect(h.client.broadcastGameEvent).toHaveBeenLastCalledWith('lifecycle-room', 'new-puzzle-accept', expect.objectContaining({ gameState: expect.any(Object) }));
         expect(h.syncLobbyProgress).toHaveBeenCalledWith(h.stateRef.current.gameState);
     });
@@ -119,7 +124,7 @@ describe('navigation and rematch lifecycle', () => {
         const original = h.stateRef.current.gameState;
         act(() => h.api.current.handleResumeFromSetup());
         expect(h.stateRef.current.gameState).toBe(original);
-        expect(h.setIsPlayingGame).toHaveBeenLastCalledWith(true);
+        expect(h.stateRef.current.isPlayingGame).toBe(true);
         expect(h.ensureHostOnlineSession).toHaveBeenCalledWith(original, 'lifecycle-room', 'solo');
     });
 });

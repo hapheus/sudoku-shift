@@ -153,7 +153,6 @@ export function useBoardActions({
         }
 
         setGameState(nextState);
-        stateRef.current.gameState = nextState;
 
         if (clearPending && nextState !== prevGameState) {
             clearPendingHint();
@@ -178,8 +177,6 @@ export function useBoardActions({
         if (nextState.status === 'solved') {
             setSelectedIndex(null);
             setActiveDigit(null);
-            stateRef.current.selectedIndex = null;
-            stateRef.current.activeDigit = null;
         }
         if (isOnlineBroadcaster(cur)) {
             onlineClientRef.current?.broadcastGameEvent(cur.onlineGameId, CELL_UPDATE_EVENT, {
@@ -231,7 +228,6 @@ export function useBoardActions({
             if (notesMode && digit !== 0) {
                 const nextState = toggleCellNote(cur.gameState, targetIndex, digit);
                 setGameState(nextState);
-                stateRef.current.gameState = nextState;
                 if (isOnlineBroadcaster(cur)) {
                     onlineClientRef.current?.broadcastGameEvent(cur.onlineGameId, CELL_UPDATE_EVENT, {
                         index: targetIndex,
@@ -351,7 +347,6 @@ export function useBoardActions({
             return;
         }
         setGameState(nextState);
-        stateRef.current.gameState = nextState;
         broadcastNoteChanges(prevNotes, nextState);
         persistSnapshotIfNeeded(nextState);
         showFeedback('Filled candidate notes for empty cells.');
@@ -367,7 +362,6 @@ export function useBoardActions({
             return;
         }
         setGameState(nextState);
-        stateRef.current.gameState = nextState;
         broadcastNoteChanges(prevNotes, nextState);
         persistSnapshotIfNeeded(nextState);
         showFeedback('Cleared all pencil notes.');
@@ -383,7 +377,6 @@ export function useBoardActions({
         const prevNotes = cur.gameState.notes.map((n) => [...n]);
         const nextState = undoLastMove(cur.gameState);
         setGameState(nextState);
-        stateRef.current.gameState = nextState;
         clearPendingHint();
 
         if (isOnlineBroadcaster(cur)) {
@@ -452,7 +445,6 @@ export function useBoardActions({
         }
 
         setGameState(nextState);
-        stateRef.current.gameState = nextState;
         clearPendingHint();
         focusCell(nextSelectedIndex);
         soundEffectsRef.current?.playShift();
@@ -501,10 +493,8 @@ export function useBoardActions({
 
             const nextState = recordHintUsage(cur.gameState);
             setGameState(nextState);
-            stateRef.current.gameState = nextState;
             persistSnapshotIfNeeded(nextState);
             setPendingHint(hint);
-            stateRef.current.pendingHint = hint;
             setSelectedIndex(hint.index);
             broadcastCursor(hint.index);
             triggerHintHighlight(hint, 'preview');
@@ -515,7 +505,6 @@ export function useBoardActions({
 
         const hint = activePending;
         setPendingHint(null);
-        stateRef.current.pendingHint = null;
         setSelectedIndex(hint.index);
         broadcastCursor(hint.index);
         commitCellDigit(hint.index, hint.digit, { clearPending: false });

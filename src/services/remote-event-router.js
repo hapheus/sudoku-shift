@@ -35,7 +35,6 @@ function resolveSyncedBackground(ctx, cur, boardBackgroundId) {
     const resolvedBg = getBoardBackgroundById(boardBackgroundId);
     if (!resolvedBg || resolvedBg.id === cur.boardBackground?.id) return cur.boardBackground;
     ctx.setBoardBackground(resolvedBg);
-    ctx.stateRef.current.boardBackground = resolvedBg;
     return resolvedBg;
 }
 
@@ -60,12 +59,11 @@ export function createRemoteEventRouter(ctx) {
             ctx.showNightGhost?.(data.nightGhost, hydrated);
         }
         ctx.setGameState(hydrated);
-        ctx.stateRef.current.gameState = hydrated;
         ctx.setSelectedIndex((prev) => (prev !== null && prev < hydrated.board.length ? prev : null));
 
         const syncedBg = resolveSyncedBackground(ctx, cur, data.boardBackgroundId);
         if (data.rematchRequestedBy !== undefined) {
-            ctx.setRematchRequestedBy(data.rematchRequestedBy);
+            ctx.updateSession({ rematchRequestedBy: data.rematchRequestedBy });
         }
         if (Array.isArray(data.hints)) {
             const nextHints = new Map();
@@ -159,7 +157,6 @@ export function createRemoteEventRouter(ctx) {
             owner: data?.owner || null,
         });
         ctx.setGameState(patched);
-        ctx.stateRef.current.gameState = patched;
 
         if (typeof data.value === 'number') {
             ctx.clearPendingHint(false);
@@ -175,8 +172,6 @@ export function createRemoteEventRouter(ctx) {
         if (patched.status === 'solved') {
             ctx.setSelectedIndex(null);
             ctx.setActiveDigit(null);
-            ctx.stateRef.current.selectedIndex = null;
-            ctx.stateRef.current.activeDigit = null;
         }
         ctx.persistSnapshotIfNeeded(patched);
     };
@@ -246,21 +241,13 @@ export function createRemoteEventRouter(ctx) {
             if (hydrated) {
                 nextState = hydrated;
                 ctx.setGameState(hydrated);
-                ctx.stateRef.current.gameState = hydrated;
             }
         }
         const nextBg = (typeof data?.boardBackgroundId === 'string' && getBoardBackgroundById(data.boardBackgroundId))
             || selectBoardBackground({ previousId: cur.boardBackground?.id, seed: cur.onlineGameId });
         ctx.setBoardBackground(nextBg);
-        ctx.stateRef.current.boardBackground = nextBg;
         ctx.clearUnitCelebration();
-        ctx.setSelectedIndex(null);
-        ctx.setActiveDigit(null);
-        ctx.setHostCursorIndex(null);
-        ctx.setGuestCursors(new Map());
-        ctx.setRemoteActiveDigit(null);
-        ctx.setRematchRequestedBy(null);
-        ctx.setHintsMap(new Map());
+        ctx.clearBoardInteraction();
         ctx.persistSnapshotIfNeeded(nextState, null, nextBg?.id || null);
         ctx.syncLobbyProgress(nextState);
         ctx.announce('New puzzle started.');
@@ -316,12 +303,11 @@ export function createRemoteEventRouter(ctx) {
             const hydrated = hydrateGameState(data.gameState);
             if (hydrated) {
                 ctx.setGameState(hydrated);
-                ctx.stateRef.current.gameState = hydrated;
                 ctx.setSelectedIndex((prev) => (prev !== null && prev < hydrated.board.length ? prev : null));
                 ctx.persistSnapshotIfNeeded(hydrated, data.rematchRequestedBy, syncedBg?.id || null);
             }
             if (data.rematchRequestedBy !== undefined) {
-                ctx.setRematchRequestedBy(data.rematchRequestedBy);
+                ctx.updateSession({ rematchRequestedBy: data.rematchRequestedBy });
             }
         }
         if (cur.myRole !== 'host') {
@@ -348,7 +334,6 @@ export function createRemoteEventRouter(ctx) {
             const nextState = recordPlayerContribution(cur.gameState, data);
             if (nextState === cur.gameState) return;
             ctx.setGameState(nextState);
-            ctx.stateRef.current.gameState = nextState;
             ctx.persistSnapshotIfNeeded(nextState);
         },
         cursor: handleCursor,
@@ -381,7 +366,7 @@ export function createRemoteEventRouter(ctx) {
         },
         'new-puzzle-request': (data, cur) => {
             if (data && (data.role === 'host' || data.role === 'guest')) {
-                ctx.setRematchRequestedBy(data.role);
+                ctx.updateSession({ rematchRequestedBy: data.role });
                 ctx.persistSnapshotIfNeeded(cur.gameState, data.role);
                 if (data.role !== cur.myRole) {
                     ctx.showFeedback('Partner requested a new puzzle. Click Accept New Puzzle to confirm.');
@@ -389,7 +374,7 @@ export function createRemoteEventRouter(ctx) {
             }
         },
         'new-puzzle-cancel': (_data, cur) => {
-            ctx.setRematchRequestedBy(null);
+            ctx.updateSession({ rematchRequestedBy: null });
             ctx.persistSnapshotIfNeeded(cur.gameState, null);
             ctx.showFeedback('New puzzle request cancelled.');
         },

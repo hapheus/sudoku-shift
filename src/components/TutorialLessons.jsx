@@ -108,6 +108,31 @@ function getSolvedCellTone(solved, hasWrong) {
     return '';
 }
 
+function DigitAnswer({ digits, targetDigit, answer, wrong, onAnswer, onWrong, idleText, solvedText, wrongText }) {
+    const solved = answer === targetDigit;
+    let feedbackText = idleText;
+    if (solved) {
+        feedbackText = solvedText;
+    } else if (wrong) {
+        feedbackText = wrongText.replace('{digit}', String(wrong));
+    }
+
+    return (
+        <>
+            <MiniDigitPad
+                digits={digits}
+                targetDigit={targetDigit}
+                answer={answer}
+                onAnswer={onAnswer}
+                onWrong={onWrong}
+            />
+            <FeedbackBanner tone={getSolvedCellTone(solved, Boolean(wrong))}>
+                {feedbackText}
+            </FeedbackBanner>
+        </>
+    );
+}
+
 function getInteractiveTargetClass(solved, hasWrong) {
     if (solved) return CELL_USER_SOLVED;
     if (hasWrong) return CELL_CONFLICT;
@@ -178,13 +203,6 @@ export function LessonSudoku6({ step, messages }) {
         cells[21] = 0;
         cells[31] = 0;
 
-        let feedbackText = messages.tutorialS6Step2Idle;
-        if (solved) {
-            feedbackText = messages.tutorialS6Step2Ok;
-        } else if (wrong) {
-            feedbackText = messages.tutorialS6Step2Err.replace('{digit}', String(wrong));
-        }
-
         return (
             <>
                 <h3 className="tut-step-heading">{messages.tutorialS6Step2Heading}</h3>
@@ -200,16 +218,17 @@ export function LessonSudoku6({ step, messages }) {
                         return { cls: CELL_GIVEN };
                     }}
                 />
-                <MiniDigitPad
+                <DigitAnswer
                     digits={DIGITS_6}
                     targetDigit={6}
                     answer={answer}
+                    wrong={wrong}
                     onAnswer={setAnswer}
                     onWrong={setWrong}
+                    idleText={messages.tutorialS6Step2Idle}
+                    solvedText={messages.tutorialS6Step2Ok}
+                    wrongText={messages.tutorialS6Step2Err}
                 />
-                <FeedbackBanner tone={getSolvedCellTone(solved, Boolean(wrong))}>
-                    {feedbackText}
-                </FeedbackBanner>
             </>
         );
     }
@@ -362,13 +381,6 @@ export function LessonSudoku9({ step, messages }) {
         const cells = [...TUTORIAL_PUZ_9_CROSS];
         cells[4] = answer || wrong || 0;
 
-        let feedbackText = messages.tutorialS9Step2Idle;
-        if (solved) {
-            feedbackText = messages.tutorialS9Step2Ok;
-        } else if (wrong) {
-            feedbackText = messages.tutorialS9Step2Err.replace('{digit}', String(wrong));
-        }
-
         return (
             <>
                 <h3 className="tut-step-heading">{messages.tutorialS9Step2Heading}</h3>
@@ -388,16 +400,17 @@ export function LessonSudoku9({ step, messages }) {
                         return { cls: CELL_GIVEN };
                     }}
                 />
-                <MiniDigitPad
+                <DigitAnswer
                     digits={DIGITS_9_SUBSET}
                     targetDigit={7}
                     answer={answer}
+                    wrong={wrong}
                     onAnswer={setAnswer}
                     onWrong={setWrong}
+                    idleText={messages.tutorialS9Step2Idle}
+                    solvedText={messages.tutorialS9Step2Ok}
+                    wrongText={messages.tutorialS9Step2Err}
                 />
-                <FeedbackBanner tone={getSolvedCellTone(solved, Boolean(wrong))}>
-                    {feedbackText}
-                </FeedbackBanner>
             </>
         );
     }

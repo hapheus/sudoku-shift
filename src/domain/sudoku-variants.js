@@ -101,19 +101,23 @@ export function formatCellCoord(index, variant = '3x3') {
     return `${getColLabel(col)}${row + 1}`;
 }
 
+export function getBoxIndices(spec, box) {
+    const br = Math.floor(box / spec.boxesPerRow) * spec.boxRows;
+    const bc = (box % spec.boxesPerRow) * spec.boxCols;
+    const indices = [];
+    for (let r = 0; r < spec.boxRows; r++) {
+        for (let c = 0; c < spec.boxCols; c++) {
+            indices.push((br + r) * spec.gridSize + (bc + c));
+        }
+    }
+    return indices;
+}
+
 export function getUnitsForVariant(spec) {
     const units = [];
 
     for (let b = 0; b < spec.gridSize; b++) {
-        const br = Math.floor(b / spec.boxesPerRow) * spec.boxRows;
-        const bc = (b % spec.boxesPerRow) * spec.boxCols;
-        const indices = [];
-        for (let r = 0; r < spec.boxRows; r++) {
-            for (let c = 0; c < spec.boxCols; c++) {
-                indices.push((br + r) * spec.gridSize + (bc + c));
-            }
-        }
-        units.push({ type: 'box', index: b, indices });
+        units.push({ type: 'box', index: b, indices: getBoxIndices(spec, b) });
     }
 
     for (let r = 0; r < spec.gridSize; r++) {

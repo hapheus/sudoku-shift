@@ -27,7 +27,7 @@ describe('supply-chain and merge-gate configuration', () => {
         const statuses = policy.rules.find(rule => rule.type === 'required_status_checks').parameters;
         expect(statuses.strict_required_status_checks_policy).toBe(true);
         expect(statuses.required_status_checks).toEqual(expect.arrayContaining([
-            { context: 'Quality Score >=90', integration_id: 15368 },
+            { context: 'Quality Score >=95', integration_id: 15368 },
             { context: 'CodeQL', integration_id: 57789 },
             { context: 'osv-scanner', integration_id: 57789 },
         ]));
@@ -36,8 +36,8 @@ describe('supply-chain and merge-gate configuration', () => {
 
     it('uses the 90-point gate and pinned wrapper verification action in CI', () => {
         const workflow = read('.github/workflows/quality.yml');
-        expect(workflow).toContain('name: Quality Score >=90');
-        expect(workflow).toContain('run: npm run quality -- --min-score=90');
+        expect(workflow).toContain('name: Quality Score >=95');
+        expect(workflow).toContain('run: npm run quality -- --min-score=95');
         expect(workflow).toMatch(/gradle\/actions\/wrapper-validation@[a-f0-9]{40}/);
         for (const action of workflow.matchAll(/uses: ([^\s]+)/g)) expect(action[1]).toMatch(/@[a-f0-9]{40}$/);
     });

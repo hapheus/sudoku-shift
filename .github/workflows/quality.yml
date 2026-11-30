@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   quality-score:
-    name: Quality Score >=90
+    name: Quality Score >=95
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,7 +27,7 @@ jobs:
       - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - run: npm ci
-      - run: npm run quality -- --min-score=90
+      - run: npm run quality -- --min-score=95
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

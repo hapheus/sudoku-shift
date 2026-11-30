@@ -278,13 +278,21 @@ textarea {
     flex-wrap: wrap;
 }
 
-.watch-box__refresh-btn {
-    min-height: var(--touch-min);
-    padding: 0.45rem 0.875rem;
+.watch-box__refresh-btn,
+.watch-filters__search,
+.dialog-card__close,
+.settings-player-name__tag,
+.join-pending-banner__cancel-btn,
+.tut-tool-toggle {
     background: var(--color-bg);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     color: var(--color-text);
+}
+
+.watch-box__refresh-btn {
+    min-height: var(--touch-min);
+    padding: 0.45rem 0.875rem;
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
@@ -304,10 +312,6 @@ textarea {
     width: 100%;
     min-height: var(--touch-min);
     padding: 0.5rem 0.75rem;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
     font-size: 0.9375rem;
 }
 
@@ -395,10 +399,10 @@ textarea {
     margin-left: auto;
 }
 
-.live-game-card__join-btn {
+.live-game-card__join-btn,
+.live-game-card__action-btn {
     min-height: var(--touch-min);
     padding: 0.5rem 0.875rem;
-    background: var(--color-partner);
     color: var(--color-on-primary);
     border: none;
     border-radius: var(--radius-sm);
@@ -406,6 +410,10 @@ textarea {
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+}
+
+.live-game-card__join-btn {
+    background: var(--color-partner);
 }
 
 .live-game-card__join-btn:hover:not(:disabled) {
@@ -420,16 +428,7 @@ textarea {
 }
 
 .live-game-card__action-btn {
-    min-height: var(--touch-min);
-    padding: 0.5rem 0.875rem;
     background: var(--color-primary);
-    color: var(--color-on-primary);
-    border: none;
-    border-radius: var(--radius-sm);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
 }
 
 .live-game-card__action-btn:hover {
@@ -466,16 +465,22 @@ textarea {
     filter: brightness(1.08);
 }
 
-.spectator-bar__back-btn {
-    min-height: var(--touch-min);
-    padding: 0.4rem 0.875rem;
+.spectator-bar__back-btn,
+.tool-btn,
+.shift-btn,
+.game-top-bar__back-btn {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     color: var(--color-text);
+    cursor: pointer;
+}
+
+.spectator-bar__back-btn {
+    min-height: var(--touch-min);
+    padding: 0.4rem 0.875rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    cursor: pointer;
     white-space: nowrap;
 }
 
@@ -604,10 +609,6 @@ textarea {
 .join-pending-banner__cancel-btn {
     min-height: var(--touch-min);
     padding: 0.35rem 0.8rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    color: var(--color-text);
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
@@ -1254,13 +1255,8 @@ textarea {
     justify-content: center;
     gap: 0.3rem;
     white-space: nowrap;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
     font-size: 0.8125rem;
     font-weight: 600;
-    cursor: pointer;
     transition: background-color 150ms ease, border-color 150ms ease;
 }
 
@@ -1372,13 +1368,8 @@ textarea {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
     font-size: 1rem;
     font-weight: 700;
-    cursor: pointer;
     transition: background-color 150ms ease, border-color 150ms ease;
 }
 
@@ -1714,10 +1705,6 @@ textarea {
 .dialog-card__close {
     min-height: var(--touch-min);
     padding: 0.4rem 0.875rem;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
@@ -2011,14 +1998,9 @@ input:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
     font-size: 0.8125rem;
     font-weight: 600;
     white-space: nowrap;
-    cursor: pointer;
     transition: background-color 150ms ease, border-color 150ms ease;
 }
 
@@ -2219,10 +2201,6 @@ input:focus-visible {
 
 .settings-player-name__tag {
     padding: 0.15rem 0.45rem;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.8125rem;
     font-weight: 600;
@@ -4583,9 +4561,8 @@ input:focus-visible {
     text-align: left;
 }
 
-.tutorial-nudge__icon {
-    width: 2.125rem;
-    height: 2.125rem;
+.tutorial-nudge__icon,
+.tut-lesson-card__icon {
     border-radius: var(--radius-sm);
     background: var(--color-nav-active-bg);
     color: var(--color-primary-text);
@@ -4593,6 +4570,11 @@ input:focus-visible {
     align-items: center;
     justify-content: center;
     flex: none;
+}
+
+.tutorial-nudge__icon {
+    width: 2.125rem;
+    height: 2.125rem;
 }
 
 .tutorial-nudge__copy {
@@ -4801,7 +4783,8 @@ input:focus-visible {
     transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.tut-lesson-card:hover {
+.tut-lesson-card:hover,
+.tut-strategy-card--btn:hover {
     background: var(--color-surface-elevated);
     border-color: color-mix(in srgb, var(--color-primary-text) 45%, var(--color-border));
 }
@@ -4809,13 +4792,6 @@ input:focus-visible {
 .tut-lesson-card__icon {
     width: 2.35rem;
     height: 2.35rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-nav-active-bg);
-    color: var(--color-primary-text);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
 }
 
 .tut-lesson-card__icon--amber {
@@ -4926,8 +4902,8 @@ input:focus-visible {
     align-items: center;
 }
 
-.tut-board-col-labels {
-    grid-column: 2;
+.tut-board-col-labels,
+.tut-board-row-labels {
     display: grid;
     text-align: center;
     font-size: 0.625rem;
@@ -4936,14 +4912,12 @@ input:focus-visible {
     color: var(--color-text-muted);
 }
 
+.tut-board-col-labels {
+    grid-column: 2;
+}
+
 .tut-board-row-labels {
-    display: grid;
     align-self: stretch;
-    text-align: center;
-    font-size: 0.625rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
 }
 
 .tut-board-row-labels span {
@@ -5324,10 +5298,6 @@ input:focus-visible {
 .tut-tool-toggle {
     min-height: var(--touch-min);
     padding: 0.45rem 0.8rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    color: var(--color-text);
     font-size: 0.8125rem;
     font-weight: 700;
     display: inline-flex;
@@ -5551,11 +5521,6 @@ input:focus-visible {
     text-align: left;
     cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.tut-strategy-card--btn:hover {
-    background: var(--color-surface-elevated);
-    border-color: color-mix(in srgb, var(--color-primary-text) 45%, var(--color-border));
 }
 
 .tut-strategy-card__right {

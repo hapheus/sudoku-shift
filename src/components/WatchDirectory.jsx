@@ -116,7 +116,6 @@ export function WatchDirectory({
     rooms,
     connectionStatus = 'connected',
     onReconnect = null,
-    onRefresh,
     onWatchGame,
     onJoinGame = null,
     pendingJoinGameId = null,

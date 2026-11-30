@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     useOnlineSession,
 } from '../src/hooks/useOnlineSession.js';
+import { liveBoardSetters, liveSetter } from './helpers/live-state.js';
 
 vi.mock('../src/services/online-game-client.js', () => ({
     generateEventId: vi.fn(() => 'evt-1'),
@@ -142,25 +143,17 @@ describe('useOnlineSession', () => {
             joinPolicy: 'confirm',
             hostJoinPolicy: 'confirm',
             stateRef,
+            updateSession: patch => Object.assign(stateRef.current, patch),
             onlineClientRef,
             pendingJoinTimerRef,
             setConnectionStatus: vi.fn(),
-            setNavTab: vi.fn(),
-            setIsPlayingGame: vi.fn(),
-            setMode: vi.fn(),
             setDifficulty: vi.fn(),
             setVariant: vi.fn(),
-            setIsSpectating: vi.fn(),
             setSpectatedGameMode: vi.fn(),
-            setOnlineGameId: vi.fn(),
-            setMyRole: vi.fn(),
-            setGameState: vi.fn(),
-            setBoardBackground: vi.fn(),
-            setRematchRequestedBy: vi.fn(),
-            setCurrentMembers: vi.fn(),
-            setHintsMap: vi.fn(),
-            setSelectedIndex: vi.fn(),
-            setActiveDigit: vi.fn(),
+            ...liveBoardSetters(stateRef, [
+                'setGameState', 'setBoardBackground', 'setCurrentMembers', 'setHintsMap', 'setSelectedIndex', 'setActiveDigit',
+            ]),
+            clearBoardInteraction: vi.fn(),
             setHostCursorIndex: vi.fn(),
             setGuestCursors: vi.fn(),
             setRemoteActiveDigit: vi.fn(),
@@ -215,13 +208,13 @@ describe('useOnlineSession', () => {
             gameState, mode: 'online', myRole: 'guest', onlineGameId: 'room-abc',
             currentMembers: [{ id: 'watcher', role: 'spectator' }],
         });
-        const setters = Object.fromEntries([
-            'setMode', 'setMyRole', 'setOnlineGameId', 'setCurrentMembers',
-            'setHostCursorIndex', 'setGuestCursors', 'setRemoteActiveDigit',
-            'setRematchRequestedBy', 'setHintsMap',
-        ].map(name => [name, vi.fn()]));
+        const setters = {
+            setCurrentMembers: liveSetter(stateRef, 'currentMembers'),
+            clearRemoteCursors: vi.fn(),
+            setHintsMap: vi.fn(),
+        };
         const navigation = renderHook(() => useNavigationAndSetup({
-            ...setters, stateRef, onlineClientRef,
+            ...setters, stateRef, updateSession: patch => Object.assign(stateRef.current, patch), onlineClientRef,
             ensureHostOnlineSession: result.current.ensureHostOnlineSession,
             showFeedback: vi.fn(), announce: vi.fn(),
         }));

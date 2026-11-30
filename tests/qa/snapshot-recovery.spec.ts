@@ -27,7 +27,7 @@ test.describe('causal snapshot recovery on the isolated broker', () => {
                         raw.board[1] = 1;
                         const stateRef = { current: { gameState: hydrateGameState(raw), myRole: role, isSpectating: role === 'spectator' } };
                         const noop = () => {};
-                        const router = createRemoteEventRouter({ stateRef, setGameState: noop, setSelectedIndex: noop, persistSnapshotIfNeeded: noop, triggerFloatingReaction: noop });
+                        const router = createRemoteEventRouter({ stateRef, setGameState: (next: any) => { stateRef.current.gameState = next; }, setSelectedIndex: noop, persistSnapshotIfNeeded: noop, triggerFloatingReaction: noop });
                         const client = new OnlineGameClient({ wsConfig: { host: '127.0.0.1', port: 8081, scheme: 'http' } });
                         (window as any).__recovery = { client, stateRef, raw, events: [] };
                         client.joinGameChannel(room, { role, onEvent: (type: string, data: any) => {

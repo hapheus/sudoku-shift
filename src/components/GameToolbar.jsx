@@ -1,9 +1,25 @@
 import React from 'react';
+import { SpectatorBackButton } from './SpectatorBackButton.jsx';
+import { IconArrowLeft } from './AppIcons.jsx';
 
 export function GameToolbar({
     isSpectating,
-    start,
-    children,
+    showSpectatorStatus,
+    canBackToSetup,
+    canJoinSpectated,
+    onlineGameId,
+    pendingJoinRequest,
+    showPuzzleActions,
+    restartLabel,
+    restartDisabled,
+    isWaitingForRematch,
+    onBackToSetup,
+    onJoin,
+    onCancelJoin,
+    onExitSpectating,
+    onNewPuzzle,
+    onAbort,
+    onCancelRematch,
     isGameInfoOpen,
     gameInfoOpenerRef,
     onToggleInfo,
@@ -11,9 +27,94 @@ export function GameToolbar({
     onToggleGuide,
     messages,
 }) {
+    const toolbarStart = isSpectating ? (
+        showSpectatorStatus && (
+            <span>
+                <strong>{messages.spectatingBar}</strong> — {messages.spectatingReadOnly}
+            </span>
+        )
+    ) : (
+        canBackToSetup && (
+            <button
+                type="button"
+                id="back-to-setup-btn"
+                className="game-top-bar__back-btn"
+                onClick={onBackToSetup}
+            >
+                <IconArrowLeft className="back-btn__icon" />
+                <span>{messages.backToSetup}</span>
+            </button>
+        )
+    );
+    const toolbarActions = isSpectating ? (
+        <div className="spectator-bar__actions">
+            {canJoinSpectated && (
+                pendingJoinRequest?.gameId === onlineGameId ? (
+                    <button
+                        type="button"
+                        id="cancel-join-from-watch-btn"
+                        className="spectator-bar__back-btn"
+                        onClick={onCancelJoin}
+                    >
+                        {`${messages.watchJoinPending || 'Waiting...'} (${messages.cancelJoinRequest || 'Cancel'})`}
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        id="join-from-watch-btn"
+                        className="spectator-bar__join-btn"
+                        disabled={Boolean(pendingJoinRequest)}
+                        onClick={onJoin}
+                    >
+                        {messages.joinGame}
+                    </button>
+                )
+            )}
+            <SpectatorBackButton
+                label={messages.backToLobby}
+                shortLabel={messages.backToSetup}
+                onClick={onExitSpectating}
+            />
+        </div>
+    ) : (
+        showPuzzleActions && (
+            <>
+                <div className="game-top-bar__puzzle-actions">
+                    <button
+                        type="button"
+                        id="restart-btn"
+                        className="btn-secondary game-top-bar__new-btn"
+                        disabled={restartDisabled}
+                        onClick={onNewPuzzle}
+                    >
+                        {restartLabel}
+                    </button>
+                    <button
+                        type="button"
+                        id="abort-game-btn"
+                        className="btn-secondary game-top-bar__new-btn"
+                        onClick={onAbort}
+                    >
+                        {messages.abortGame}
+                    </button>
+                </div>
+                {isWaitingForRematch && (
+                    <button
+                        type="button"
+                        id="cancel-restart-btn"
+                        className="btn-secondary"
+                        onClick={onCancelRematch}
+                    >
+                        {messages.cancelRequest}
+                    </button>
+                )}
+            </>
+        )
+    );
+
     return (
         <div id={isSpectating ? 'spectator-bar' : undefined} className="game-top-bar">
-            {start || <span />}
+            {toolbarStart || <span />}
             <div className="game-top-bar__actions">
                 <button
                     ref={gameInfoOpenerRef}
@@ -47,7 +148,7 @@ export function GameToolbar({
                         <path d="M12 17h.01" />
                     </svg>
                 </button>
-                {children}
+                {toolbarActions}
             </div>
         </div>
     );

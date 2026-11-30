@@ -23,8 +23,17 @@ test.describe('isolated broker convergence', () => {
                     const accept = client.acceptPublication.bind(client);
                     client.acceptPublication = (publication: any, ...args: any[]) => client.dropPeerEdits && publication.data?.type === 'cell-update' ? false : accept(publication, ...args);
                     client.clientId = `test-player-${index}-${Date.now()}`;
-                    const stateRef = { current: { gameState: hydrateGameState(raw), mode: 'online', myRole: role, isSpectating: role === 'spectator' } };
-                    const context = new Proxy({ stateRef, onlineClientRef: { current: client } }, {
+                    const stateRef: { current: any } = { current: { gameState: hydrateGameState(raw), mode: 'online', myRole: role, isSpectating: role === 'spectator' } };
+                    const context = new Proxy({
+                        stateRef,
+                        onlineClientRef: { current: client },
+                        setGameState: (next: any) => {
+                            stateRef.current.gameState = typeof next === 'function' ? next(stateRef.current.gameState) : next;
+                        },
+                        updateSession: (patch: Record<string, unknown>) => {
+                            Object.assign(stateRef.current, patch);
+                        },
+                    }, {
                         get: (target: any, key: string) => key in target ? target[key] : () => {},
                     });
                     const router = createRemoteEventRouter(context);

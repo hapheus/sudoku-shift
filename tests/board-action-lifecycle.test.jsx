@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { createSudokuGame } from '../src/domain/sudoku-engine.js';
 import { useBoardActions } from '../src/hooks/useBoardActions.js';
+import { liveBoardSetters } from './helpers/live-state.js';
 
 function setup({ isSpectating = false, notesMode = false, selection = 'empty' } = {}) {
     const gameState = createSudokuGame({ difficulty: 'easy', variant: '2x3' });
@@ -13,18 +14,18 @@ function setup({ isSpectating = false, notesMode = false, selection = 'empty' } 
         pendingHint: null, hintsMap: new Map(), messages: {},
     } };
     const client = { clientId: 'actions-client', broadcastGameEvent: vi.fn(), sendWhisperEvent: vi.fn() };
-    const callbacks = Object.fromEntries([
-        'setGameState', 'setSelectedIndex', 'setActiveDigit', 'setPendingHint',
-        'clearHintsForCell', 'triggerHintHighlight', 'triggerUnitCelebration',
-        'playMoveSoundFeedback', 'persistSnapshotIfNeeded', 'syncLobbyProgress',
-        'announce', 'showFeedback',
-    ].map(name => [name, vi.fn()]));
-    callbacks.setActiveDigit = vi.fn(digit => { stateRef.current.activeDigit = digit; });
-    const setHintsMap = vi.fn(update => { stateRef.current.hintsMap = update(stateRef.current.hintsMap); });
+    const callbacks = {
+        ...Object.fromEntries([
+            'clearHintsForCell', 'triggerHintHighlight', 'triggerUnitCelebration',
+            'playMoveSoundFeedback', 'persistSnapshotIfNeeded', 'syncLobbyProgress',
+            'announce', 'showFeedback',
+        ].map(name => [name, vi.fn()])),
+        ...liveBoardSetters(stateRef, ['setGameState', 'setSelectedIndex', 'setActiveDigit', 'setPendingHint', 'setHintsMap']),
+    };
     const { result } = renderHook(() => useBoardActions({
         ...callbacks, stateRef, selectedIndex, notesMode,
         onlineClientRef: { current: client }, soundEffectsRef: { current: null },
-        setHintsMap, clearPendingHint: vi.fn(() => { stateRef.current.pendingHint = null; }),
+        clearPendingHint: vi.fn(() => { stateRef.current.pendingHint = null; }),
         buildSyncPayload: vi.fn(() => ({})),
     }));
     return { api: result, index, stateRef, client, ...callbacks };

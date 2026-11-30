@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { createSudokuGame } from '../src/domain/sudoku-engine.js';
 import { useBoardActions } from '../src/hooks/useBoardActions.js';
+import { liveSetter } from './helpers/live-state.js';
 
 describe('useBoardActions', () => {
     it('does not mutate a shared board when a participant does not support shifts', () => {
@@ -30,11 +31,8 @@ describe('useBoardActions', () => {
     });
 
     it('applies digit to selected empty cell, toggles digit lock, and handles undo/shift', () => {
-        let game = createSudokuGame({ difficulty: 'easy', variant: '2x3' });
+        const game = createSudokuGame({ difficulty: 'easy', variant: '2x3' });
         const emptyIdx = game.board.findIndex((v) => v === 0);
-        const setGameState = vi.fn((next) => {
-            game = next;
-        });
         const setSelectedIndex = vi.fn();
         const setActiveDigit = vi.fn();
         const showFeedback = vi.fn();
@@ -52,6 +50,7 @@ describe('useBoardActions', () => {
                 messages: {},
             },
         };
+        const setGameState = liveSetter(stateRef, 'gameState');
 
         const { result } = renderHook(() => useBoardActions({
             stateRef,
@@ -80,11 +79,11 @@ describe('useBoardActions', () => {
             result.current.applyPlayerDigit(3);
         });
         expect(setGameState).toHaveBeenCalledTimes(1);
-        expect(game.board[emptyIdx]).toBe(3);
+        expect(stateRef.current.gameState.board[emptyIdx]).toBe(3);
 
         act(() => {
             result.current.handleUndo();
         });
-        expect(game.board[emptyIdx]).toBe(0);
+        expect(stateRef.current.gameState.board[emptyIdx]).toBe(0);
     });
 });

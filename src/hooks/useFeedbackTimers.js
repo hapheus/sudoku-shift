@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { detectNewlyCompletedUnits } from '../domain/sudoku-engine.js';
+import { useLiveState } from './useBoardState.js';
 
-export function useFeedbackTimers({ messagesRef = null, onBroadcastHintClear = null } = {}) {
+export function useFeedbackTimers({ stateRef = null, messagesRef = null, onBroadcastHintClear = null } = {}) {
     const [announcement, setAnnouncement] = useState('');
     const [actionFeedback, setActionFeedback] = useState('');
     const [unitCelebration, setUnitCelebration] = useState(() => ({ id: 0, cellDelays: new Map() }));
@@ -11,12 +12,11 @@ export function useFeedbackTimers({ messagesRef = null, onBroadcastHintClear = n
         targetIndex: null,
         contextDelays: new Map(),
     }));
-    const [pendingHint, setPendingHint] = useState(null);
+    const ownLiveRef = useRef({});
+    const liveRef = stateRef || ownLiveRef;
+    const [pendingHint, setPendingHint] = useLiveState(liveRef, 'pendingHint', null);
     const [floatingReactions, setFloatingReactions] = useState([]);
     const [fistBump, setFistBump] = useState(null);
-
-    const pendingHintRef = useRef(null);
-    pendingHintRef.current = pendingHint;
 
     const feedbackTimerRef = useRef(null);
     const unitCelebrationTimerRef = useRef(null);
@@ -64,24 +64,20 @@ export function useFeedbackTimers({ messagesRef = null, onBroadcastHintClear = n
             unitCelebrationTimerRef.current = null;
         }
         setPendingHint(null);
-        pendingHintRef.current = null;
         setUnitCelebration((prev) => (prev.cellDelays.size > 0 ? { id: prev.id, cellDelays: new Map() } : prev));
         clearHintHighlight();
-    }, [clearHintHighlight]);
+    }, [clearHintHighlight, setPendingHint]);
 
     const clearPendingHint = useCallback((shouldBroadcast = true) => {
-        const hadPending = Boolean(pendingHintRef.current);
-        if (hadPending) {
-            setPendingHint(null);
-            pendingHintRef.current = null;
-        }
+        const hadPending = Boolean(liveRef.current.pendingHint);
+        if (hadPending) setPendingHint(null);
         setHintHighlight((prev) => (prev.mode === 'preview' && (prev.contextDelays.size > 0 || prev.targetIndex !== null)
             ? { id: prev.id, mode: 'solve', targetIndex: null, contextDelays: new Map() }
             : prev));
         if (shouldBroadcast && hadPending) {
             onBroadcastHintClear?.();
         }
-    }, [onBroadcastHintClear]);
+    }, [liveRef, onBroadcastHintClear, setPendingHint]);
 
     const triggerHintHighlight = useCallback((hintResult, highlightMode = 'solve') => {
         if (!hintResult || !Number.isInteger(hintResult.index)) return;

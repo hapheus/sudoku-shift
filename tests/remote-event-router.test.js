@@ -3,15 +3,37 @@ import { describe, expect, it, vi } from 'vitest';
 import { hydrateGameState } from '../src/domain/sudoku-engine.js';
 import boardCatalog from '../src/services/board-background-catalog.json';
 import { createRemoteEventRouter as createRouter } from '../src/services/remote-event-router.js';
+import { liveSetter } from './helpers/live-state.js';
 
 describe('remote-event-router', () => {
+    it('publishes the live rematch decision before persisting a request or cancellation', () => {
+        const gameState = { status: 'in_progress' };
+        const stateRef = { current: { gameState, myRole: 'host', rematchRequestedBy: null } };
+        const decisions = [];
+        const router = createRemoteEventRouter({
+            stateRef,
+            updateSession: patch => Object.assign(stateRef.current, patch),
+            persistSnapshotIfNeeded: (board, requestedBy) => {
+                expect(board).toBe(gameState);
+                decisions.push([requestedBy, stateRef.current.rematchRequestedBy]);
+            },
+            showFeedback: vi.fn(),
+        });
+
+        router('new-puzzle-request', { role: 'guest' });
+        router('new-puzzle-cancel', { role: 'guest' });
+
+        expect(decisions).toEqual([['guest', 'guest'], [null, null]]);
+    });
+
     it.each(['init', 'sync'])('migrates retired artwork in %s and avoids resetting it on every heartbeat', (type) => {
         const raw = { variant: '3x3', board: Array(81).fill(0), givens: Array(81).fill(false), status: 'in_progress' };
         const stateRef = { current: { gameState: hydrateGameState(raw), myRole: 'spectator', isSpectating: true } };
-        const setBoardBackground = vi.fn();
+        const setBoardBackground = liveSetter(stateRef, 'boardBackground');
         const persistSnapshotIfNeeded = vi.fn();
         const router = createRemoteEventRouter({
-            stateRef, setBoardBackground, persistSnapshotIfNeeded, setGameState: vi.fn(), setSelectedIndex: vi.fn(),
+            stateRef, setBoardBackground, persistSnapshotIfNeeded,
+            setGameState: liveSetter(stateRef, 'gameState'), setSelectedIndex: vi.fn(),
         });
         const payload = { gameState: raw, boardBackgroundId: boardCatalog.retired[0] };
         router(type, payload);
@@ -66,7 +88,6 @@ describe('remote-event-router', () => {
     it('captures requesterName on incoming join-request and syncs elapsedSeconds on ping for non-hosts', () => {
         const setIncomingJoinRequests = vi.fn();
         const announce = vi.fn();
-        const setGameState = vi.fn();
         const board = Array(81).fill(0);
         const givens = Array(81).fill(false);
 
@@ -88,6 +109,7 @@ describe('remote-event-router', () => {
                 },
             },
         };
+        const setGameState = liveSetter(stateRef, 'gameState');
 
         const router = createRemoteEventRouter({
             stateRef,
@@ -171,7 +193,7 @@ describe('heartbeat recovery without advancing the puzzle clock', () => {
         const stateRef = { current: {
             gameState: hydrateGameState(raw), myRole: 'spectator', isSpectating: true,
         } };
-        const setGameState = vi.fn();
+        const setGameState = liveSetter(stateRef, 'gameState');
         const router = createRemoteEventRouter({
             stateRef, setGameState, setSelectedIndex: vi.fn(), persistSnapshotIfNeeded: vi.fn(),
         });
