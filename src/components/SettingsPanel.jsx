@@ -20,6 +20,65 @@ import {
 
 const ACTIVE_OPTION_CLASS = 'button-active segmented-label--active';
 
+function AudioSetting({
+    name, sliderId, LegendIcon, legend, volumeAriaLabel, options,
+    enabled, percent, onChangeEnabled, onChangeVolume, messages,
+}) {
+    return (
+        <div className="f7-inset-list__item">
+            <fieldset className="settings-fieldset">
+                <legend className="settings-fieldset__legend">
+                    <span className="settings-fieldset__legend-inner">
+                        <LegendIcon className="settings-icon settings-icon--legend" />
+                        <span>{legend}</span>
+                    </span>
+                </legend>
+                <div className="segmented segmented-strong segmented-options segmented-options--2" role="radiogroup" aria-label={legend}>
+                    {options.map((opt) => {
+                        const active = Boolean(enabled) === opt.value;
+                        const OptionIcon = opt.Icon;
+                        return (
+                            <label
+                                key={String(opt.value)}
+                                className={`button segmented-label ${active ? ACTIVE_OPTION_CLASS : ''}`}
+                            >
+                                <input
+                                    type="radio"
+                                    name={name}
+                                    value={String(opt.value)}
+                                    checked={active}
+                                    onChange={() => onChangeEnabled(opt.value)}
+                                />
+                                <OptionIcon className="settings-icon settings-icon--option" />
+                                <span>{opt.label}</span>
+                            </label>
+                        );
+                    })}
+                </div>
+                <div className={`settings-volume-row ${!enabled ? 'settings-volume-row--disabled' : ''}`}>
+                    <label htmlFor={sliderId} className="settings-volume-row__label">
+                        <IconVolume1 className="settings-icon settings-icon--volume" />
+                        <span>{messages.volumeLabel || 'Volume'}</span>
+                    </label>
+                    <input
+                        id={sliderId}
+                        type="range"
+                        className="settings-volume-row__slider"
+                        min={0}
+                        max={100}
+                        step={5}
+                        value={percent}
+                        disabled={!enabled}
+                        aria-label={volumeAriaLabel}
+                        onChange={(e) => onChangeVolume(Number(e.target.value) / 100)}
+                    />
+                    <span className="settings-volume-row__value">{`${percent}%`}</span>
+                </div>
+            </fieldset>
+        </div>
+    );
+}
+
 export function SettingsPanel({
     hidden = false,
     theme,
@@ -187,108 +246,32 @@ export function SettingsPanel({
             </div>
             <div className="split-region split-region--secondary">
                 <div className="f7-inset-list">
-                    <div className="f7-inset-list__item">
-                        <fieldset className="settings-fieldset">
-                            <legend className="settings-fieldset__legend">
-                                <span className="settings-fieldset__legend-inner">
-                                    <IconMusic className="settings-icon settings-icon--legend" />
-                                    <span>{messages.settingsMusic || 'Background Music'}</span>
-                                </span>
-                            </legend>
-                            <div className="segmented segmented-strong segmented-options segmented-options--2" role="radiogroup" aria-label={messages.settingsMusic || 'Background Music'}>
-                                {musicOptions.map((opt) => {
-                                    const active = Boolean(musicEnabled) === opt.value;
-                                    const OptionIcon = opt.Icon;
-                                    return (
-                                        <label
-                                            key={String(opt.value)}
-                                            className={`button segmented-label ${active ? ACTIVE_OPTION_CLASS : ''}`}
-                                        >
-                                            <input
-                                                type="radio"
-                                                name="sudoku-music"
-                                                value={String(opt.value)}
-                                                checked={active}
-                                                onChange={() => onChangeMusicEnabled(opt.value)}
-                                            />
-                                            <OptionIcon className="settings-icon settings-icon--option" />
-                                            <span>{opt.label}</span>
-                                        </label>
-                                    );
-                                })}
-                            </div>
-                            <div className={`settings-volume-row ${!musicEnabled ? 'settings-volume-row--disabled' : ''}`}>
-                                <label htmlFor="sudoku-music-volume" className="settings-volume-row__label">
-                                    <IconVolume1 className="settings-icon settings-icon--volume" />
-                                    <span>{messages.volumeLabel || 'Volume'}</span>
-                                </label>
-                                <input
-                                    id="sudoku-music-volume"
-                                    type="range"
-                                    className="settings-volume-row__slider"
-                                    min={0}
-                                    max={100}
-                                    step={5}
-                                    value={musicPercent}
-                                    disabled={!musicEnabled}
-                                    aria-label={messages.musicVolumeLabel || 'Volume: Background Music'}
-                                    onChange={(e) => onChangeMusicVolume(Number(e.target.value) / 100)}
-                                />
-                                <span className="settings-volume-row__value">{`${musicPercent}%`}</span>
-                            </div>
-                        </fieldset>
-                    </div>
-                    <div className="f7-inset-list__item">
-                        <fieldset className="settings-fieldset">
-                            <legend className="settings-fieldset__legend">
-                                <span className="settings-fieldset__legend-inner">
-                                    <IconAudioLines className="settings-icon settings-icon--legend" />
-                                    <span>{messages.settingsSounds || 'Sound Effects'}</span>
-                                </span>
-                            </legend>
-                            <div className="segmented segmented-strong segmented-options segmented-options--2" role="radiogroup" aria-label={messages.settingsSounds || 'Sound Effects'}>
-                                {soundOptions.map((opt) => {
-                                    const active = Boolean(soundEnabled) === opt.value;
-                                    const OptionIcon = opt.Icon;
-                                    return (
-                                        <label
-                                            key={String(opt.value)}
-                                            className={`button segmented-label ${active ? ACTIVE_OPTION_CLASS : ''}`}
-                                        >
-                                            <input
-                                                type="radio"
-                                                name="sudoku-sounds"
-                                                value={String(opt.value)}
-                                                checked={active}
-                                                onChange={() => onChangeSoundEnabled(opt.value)}
-                                            />
-                                            <OptionIcon className="settings-icon settings-icon--option" />
-                                            <span>{opt.label}</span>
-                                        </label>
-                                    );
-                                })}
-                            </div>
-                            <div className={`settings-volume-row ${!soundEnabled ? 'settings-volume-row--disabled' : ''}`}>
-                                <label htmlFor="sudoku-sound-volume" className="settings-volume-row__label">
-                                    <IconVolume1 className="settings-icon settings-icon--volume" />
-                                    <span>{messages.volumeLabel || 'Volume'}</span>
-                                </label>
-                                <input
-                                    id="sudoku-sound-volume"
-                                    type="range"
-                                    className="settings-volume-row__slider"
-                                    min={0}
-                                    max={100}
-                                    step={5}
-                                    value={soundPercent}
-                                    disabled={!soundEnabled}
-                                    aria-label={messages.soundVolumeLabel || 'Volume: Sound Effects'}
-                                    onChange={(e) => onChangeSoundVolume(Number(e.target.value) / 100)}
-                                />
-                                <span className="settings-volume-row__value">{`${soundPercent}%`}</span>
-                            </div>
-                        </fieldset>
-                    </div>
+                    <AudioSetting
+                        name="sudoku-music"
+                        sliderId="sudoku-music-volume"
+                        LegendIcon={IconMusic}
+                        legend={messages.settingsMusic || 'Background Music'}
+                        volumeAriaLabel={messages.musicVolumeLabel || 'Volume: Background Music'}
+                        options={musicOptions}
+                        enabled={musicEnabled}
+                        percent={musicPercent}
+                        onChangeEnabled={onChangeMusicEnabled}
+                        onChangeVolume={onChangeMusicVolume}
+                        messages={messages}
+                    />
+                    <AudioSetting
+                        name="sudoku-sounds"
+                        sliderId="sudoku-sound-volume"
+                        LegendIcon={IconAudioLines}
+                        legend={messages.settingsSounds || 'Sound Effects'}
+                        volumeAriaLabel={messages.soundVolumeLabel || 'Volume: Sound Effects'}
+                        options={soundOptions}
+                        enabled={soundEnabled}
+                        percent={soundPercent}
+                        onChangeEnabled={onChangeSoundEnabled}
+                        onChangeVolume={onChangeSoundVolume}
+                        messages={messages}
+                    />
                 </div>
 
                 <div className="f7-inset-list">

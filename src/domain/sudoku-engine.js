@@ -1,5 +1,6 @@
 import { generateSudoku } from './sudoku-generator.js';
 import {
+    getBoxIndices,
     getCellCoords,
     getVariantSpec,
     inferVariantFromBoardLength,
@@ -34,6 +35,15 @@ export {
     shiftRow,
     shiftStack,
 };
+
+function cloneEditableCells(state, spec) {
+    return {
+        nextBoard: [...state.board],
+        nextNotes: cloneNotes(state.notes),
+        nextOwners: cloneOwners(state.cellOwners, spec.totalCells),
+        cellAuthors: cloneCellAuthors(state.cellAuthors, spec.totalCells),
+    };
+}
 
 function isUnitComplete(board, indices, maxDigit) {
     if (!Array.isArray(board)) return false;
@@ -95,14 +105,7 @@ export function detectNewlyCompletedUnits(prevBoard, nextBoard, variant = null, 
     }
 
     for (let b = 0; b < spec.gridSize; b++) {
-        const br = Math.floor(b / spec.boxesPerRow) * spec.boxRows;
-        const bc = (b % spec.boxesPerRow) * spec.boxCols;
-        const indices = [];
-        for (let r = 0; r < spec.boxRows; r++) {
-            for (let c = 0; c < spec.boxCols; c++) {
-                indices.push((br + r) * spec.gridSize + (bc + c));
-            }
-        }
+        const indices = getBoxIndices(spec, b);
         if (!isUnitComplete(prevBoard, indices, spec.maxDigit) && isUnitComplete(nextBoard, indices, spec.maxDigit)) {
             boxes.push(b);
             recordUnitCells(indices);
@@ -217,10 +220,7 @@ export function setCellValue(state, index, value, { recordHistory = true, owner 
         return state;
     }
 
-    const nextBoard = [...state.board];
-    const nextNotes = cloneNotes(state.notes);
-    const nextOwners = cloneOwners(state.cellOwners, spec.totalCells);
-    const cellAuthors = cloneCellAuthors(state.cellAuthors, spec.totalCells);
+    const { nextBoard, nextNotes, nextOwners, cellAuthors } = cloneEditableCells(state, spec);
     const nextHistory = recordBoardHistory(state, recordHistory);
 
     nextBoard[index] = value;
@@ -312,10 +312,7 @@ export function applyRemoteCellPatch(state, { index, value, notes = null, owner 
         return state;
     }
 
-    const nextBoard = [...state.board];
-    const nextNotes = cloneNotes(state.notes);
-    const nextOwners = cloneOwners(state.cellOwners, spec.totalCells);
-    const cellAuthors = cloneCellAuthors(state.cellAuthors, spec.totalCells);
+    const { nextBoard, nextNotes, nextOwners, cellAuthors } = cloneEditableCells(state, spec);
     const attributedAuthor = authorId === undefined ? ((owner && senderId) || null) : authorId;
 
     if (typeof value === 'number' && value >= 0 && value <= spec.maxDigit) {
