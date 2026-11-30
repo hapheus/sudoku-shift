@@ -59,13 +59,13 @@ function runStep(cmd, args, { allowLintFindings = false } = {}) {
 }
 
 export function minimumQualityScore(args) {
-    if (args.length === 0) return 90;
+    if (args.length === 0) return 95;
     if (args.length !== 1 || !/^--min-score=\d+(?:\.\d+)?$/.test(args[0])) {
         throw new Error('Use --min-score=<number> to set the quality minimum.');
     }
     const score = Number(args[0].slice('--min-score='.length));
-    if (!Number.isFinite(score) || score < 90 || score > 100) {
-        throw new Error('Quality minimum must be between 90 and 100.');
+    if (!Number.isFinite(score) || score < 95 || score > 100) {
+        throw new Error('Quality minimum must be between 95 and 100.');
     }
     return score;
 }

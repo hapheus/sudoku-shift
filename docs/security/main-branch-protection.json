@@ -58,7 +58,7 @@
             "integration_id": 15368
           },
           {
-            "context": "Quality Score >=90",
+            "context": "Quality Score >=95",
             "integration_id": 15368
           },
           {
