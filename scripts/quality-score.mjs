@@ -47,9 +47,10 @@ export function formatSummaryMarkdown(metrics) {
     ].join('\n');
 }
 
-function runStep(cmd, args, { allowNonZero = false } = {}) {
+function runStep(cmd, args, { allowLintFindings = false } = {}) {
     const res = spawnSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-    if (!allowNonZero && res.status !== 0) {
+    if (res.status !== 0 && !(allowLintFindings && res.status === 1)) {
+        if (res.error) console.error(res.error.message);
         if (res.stdout) process.stdout.write(res.stdout);
         if (res.stderr) process.stderr.write(res.stderr);
         process.exit(res.status || 1);
@@ -58,8 +59,11 @@ function runStep(cmd, args, { allowNonZero = false } = {}) {
 }
 
 export function minimumQualityScore(args) {
-    const option = args.find(arg => arg.startsWith('--min-score='));
-    const score = option ? Number(option.split('=')[1]) : 90;
+    if (args.length === 0) return 90;
+    if (args.length !== 1 || !/^--min-score=\d+(?:\.\d+)?$/.test(args[0])) {
+        throw new Error('Use --min-score=<number> to set the quality minimum.');
+    }
+    const score = Number(args[0].slice('--min-score='.length));
     if (!Number.isFinite(score) || score < 90 || score > 100) {
         throw new Error('Quality minimum must be between 90 and 100.');
     }
@@ -72,15 +76,23 @@ function main() {
 
     runStep('npx', ['vitest', 'run', '--coverage']);
     runStep('npx', ['jscpd', '--silent']);
-    const eslintRes = runStep('npx', ['eslint', 'src/', '--format', 'json'], { allowNonZero: true });
+    // ESLint exit code 1 reports lint findings; execution/configuration failures abort scoring.
+    const eslintRes = runStep('npx', ['eslint', 'src/', '--format', 'json'], { allowLintFindings: true });
 
     const coverageJson = JSON.parse(readFileSync('coverage/coverage-summary.json', 'utf8'));
-    const lineCoveragePct = Number(coverageJson?.total?.lines?.pct || 0);
+    const lineCoveragePct = coverageJson?.total?.lines?.pct;
 
     const jscpdJson = JSON.parse(readFileSync('coverage/jscpd/jscpd-report.json', 'utf8'));
-    const duplicatedPct = Math.round(Number(jscpdJson?.statistics?.total?.percentage || 0) * 100) / 100;
+    const rawDuplication = jscpdJson?.statistics?.total?.percentage;
+    if (![lineCoveragePct, rawDuplication].every(value => Number.isFinite(value) && value >= 0 && value <= 100)) {
+        throw new Error('Coverage and duplication reports must contain valid percentages.');
+    }
+    const duplicatedPct = Math.round(rawDuplication * 100) / 100;
 
-    const eslintResults = JSON.parse(eslintRes.stdout || '[]');
+    const eslintResults = JSON.parse(eslintRes.stdout);
+    if (!Array.isArray(eslintResults) || eslintResults.length === 0) {
+        throw new Error('ESLint did not report results for any source files.');
+    }
     let eslintErrors = 0;
     let eslintWarnings = 0;
     for (const file of eslintResults) {
