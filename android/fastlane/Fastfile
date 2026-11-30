@@ -161,6 +161,7 @@ platform :android do
       track: "internal",
       aab: AAB_PATH,
       json_key: json_key,
+      skip_upload_apk: true,
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true
@@ -184,6 +185,7 @@ platform :android do
       track: track,
       aab: AAB_PATH,
       json_key: json_key,
+      skip_upload_apk: true,
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true
