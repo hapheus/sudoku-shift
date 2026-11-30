@@ -34,10 +34,7 @@ Thumbs.db
 
 /test-results/
 /playwright-report/
-/artifacts/browser-screenshots/
-/artifacts/promo-clips/
-/artifacts/app-store/
-/artifacts/play-store/
+/artifacts/
 /coverage/
 
 /tools/local-bot/node_modules/
