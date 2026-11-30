@@ -688,28 +688,11 @@ export class OnlineGameClient {
         this.lobbyActiveServerClients.clear();
         this.lobbyRoomsByGameId.clear();
 
-        const resolvedVariant = variant === '2x3' || variant === '6x6' ? '2x3' : '3x3';
-        const resolvedTotalCells = totalCells || (resolvedVariant === '2x3' ? 36 : 81);
-        const resolvedJoinPolicy = normalizeJoinPolicy(joinPolicy);
-        const resolvedHostName = sanitizePlayerName(hostName) || this.playerName;
-        const resolvedElapsed = Math.max(0, Math.floor(Number(elapsedSeconds) || 0));
-
         this.hostedLobbyMeta = safeGameId
-            ? {
-                id: this.clientId,
-                game_id: safeGameId,
-                status,
-                game_mode: normalizeGameMode(gameMode),
-                difficulty,
-                variant: resolvedVariant,
-                total_cells: resolvedTotalCells,
-                has_guest: Boolean(hasGuest),
-                filled_count: filledCount,
-                join_policy: resolvedJoinPolicy,
-                host_name: resolvedHostName,
-                elapsed_seconds: resolvedElapsed,
-                ...this.protocolMeta,
-            }
+            ? this.buildHostedLobbyMeta({
+                gameId: safeGameId, status, gameMode, difficulty, variant, totalCells,
+                hasGuest, filledCount, joinPolicy, hostName, elapsedSeconds,
+            })
             : null;
 
         const client = this.ensureClient();
@@ -860,30 +843,36 @@ export class OnlineGameClient {
     ) {
         if (!isValidGameId(gameId)) return;
 
-        const resolvedVariant = variant === '2x3' || variant === '6x6' ? '2x3' : '3x3';
-        const resolvedTotalCells = totalCells || (resolvedVariant === '2x3' ? 36 : 81);
-        const resolvedJoinPolicy = normalizeJoinPolicy(joinPolicy);
-        const resolvedHostName = sanitizePlayerName(hostName) || this.playerName;
-        const resolvedElapsed = Math.max(0, Math.floor(Number(elapsedSeconds) || 0));
-
         this.hostedLobbyMeta = {
+            ...this.buildHostedLobbyMeta({
+                gameId, status, gameMode, difficulty, variant, totalCells,
+                hasGuest, filledCount, joinPolicy, hostName, elapsedSeconds,
+            }),
+            tic_tac_toe: Boolean(ticTacToe),
+        };
+        this.publishHostedLobbyMeta();
+    }
+
+    buildHostedLobbyMeta({
+        gameId, status, gameMode, difficulty, variant, totalCells,
+        hasGuest, filledCount, joinPolicy, hostName, elapsedSeconds,
+    }) {
+        const resolvedVariant = variant === '2x3' || variant === '6x6' ? '2x3' : '3x3';
+        return {
             id: this.clientId,
             game_id: gameId,
             status,
             game_mode: normalizeGameMode(gameMode),
             difficulty,
             variant: resolvedVariant,
-            total_cells: resolvedTotalCells,
+            total_cells: totalCells || (resolvedVariant === '2x3' ? 36 : 81),
             has_guest: Boolean(hasGuest),
             filled_count: filledCount,
-            join_policy: resolvedJoinPolicy,
-            tic_tac_toe: Boolean(ticTacToe),
-            host_name: resolvedHostName,
-            elapsed_seconds: resolvedElapsed,
+            join_policy: normalizeJoinPolicy(joinPolicy),
+            host_name: sanitizePlayerName(hostName) || this.playerName,
+            elapsed_seconds: Math.max(0, Math.floor(Number(elapsedSeconds) || 0)),
             ...this.protocolMeta,
         };
-
-        this.publishHostedLobbyMeta();
     }
 
     leaveGameChannel() {

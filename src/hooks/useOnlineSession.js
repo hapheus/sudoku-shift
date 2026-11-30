@@ -454,6 +454,14 @@ export function useOnlineSession({
         }
     }, [showFeedback, stateRef]);
 
+    const requiresLobbyUpgrade = useCallback((room) => {
+        if (!room) return false;
+        const compatibility = checkProtocolCompatibility(room);
+        if (compatibility.compatible || compatibility.requiresUpdate !== 'local') return false;
+        handleIncompatibleClient(compatibility);
+        return true;
+    }, [handleIncompatibleClient]);
+
     const enterSpectatorView = useCallback((gameId, announcementText = null) => {
         updateSession({
             navTab: 'watch', mode: 'watch', isSpectating: true, onlineGameId: gameId, myRole: 'spectator',
@@ -476,13 +484,7 @@ export function useOnlineSession({
         updateSession({ rematchRequestedBy: null });
         setRemoteRetroMode?.(false);
         const lobbyRoom = stateRef.current.activeLobbyRooms.find((r) => r.game_id === gameId);
-        if (lobbyRoom) {
-            const compat = checkProtocolCompatibility(lobbyRoom);
-            if (!compat.compatible && compat.requiresUpdate === 'local') {
-                handleIncompatibleClient(compat);
-                return;
-            }
-        }
+        if (requiresLobbyUpgrade(lobbyRoom)) return;
         setHostJoinPolicy(normalizeJoinPolicy(lobbyRoom?.join_policy));
 
         const snapshot = loadOnlineGameSnapshot(gameId);
@@ -533,6 +535,7 @@ export function useOnlineSession({
         updateSession,
         setSpectatedGameMode,
         stateRef,
+        requiresLobbyUpgrade,
     ]);
 
     const joinAsOnlinePlayer = useCallback((gameId, role, initialGameState = null) => {
@@ -671,13 +674,7 @@ export function useOnlineSession({
         const cur = stateRef.current;
         const fromSpectatingSameRoom = cur.isSpectating && cur.onlineGameId === gameId;
         const lobbyRoom = cur.activeLobbyRooms.find((r) => r.game_id === gameId);
-        if (lobbyRoom) {
-            const compat = checkProtocolCompatibility(lobbyRoom);
-            if (!compat.compatible && compat.requiresUpdate === 'local') {
-                handleIncompatibleClient(compat);
-                return;
-            }
-        }
+        if (requiresLobbyUpgrade(lobbyRoom)) return;
         const effectivePolicy = fromSpectatingSameRoom
             ? hostJoinPolicy
             : normalizeJoinPolicy(knownJoinPolicy || lobbyRoom?.join_policy);
@@ -755,7 +752,6 @@ export function useOnlineSession({
         handleGameMemberJoin,
         handleGameMemberLeave,
         handleGamePresenceChange,
-        handleIncompatibleClient,
         handleRemoteGameEvent,
         hostJoinPolicy,
         onlineClientRef,
@@ -764,6 +760,7 @@ export function useOnlineSession({
         updateSession,
         showFeedback,
         stateRef,
+        requiresLobbyUpgrade,
     ]);
 
     const ensureHostOnlineSession = useCallback((targetState, roomId, targetMode = stateRef.current.mode) => {
