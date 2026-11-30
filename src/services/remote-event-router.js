@@ -65,7 +65,7 @@ export function createRemoteEventRouter(ctx) {
 
         const syncedBg = resolveSyncedBackground(ctx, cur, data.boardBackgroundId);
         if (data.rematchRequestedBy !== undefined) {
-            ctx.setRematchRequestedBy(data.rematchRequestedBy);
+            ctx.updateSession({ rematchRequestedBy: data.rematchRequestedBy });
         }
         if (Array.isArray(data.hints)) {
             const nextHints = new Map();
@@ -259,7 +259,7 @@ export function createRemoteEventRouter(ctx) {
         ctx.setHostCursorIndex(null);
         ctx.setGuestCursors(new Map());
         ctx.setRemoteActiveDigit(null);
-        ctx.setRematchRequestedBy(null);
+        ctx.updateSession({ rematchRequestedBy: null });
         ctx.setHintsMap(new Map());
         ctx.persistSnapshotIfNeeded(nextState, null, nextBg?.id || null);
         ctx.syncLobbyProgress(nextState);
@@ -321,7 +321,7 @@ export function createRemoteEventRouter(ctx) {
                 ctx.persistSnapshotIfNeeded(hydrated, data.rematchRequestedBy, syncedBg?.id || null);
             }
             if (data.rematchRequestedBy !== undefined) {
-                ctx.setRematchRequestedBy(data.rematchRequestedBy);
+                ctx.updateSession({ rematchRequestedBy: data.rematchRequestedBy });
             }
         }
         if (cur.myRole !== 'host') {
@@ -381,7 +381,7 @@ export function createRemoteEventRouter(ctx) {
         },
         'new-puzzle-request': (data, cur) => {
             if (data && (data.role === 'host' || data.role === 'guest')) {
-                ctx.setRematchRequestedBy(data.role);
+                ctx.updateSession({ rematchRequestedBy: data.role });
                 ctx.persistSnapshotIfNeeded(cur.gameState, data.role);
                 if (data.role !== cur.myRole) {
                     ctx.showFeedback('Partner requested a new puzzle. Click Accept New Puzzle to confirm.');
@@ -389,7 +389,7 @@ export function createRemoteEventRouter(ctx) {
             }
         },
         'new-puzzle-cancel': (_data, cur) => {
-            ctx.setRematchRequestedBy(null);
+            ctx.updateSession({ rematchRequestedBy: null });
             ctx.persistSnapshotIfNeeded(cur.gameState, null);
             ctx.showFeedback('New puzzle request cancelled.');
         },

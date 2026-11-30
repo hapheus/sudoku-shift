@@ -5,6 +5,26 @@ import boardCatalog from '../src/services/board-background-catalog.json';
 import { createRemoteEventRouter as createRouter } from '../src/services/remote-event-router.js';
 
 describe('remote-event-router', () => {
+    it('publishes the live rematch decision before persisting a request or cancellation', () => {
+        const gameState = { status: 'in_progress' };
+        const stateRef = { current: { gameState, myRole: 'host', rematchRequestedBy: null } };
+        const decisions = [];
+        const router = createRemoteEventRouter({
+            stateRef,
+            updateSession: patch => Object.assign(stateRef.current, patch),
+            persistSnapshotIfNeeded: (board, requestedBy) => {
+                expect(board).toBe(gameState);
+                decisions.push([requestedBy, stateRef.current.rematchRequestedBy]);
+            },
+            showFeedback: vi.fn(),
+        });
+
+        router('new-puzzle-request', { role: 'guest' });
+        router('new-puzzle-cancel', { role: 'guest' });
+
+        expect(decisions).toEqual([['guest', 'guest'], [null, null]]);
+    });
+
     it.each(['init', 'sync'])('migrates retired artwork in %s and avoids resetting it on every heartbeat', (type) => {
         const raw = { variant: '3x3', board: Array(81).fill(0), givens: Array(81).fill(false), status: 'in_progress' };
         const stateRef = { current: { gameState: hydrateGameState(raw), myRole: 'spectator', isSpectating: true } };

@@ -21,12 +21,12 @@ describe('useNavigationAndSetup', () => {
         const client = { leaveGameChannel: vi.fn(), leaveLobby: vi.fn() };
         const ensureHostOnlineSession = vi.fn();
         const setters = Object.fromEntries([
-            'setMode', 'setMyRole', 'setOnlineGameId', 'setCurrentMembers',
+            'setCurrentMembers',
             'setHostCursorIndex', 'setGuestCursors', 'setRemoteActiveDigit',
-            'setRematchRequestedBy', 'setHintsMap',
+            'setHintsMap',
         ].map(name => [name, vi.fn()]));
         const { result } = renderHook(() => useNavigationAndSetup({
-            ...setters, stateRef, onlineClientRef: { current: client },
+            ...setters, stateRef, updateSession: patch => Object.assign(stateRef.current, patch), onlineClientRef: { current: client },
             ensureHostOnlineSession, showFeedback: vi.fn(), announce: vi.fn(),
         }));
         window.history.replaceState({}, '', '/games/room-remaining');
@@ -57,17 +57,10 @@ describe('useNavigationAndSetup', () => {
             onlineClientRef: { current: null },
             pendingJoinTimerRef: { current: null },
             cellRefs: { current: [] },
-            setNavTab: vi.fn(),
-            setIsPlayingGame: vi.fn(),
-            setMode: vi.fn(),
             setDifficulty: vi.fn(),
             setVariant: vi.fn(),
-            setIsSpectating: vi.fn(),
-            setOnlineGameId: vi.fn(),
-            setMyRole: vi.fn(),
             setGameState: vi.fn(),
             setBoardBackground: vi.fn(),
-            setRematchRequestedBy: vi.fn(),
             setCurrentMembers: vi.fn(),
             setHintsMap: vi.fn(),
             setSelectedIndex: vi.fn(),
@@ -94,7 +87,10 @@ describe('useNavigationAndSetup', () => {
         };
 
         const { result, rerender } = renderHook(
-            ({ isNativeApp }) => useNavigationAndSetup({ ...baseParams, isNativeApp }),
+            ({ isNativeApp }) => useNavigationAndSetup({
+                ...baseParams, isNativeApp,
+                updateSession: patch => Object.assign(baseParams.stateRef.current, patch),
+            }),
             { initialProps: { isNativeApp: false } },
         );
 
@@ -121,7 +117,6 @@ describe('useNavigationAndSetup', () => {
     it('declines incoming join requests and leaves lobby on handleBackToSetup when solo host', () => {
         const broadcastGameEvent = vi.fn();
         const leaveLobby = vi.fn();
-        const setIsPlayingGame = vi.fn();
         const setIncomingJoinRequests = vi.fn();
         const stateRef = {
             current: {
@@ -139,20 +134,14 @@ describe('useNavigationAndSetup', () => {
         const { result } = renderHook(() => useNavigationAndSetup({
             isNativeApp: false,
             stateRef,
+            updateSession: patch => Object.assign(stateRef.current, patch),
             onlineClientRef: { current: { broadcastGameEvent, leaveLobby } },
             pendingJoinTimerRef: { current: null },
             cellRefs: { current: [] },
-            setNavTab: vi.fn(),
-            setIsPlayingGame,
-            setMode: vi.fn(),
             setDifficulty: vi.fn(),
             setVariant: vi.fn(),
-            setIsSpectating: vi.fn(),
-            setOnlineGameId: vi.fn(),
-            setMyRole: vi.fn(),
             setGameState: vi.fn(),
             setBoardBackground: vi.fn(),
-            setRematchRequestedBy: vi.fn(),
             setCurrentMembers: vi.fn(),
             setHintsMap: vi.fn(),
             setSelectedIndex: vi.fn(),
@@ -182,7 +171,7 @@ describe('useNavigationAndSetup', () => {
             result.current.handleBackToSetup();
         });
 
-        expect(setIsPlayingGame).toHaveBeenCalledWith(false);
+        expect(stateRef.current.isPlayingGame).toBe(false);
         expect(setIncomingJoinRequests).toHaveBeenCalledWith([]);
         expect(broadcastGameEvent).toHaveBeenCalledWith('room-1', 'join-response', {
             requestId: 'req-1',

@@ -142,21 +142,15 @@ describe('useOnlineSession', () => {
             joinPolicy: 'confirm',
             hostJoinPolicy: 'confirm',
             stateRef,
+            updateSession: patch => Object.assign(stateRef.current, patch),
             onlineClientRef,
             pendingJoinTimerRef,
             setConnectionStatus: vi.fn(),
-            setNavTab: vi.fn(),
-            setIsPlayingGame: vi.fn(),
-            setMode: vi.fn(),
             setDifficulty: vi.fn(),
             setVariant: vi.fn(),
-            setIsSpectating: vi.fn(),
             setSpectatedGameMode: vi.fn(),
-            setOnlineGameId: vi.fn(),
-            setMyRole: vi.fn(),
             setGameState: vi.fn(),
             setBoardBackground: vi.fn(),
-            setRematchRequestedBy: vi.fn(),
             setCurrentMembers: vi.fn(),
             setHintsMap: vi.fn(),
             setSelectedIndex: vi.fn(),
@@ -216,12 +210,12 @@ describe('useOnlineSession', () => {
             currentMembers: [{ id: 'watcher', role: 'spectator' }],
         });
         const setters = Object.fromEntries([
-            'setMode', 'setMyRole', 'setOnlineGameId', 'setCurrentMembers',
+            'setCurrentMembers',
             'setHostCursorIndex', 'setGuestCursors', 'setRemoteActiveDigit',
-            'setRematchRequestedBy', 'setHintsMap',
+            'setHintsMap',
         ].map(name => [name, vi.fn()]));
         const navigation = renderHook(() => useNavigationAndSetup({
-            ...setters, stateRef, onlineClientRef,
+            ...setters, stateRef, updateSession: patch => Object.assign(stateRef.current, patch), onlineClientRef,
             ensureHostOnlineSession: result.current.ensureHostOnlineSession,
             showFeedback: vi.fn(), announce: vi.fn(),
         }));

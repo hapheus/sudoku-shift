@@ -52,21 +52,15 @@ export function useOnlineSession({
     joinPolicy,
     hostJoinPolicy,
     stateRef,
+    updateSession,
     onlineClientRef,
     pendingJoinTimerRef,
     setConnectionStatus,
-    setNavTab,
-    setIsPlayingGame,
-    setMode,
     setDifficulty,
     setVariant,
-    setIsSpectating,
     setSpectatedGameMode,
-    setOnlineGameId,
-    setMyRole,
     setGameState,
     setBoardBackground,
-    setRematchRequestedBy,
     setCurrentMembers,
     setHintsMap,
     setSelectedIndex,
@@ -234,7 +228,7 @@ export function useOnlineSession({
         setSelectedIndex,
         setActiveDigit,
         setBoardBackground,
-        setRematchRequestedBy,
+        updateSession,
         setHintsMap,
         setHostCursorIndex,
         setGuestCursors,
@@ -273,7 +267,7 @@ export function useOnlineSession({
         setHintsMap,
         setHostCursorIndex,
         setHostJoinPolicy,
-        setRematchRequestedBy,
+        updateSession,
         setRemoteActiveDigit,
         setRemoteRetroMode,
         setSelectedIndex,
@@ -330,10 +324,9 @@ export function useOnlineSession({
     const clearRematchWithoutPartner = useCallback(() => {
         const cur = stateRef.current;
         if (!cur.rematchRequestedBy || cur.isSpectating || hasRematchPartner(cur.myRole, cur.currentMembers)) return;
-        cur.rematchRequestedBy = null;
-        setRematchRequestedBy(null);
+        updateSession({ rematchRequestedBy: null });
         saveOnlineGameSnapshot(cur.onlineGameId, cur.gameState, null, cur.boardBackground?.id);
-    }, [setRematchRequestedBy, stateRef]);
+    }, [updateSession, stateRef]);
 
     const handleGamePresenceChange = useCallback((members) => {
         const resolved = onlineClientRef.current?.getGameMembers() || members || [];
@@ -462,22 +455,14 @@ export function useOnlineSession({
     }, [showFeedback, stateRef]);
 
     const enterSpectatorView = useCallback((gameId, announcementText = null) => {
-        setNavTab('watch');
-        setMode('watch');
-        setIsSpectating(true);
+        updateSession({
+            navTab: 'watch', mode: 'watch', isSpectating: true, onlineGameId: gameId, myRole: 'spectator',
+        });
         setSpectatedGameMode(null);
-        setOnlineGameId(gameId);
-        setMyRole('spectator');
         setSelectedIndex(null);
 
-        stateRef.current.navTab = 'watch';
-        stateRef.current.mode = 'watch';
-        stateRef.current.isSpectating = true;
-        stateRef.current.onlineGameId = gameId;
-        stateRef.current.myRole = 'spectator';
-
         if (announcementText) announce(announcementText);
-    }, [announce, setIsSpectating, setMode, setMyRole, setNavTab, setOnlineGameId, setSelectedIndex, setSpectatedGameMode, stateRef]);
+    }, [announce, updateSession, setSelectedIndex, setSpectatedGameMode]);
 
     const spectateGame = useCallback((gameId) => {
         if (!isValidGameId(gameId)) return;
@@ -488,7 +473,7 @@ export function useOnlineSession({
         onlineClientRef.current?.leaveLobby();
         setCurrentMembers([]);
         setHintsMap(new Map());
-        setRematchRequestedBy(null);
+        updateSession({ rematchRequestedBy: null });
         setRemoteRetroMode?.(false);
         const lobbyRoom = stateRef.current.activeLobbyRooms.find((r) => r.game_id === gameId);
         if (lobbyRoom) {
@@ -545,25 +530,20 @@ export function useOnlineSession({
         setHintsMap,
         setHostJoinPolicy,
         setRemoteRetroMode,
-        setRematchRequestedBy,
+        updateSession,
         setSpectatedGameMode,
         stateRef,
     ]);
 
     const joinAsOnlinePlayer = useCallback((gameId, role, initialGameState = null) => {
-        setNavTab('play');
-        setIsPlayingGame(true);
-        setMode('online');
-        setMyRole(role);
-        setIsSpectating(false);
-        setOnlineGameId(gameId);
-
-        stateRef.current.navTab = 'play';
-        stateRef.current.isPlayingGame = true;
-        stateRef.current.mode = 'online';
-        stateRef.current.myRole = role;
-        stateRef.current.isSpectating = false;
-        stateRef.current.onlineGameId = gameId;
+        updateSession({
+            navTab: 'play',
+            isPlayingGame: true,
+            mode: 'online',
+            myRole: role,
+            isSpectating: false,
+            onlineGameId: gameId,
+        });
 
         const targetState = initialGameState || stateRef.current.gameState;
         const resolvedVariant = targetState.variant || inferVariantFromBoardLength(targetState.board?.length);
@@ -602,18 +582,11 @@ export function useOnlineSession({
         handleIncompatibleClient,
         handleRemoteGameEvent,
         onlineClientRef,
-        setIsPlayingGame,
-        setIsSpectating,
-        setMode,
-        setMyRole,
-        setNavTab,
-        setOnlineGameId,
+        updateSession,
         stateRef,
     ]);
 
-    const completeApprovedJoin = useCallback((gameId, initialGameState = null) => {
-        clearUnitCelebration();
-        onlineClientRef.current?.leaveLobby();
+    const resetBoardInteraction = useCallback(() => {
         setSelectedIndex(null);
         setActiveDigit(null);
         setHostCursorIndex(null);
@@ -621,8 +594,24 @@ export function useOnlineSession({
         setRemoteActiveDigit(null);
         setNotesMode(false);
         setHintsMap(new Map());
-        setRematchRequestedBy(null);
+        updateSession({ rematchRequestedBy: null });
         setRemoteRetroMode?.(false);
+    }, [
+        setSelectedIndex,
+        setActiveDigit,
+        setHostCursorIndex,
+        setGuestCursors,
+        setRemoteActiveDigit,
+        setNotesMode,
+        setHintsMap,
+        setRemoteRetroMode,
+        updateSession,
+    ]);
+
+    const completeApprovedJoin = useCallback((gameId, initialGameState = null) => {
+        clearUnitCelebration();
+        onlineClientRef.current?.leaveLobby();
+        resetBoardInteraction();
 
         if (initialGameState) {
             setGameState(initialGameState);
@@ -631,30 +620,16 @@ export function useOnlineSession({
 
         saveParticipantSession(gameId, 'guest');
         updateBrowserUrl(`/games/${gameId}`);
-        setNavTab('play');
-        setIsPlayingGame(true);
-        stateRef.current.navTab = 'play';
-        stateRef.current.isPlayingGame = true;
         joinAsOnlinePlayer(gameId, 'guest', initialGameState);
         showFeedback(stateRef.current.messages?.joinApprovedFeedback || 'Joined live match as co-op partner!');
     }, [
         clearUnitCelebration,
         joinAsOnlinePlayer,
         onlineClientRef,
-        setActiveDigit,
         setGameState,
-        setGuestCursors,
-        setHintsMap,
-        setHostCursorIndex,
-        setIsPlayingGame,
-        setNavTab,
-        setNotesMode,
-        setRematchRequestedBy,
-        setRemoteActiveDigit,
-        setRemoteRetroMode,
-        setSelectedIndex,
         showFeedback,
         stateRef,
+        resetBoardInteraction,
     ]);
 
     joinActionsRef.current.approveJoin = (pending) => {
@@ -714,7 +689,7 @@ export function useOnlineSession({
 
         const snapshot = !fromSpectatingSameRoom ? loadOnlineGameSnapshot(gameId) : null;
         if (snapshot?.rematchRequestedBy !== undefined) {
-            setRematchRequestedBy(snapshot.rematchRequestedBy);
+            updateSession({ rematchRequestedBy: snapshot.rematchRequestedBy });
         }
         const initialSnapshot = fromSpectatingSameRoom ? cur.gameState : snapshot?.gameState;
 
@@ -786,7 +761,7 @@ export function useOnlineSession({
         onlineClientRef,
         openWatchDirectory,
         pendingJoinTimerRef,
-        setRematchRequestedBy,
+        updateSession,
         showFeedback,
         stateRef,
     ]);
@@ -883,19 +858,8 @@ export function useOnlineSession({
         const resolvedVar = normalizeVariant(nextState.variant || inferVariantFromBoardLength(nextState.board?.length));
         const specInfo = getVariantSpec(resolvedVar);
 
-        setMode('solo');
-        setIsSpectating(false);
-        setOnlineGameId(roomId);
-        setMyRole('host');
-        setSelectedIndex(null);
-        setActiveDigit(null);
-        setHostCursorIndex(null);
-        setGuestCursors(new Map());
-        setRemoteActiveDigit(null);
-        setNotesMode(false);
-        setHintsMap(new Map());
-        setRematchRequestedBy(null);
-        setRemoteRetroMode?.(false);
+        updateSession({ mode: 'solo', isSpectating: false, onlineGameId: roomId, myRole: 'host' });
+        resetBoardInteraction();
         joinRequests.clearQueue();
         setGameState(nextState);
         setBoardBackground(nextBg);
@@ -904,10 +868,6 @@ export function useOnlineSession({
             stateRef.current.currentMembers = [];
         }
 
-        stateRef.current.mode = 'solo';
-        stateRef.current.isSpectating = false;
-        stateRef.current.onlineGameId = roomId;
-        stateRef.current.myRole = 'host';
         stateRef.current.gameState = nextState;
         stateRef.current.boardBackground = nextBg;
 
@@ -935,26 +895,15 @@ export function useOnlineSession({
         clearUnitCelebration,
         ensureHostOnlineSession,
         onlineClientRef,
-        setActiveDigit,
         setBoardBackground,
         setCurrentMembers,
         setDifficulty,
         setGameState,
-        setGuestCursors,
-        setHintsMap,
-        setHostCursorIndex,
-        setIsSpectating,
-        setMode,
-        setMyRole,
-        setNotesMode,
-        setOnlineGameId,
-        setRematchRequestedBy,
-        setRemoteActiveDigit,
-        setRemoteRetroMode,
-        setSelectedIndex,
+        updateSession,
         setVariant,
         stateRef,
         ticTacToe,
+        resetBoardInteraction,
     ]);
 
     const resumeOnlineGame = useCallback((gameId) => {
@@ -963,9 +912,8 @@ export function useOnlineSession({
         if (snapshot) {
             initialState = snapshot.gameState;
             setGameState(snapshot.gameState);
-            setRematchRequestedBy(snapshot.rematchRequestedBy);
+            updateSession({ rematchRequestedBy: snapshot.rematchRequestedBy });
             stateRef.current.gameState = snapshot.gameState;
-            stateRef.current.rematchRequestedBy = snapshot.rematchRequestedBy;
         }
         const nextBg = getBoardBackgroundById(snapshot?.boardBackgroundId) || selectBoardBackground({ seed: gameId });
         setBoardBackground(nextBg);
@@ -977,8 +925,7 @@ export function useOnlineSession({
             return;
         }
 
-        setMyRole('spectator');
-        stateRef.current.myRole = 'spectator';
+        updateSession({ myRole: 'spectator' });
 
         onlineClientRef.current?.joinGameChannel(gameId, {
             role: 'spectator',
@@ -1016,8 +963,7 @@ export function useOnlineSession({
         setCurrentMembers,
         setGameState,
         setHostJoinPolicy,
-        setMyRole,
-        setRematchRequestedBy,
+        updateSession,
         stateRef,
     ]);
 

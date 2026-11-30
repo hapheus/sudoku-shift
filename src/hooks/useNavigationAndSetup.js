@@ -35,20 +35,14 @@ function hasPartnerOnline(cur) {
 export function useNavigationAndSetup({
     isNativeApp,
     stateRef,
+    updateSession,
     onlineClientRef,
     pendingJoinTimerRef,
     cellRefs,
-    setNavTab,
-    setIsPlayingGame,
-    setMode,
     setDifficulty,
     setVariant,
-    setIsSpectating,
-    setOnlineGameId,
-    setMyRole,
     setGameState,
     setBoardBackground,
-    setRematchRequestedBy,
     setCurrentMembers,
     setHintsMap,
     setSelectedIndex,
@@ -98,29 +92,25 @@ export function useNavigationAndSetup({
         setHostJoinPolicy('confirm');
 
         if (newMode === 'watch') {
-            setNavTab('watch');
-            setMode('watch');
-            setIsSpectating(false);
-            setOnlineGameId(null);
-            setMyRole(null);
+            updateSession({
+                navTab: 'watch',
+                mode: 'watch',
+                isSpectating: false,
+                onlineGameId: null,
+                myRole: null,
+            });
             setCurrentMembers([]);
             setHintsMap(new Map());
-            stateRef.current.navTab = 'watch';
-            stateRef.current.mode = 'watch';
             updateBrowserUrl('/');
             openWatchDirectory();
             return;
         }
 
-        setNavTab('play');
-        setIsPlayingGame(false);
-        setIsSpectating(false);
+        updateSession({
+            navTab: 'play', isPlayingGame: false, isSpectating: false, onlineGameId: null, myRole: null,
+        });
         setHintsMap(new Map());
-        setOnlineGameId(null);
-        setMyRole(null);
         setCurrentMembers([]);
-        stateRef.current.navTab = 'play';
-        stateRef.current.isPlayingGame = false;
         updateBrowserUrl('/');
         startNewSoloGame(null, null, { restoreSaved: true, startSession: false });
     }, [
@@ -135,12 +125,7 @@ export function useNavigationAndSetup({
         setHostCursorIndex,
         setHostJoinPolicy,
         setIncomingJoinRequests,
-        setIsPlayingGame,
-        setIsSpectating,
-        setMode,
-        setMyRole,
-        setNavTab,
-        setOnlineGameId,
+        updateSession,
         setPendingJoinRequest,
         setRemoteActiveDigit,
         startNewSoloGame,
@@ -150,7 +135,7 @@ export function useNavigationAndSetup({
     const switchMode = useCallback((newMode) => {
         const cur = stateRef.current;
         if (cur.mode === newMode && !cur.isSpectating) {
-            setNavTab(newMode === 'watch' ? 'watch' : 'play');
+            updateSession({ navTab: newMode === 'watch' ? 'watch' : 'play' });
             return;
         }
 
@@ -171,7 +156,7 @@ export function useNavigationAndSetup({
         }
 
         executeSwitchMode(newMode);
-    }, [executeSwitchMode, setNavTab, setPendingConfirm, stateRef]);
+    }, [executeSwitchMode, updateSession, setPendingConfirm, stateRef]);
 
     const openLegalPage = useCallback((page) => {
         if (isNativeApp) return;
@@ -193,12 +178,12 @@ export function useNavigationAndSetup({
             }
         }
         if (targetTab === 'settings') {
-            setNavTab('settings');
+            updateSession({ navTab: 'settings' });
             return;
         }
         if (targetTab === 'watch') {
             if (stateRef.current.mode === 'watch') {
-                setNavTab('watch');
+                updateSession({ navTab: 'watch' });
             } else {
                 switchMode('watch');
             }
@@ -207,9 +192,9 @@ export function useNavigationAndSetup({
         if (stateRef.current.mode === 'watch') {
             switchMode('solo');
         } else {
-            setNavTab('play');
+            updateSession({ navTab: 'play' });
         }
-    }, [isNativeApp, setLegalPage, setNavTab, stateRef, switchMode]);
+    }, [isNativeApp, setLegalPage, updateSession, stateRef, switchMode]);
 
     const exitSpectating = useCallback(() => {
         clearPendingJoinState({
@@ -219,11 +204,8 @@ export function useNavigationAndSetup({
             setPendingJoinRequest,
         });
         onlineClientRef.current?.leaveGameChannel();
-        setOnlineGameId(null);
-        setIsSpectating(false);
+        updateSession({ navTab: 'watch', mode: 'watch', onlineGameId: null, isSpectating: false, myRole: null });
         setHostJoinPolicy('confirm');
-        setNavTab('watch');
-        setMode('watch');
         setHostCursorIndex(null);
         setGuestCursors(new Map());
         setRemoteActiveDigit(null);
@@ -240,10 +222,7 @@ export function useNavigationAndSetup({
         setHintsMap,
         setHostCursorIndex,
         setHostJoinPolicy,
-        setIsSpectating,
-        setMode,
-        setNavTab,
-        setOnlineGameId,
+        updateSession,
         setPendingJoinRequest,
         setRemoteActiveDigit,
         stateRef,
@@ -252,19 +231,13 @@ export function useNavigationAndSetup({
     const detachCoopToSolo = useCallback((cur, roomId = null) => {
         onlineClientRef.current?.leaveGameChannel();
         onlineClientRef.current?.leaveLobby();
-        setMode('solo');
-        stateRef.current.mode = 'solo';
-        setMyRole('host');
-        stateRef.current.myRole = 'host';
-        setOnlineGameId(roomId);
-        stateRef.current.onlineGameId = roomId;
+        updateSession({ mode: 'solo', myRole: 'host', onlineGameId: roomId });
         setCurrentMembers([]);
         stateRef.current.currentMembers = [];
         setHostCursorIndex(null);
         setGuestCursors(new Map());
         setRemoteActiveDigit(null);
-        setRematchRequestedBy(null);
-        stateRef.current.rematchRequestedBy = null;
+        updateSession({ rematchRequestedBy: null });
         setHintsMap(new Map());
         updateBrowserUrl('/');
         if (cur.gameState && cur.gameState.status !== 'solved') {
@@ -276,10 +249,7 @@ export function useNavigationAndSetup({
         setGuestCursors,
         setHintsMap,
         setHostCursorIndex,
-        setMode,
-        setMyRole,
-        setOnlineGameId,
-        setRematchRequestedBy,
+        updateSession,
         setRemoteActiveDigit,
         stateRef,
     ]);
@@ -295,12 +265,11 @@ export function useNavigationAndSetup({
     const handleCancelRematch = useCallback(() => {
         const cur = stateRef.current;
         if (!cur.onlineGameId) return;
-        setRematchRequestedBy(null);
-        cur.rematchRequestedBy = null;
+        updateSession({ rematchRequestedBy: null });
         persistSnapshotIfNeeded(cur.gameState, null);
         onlineClientRef.current?.broadcastGameEvent(cur.onlineGameId, 'new-puzzle-cancel', { role: cur.myRole });
         showFeedback('New puzzle request cancelled.');
-    }, [onlineClientRef, persistSnapshotIfNeeded, setRematchRequestedBy, showFeedback, stateRef]);
+    }, [onlineClientRef, persistSnapshotIfNeeded, updateSession, showFeedback, stateRef]);
 
     const startNewPuzzleConfirmed = useCallback(() => {
         const cur = stateRef.current;
@@ -336,8 +305,7 @@ export function useNavigationAndSetup({
             setGuestCursors(new Map());
             setRemoteActiveDigit(null);
             setNotesMode(false);
-            setRematchRequestedBy(null);
-            cur.rematchRequestedBy = null;
+            updateSession({ rematchRequestedBy: null });
             setHintsMap(new Map());
             persistSnapshotIfNeeded(nextState, null, nextBg?.id || null);
             onlineClientRef.current?.broadcastGameEvent(cur.onlineGameId, 'new-puzzle-accept', {
@@ -347,8 +315,7 @@ export function useNavigationAndSetup({
             syncLobbyProgress(nextState);
             announce('New co-op puzzle started.');
         } else {
-            setRematchRequestedBy(cur.myRole);
-            cur.rematchRequestedBy = cur.myRole;
+            updateSession({ rematchRequestedBy: cur.myRole });
             persistSnapshotIfNeeded(cur.gameState, cur.myRole);
             onlineClientRef.current?.broadcastGameEvent(cur.onlineGameId, 'new-puzzle-request', { role: cur.myRole });
             showFeedback('New puzzle requested. Waiting for your partner.');
@@ -365,7 +332,7 @@ export function useNavigationAndSetup({
         setHintsMap,
         setHostCursorIndex,
         setNotesMode,
-        setRematchRequestedBy,
+        updateSession,
         setRemoteActiveDigit,
         setSelectedIndex,
         showFeedback,
@@ -470,10 +437,7 @@ export function useNavigationAndSetup({
             const matchesSelection = curVar === cur.variant && (curState.requestedDifficulty || curState.difficulty) === cur.difficulty;
 
             if (!hasUnsavedProgress(curState) && !isCoop && matchesSelection && curState.status !== 'solved') {
-                setNavTab('play');
-                setIsPlayingGame(true);
-                stateRef.current.navTab = 'play';
-                stateRef.current.isPlayingGame = true;
+                updateSession({ navTab: 'play', isPlayingGame: true });
                 setSelectedIndex(0);
                 stateRef.current.selectedIndex = 0;
                 saveSoloGameSnapshot(curState, stateRef.current.onlineGameId, stateRef.current.boardBackground?.id || null);
@@ -486,18 +450,12 @@ export function useNavigationAndSetup({
 
             if (isCoop) {
                 onlineClientRef.current?.disconnect();
-                setOnlineGameId(null);
-                setMyRole(null);
+                updateSession({ onlineGameId: null, myRole: null });
                 setCurrentMembers([]);
-                stateRef.current.onlineGameId = null;
-                stateRef.current.myRole = null;
                 updateBrowserUrl('/');
             }
 
-            setNavTab('play');
-            setIsPlayingGame(true);
-            stateRef.current.navTab = 'play';
-            stateRef.current.isPlayingGame = true;
+            updateSession({ navTab: 'play', isPlayingGame: true });
             startNewSoloGame(cur.difficulty, cur.variant, { startSession: true });
             setSelectedIndex(0);
             stateRef.current.selectedIndex = 0;
@@ -525,10 +483,7 @@ export function useNavigationAndSetup({
         ensureHostOnlineSession,
         onlineClientRef,
         setCurrentMembers,
-        setIsPlayingGame,
-        setMyRole,
-        setNavTab,
-        setOnlineGameId,
+        updateSession,
         setPendingConfirm,
         setSelectedIndex,
         startNewSoloGame,
@@ -544,10 +499,7 @@ export function useNavigationAndSetup({
             setDifficulty(curState.difficulty);
             setStorageItem('sudoku_difficulty', curState.difficulty);
         }
-        setNavTab('play');
-        setIsPlayingGame(true);
-        stateRef.current.navTab = 'play';
-        stateRef.current.isPlayingGame = true;
+        updateSession({ navTab: 'play', isPlayingGame: true });
         setSelectedIndex(0);
         stateRef.current.selectedIndex = 0;
         if (stateRef.current.myRole === 'host' && !stateRef.current.isSpectating && stateRef.current.onlineGameId) {
@@ -562,8 +514,7 @@ export function useNavigationAndSetup({
         cellRefs,
         ensureHostOnlineSession,
         setDifficulty,
-        setIsPlayingGame,
-        setNavTab,
+        updateSession,
         setSelectedIndex,
         setVariant,
         stateRef,
@@ -580,8 +531,7 @@ export function useNavigationAndSetup({
     }, [announce, detachCoopToSolo, ensureHostOnlineSession, showFeedback, stateRef]);
 
     const handleBackToSetup = useCallback(() => {
-        setIsPlayingGame(false);
-        stateRef.current.isPlayingGame = false;
+        updateSession({ isPlayingGame: false });
         const cur = stateRef.current;
         const hasPartner = hasPartnerOnline(cur);
         respondToQueuedJoinRequests({
@@ -602,7 +552,7 @@ export function useNavigationAndSetup({
         if (!hasPartner && cur.myRole === 'host') {
             onlineClientRef.current?.leaveLobby();
         }
-    }, [closeCompletedCoop, detachCoopToSolo, onlineClientRef, setIncomingJoinRequests, setIsPlayingGame, stateRef]);
+    }, [closeCompletedCoop, detachCoopToSolo, onlineClientRef, setIncomingJoinRequests, updateSession, stateRef]);
 
     const handleAbortGame = useCallback(() => {
         const { isPlayingGame, isSpectating, mode, myRole, onlineGameId } = stateRef.current;

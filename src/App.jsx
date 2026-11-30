@@ -3,7 +3,7 @@ import { App as F7App } from 'framework7-react';
 import { useLandscapeLayout } from './hooks/useLandscapeLayout.js';
 import { LandscapeArtwork, NightGhostArtwork } from './components/LandscapeArtwork.jsx';
 import { selectLandscapeArtwork } from './services/landscape-artwork.js';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createCoopFistBumpTracker } from './domain/coop-fist-bump.js';
 import { COMPLETED_COOP_GRACE_MS, hasRematchPartner } from './domain/coop-rematch.js';
 import { advanceKonamiState, createKonamiState } from './domain/konami-code.js';
@@ -45,8 +45,6 @@ import { HelpDialog } from './components/HelpDialog.jsx';
 import { TutorialDialog } from './components/TutorialDialog.jsx';
 import { BottomNav } from './components/BottomNav.jsx';
 import { SettingsPanel } from './components/SettingsPanel.jsx';
-import { SpectatorBackButton } from './components/SpectatorBackButton.jsx';
-import { IconArrowLeft } from './components/AppIcons.jsx';
 import { LegalPage } from './components/LegalPage.jsx';
 import {
     loadCompletedTutorialLessons,
@@ -62,6 +60,40 @@ function getRestartState(messages, partnerOnline, rematchRequestedBy, myRole) {
     const isWaitingForRematch = rematchRequestedBy === myRole;
     const restartLabel = isWaitingForRematch ? messages.waitingPartner : messages.acceptNewPuzzle;
     return { restartLabel, restartDisabled: isWaitingForRematch, isWaitingForRematch };
+}
+
+function getScreenVisibility({
+    isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
+    landscapeLayout, isHelpOpen, isTutorialOpen,
+}) {
+    const showLegalPage = !isNativeApp && Boolean(legalPage);
+    const showGame = !showLegalPage && ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating));
+    const showBottomNav = !showGame;
+    const showGlobalRetroBar = isRetroMode && (showLegalPage || navTab !== 'play' || !isPlayingGame);
+
+    const inlineGuide = landscapeLayout && !showBottomNav && isHelpOpen;
+    const settingsGuide = landscapeLayout && navTab === 'settings' && !showLegalPage && isHelpOpen;
+    const setupTutorial = landscapeLayout && navTab === 'play' && !isPlayingGame && !showLegalPage && isTutorialOpen;
+    const settingsTutorial = landscapeLayout && navTab === 'settings' && !showLegalPage && isTutorialOpen;
+
+    return {
+        showLegalPage, showGame, showBottomNav, showGlobalRetroBar,
+        inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
+    };
+}
+
+function getCoopStatus({ session, currentMembers, gameState, clientId }) {
+    const { myRole, mode, isPlayingGame, isSpectating, onlineGameId } = session;
+    const partnerOnline = currentMembers.some(
+        (m) => (m.role === 'host' || m.role === 'guest') && (clientId && m.id ? m.id !== clientId : m.role !== myRole),
+    );
+    const isCoopSession = !isSpectating && (mode === 'online' || partnerOnline || myRole === 'guest');
+    const rematchPartnerOnline = hasRematchPartner(myRole, currentMembers);
+    const completedCoop = isPlayingGame && !isSpectating && Boolean(onlineGameId)
+        && gameState.status === 'solved' && (isCoopSession || gameState.wasMultiplayer);
+    const completedCoopWithoutPartner = completedCoop && currentMembers.length > 0 && !rematchPartnerOnline;
+
+    return { isCoopSession, rematchPartnerOnline, completedCoop, completedCoopWithoutPartner };
 }
 
 export function App() {
@@ -101,12 +133,22 @@ export function App() {
     const [legalPage, setLegalPage] = useState(() => (
         isNativeApp ? null : (initialRoute.initialLegalPage || null)
     ));
-    const [navTab, setNavTab] = useState(() => (
-        initialRoute.initialMode === 'watch' || initialRoute.initialWatch ? 'watch' : 'play'
-    ));
-    const [isPlayingGame, setIsPlayingGame] = useState(() => Boolean(
-        initialRoute.initialGameId && !initialRoute.initialWatch,
-    ));
+    const [session, setSession] = useState(() => ({
+        navTab: initialRoute.initialMode === 'watch' || initialRoute.initialWatch ? 'watch' : 'play',
+        isPlayingGame: Boolean(initialRoute.initialGameId && !initialRoute.initialWatch),
+        mode: initialRoute.initialMode,
+        isSpectating: initialRoute.initialWatch,
+        onlineGameId: initialRoute.initialGameId,
+        myRole: null,
+        rematchRequestedBy: null,
+    }));
+    const { navTab, isPlayingGame, mode, isSpectating, onlineGameId, myRole, rematchRequestedBy } = session;
+    const stateRef = useRef(session);
+    const updateSession = useCallback((patch) => {
+        // Transport callbacks can run again before React commits the transition.
+        Object.assign(stateRef.current, patch);
+        setSession(current => ({ ...current, ...patch }));
+    }, []);
     const {
         theme,
         setTheme,
@@ -136,10 +178,6 @@ export function App() {
 
     const [difficulty, setDifficulty] = useState(() => getStorageItem('sudoku_difficulty', 'medium') || 'medium');
     const [variant, setVariant] = useState(() => normalizeVariant(getStorageItem('sudoku_variant', '3x3') || '3x3'));
-    const [mode, setMode] = useState(initialRoute.initialMode);
-    const [isSpectating, setIsSpectating] = useState(initialRoute.initialWatch);
-    const [onlineGameId, setOnlineGameId] = useState(initialRoute.initialGameId);
-    const [myRole, setMyRole] = useState(null);
     const [spectatedGameMode, setSpectatedGameMode] = useState(null);
     const [hostJoinPolicy, setHostJoinPolicy] = useState('confirm');
     const [gameState, setGameState] = useState(() => createSudokuGame({
@@ -154,7 +192,6 @@ export function App() {
     const [guestCursors, setGuestCursors] = useState(() => new Map());
     const [remoteActiveDigit, setRemoteActiveDigit] = useState(null);
     const [notesMode, setNotesMode] = useState(false);
-    const [rematchRequestedBy, setRematchRequestedBy] = useState(null);
     const [currentMembers, setCurrentMembers] = useState([]);
     const [activeLobbyRooms, setActiveLobbyRooms] = useState([]);
     const [connectionStatus, setConnectionStatus] = useState('disconnected');
@@ -190,7 +227,9 @@ export function App() {
     const confirmCancelRef = useRef(null);
     const onlineClientRef = useRef(null);
     const messagesRef = useRef(messages);
-    messagesRef.current = messages;
+    useLayoutEffect(() => {
+        messagesRef.current = messages;
+    }, [messages]);
 
     const handleBroadcastHintClear = useCallback(() => {
         const cur = stateRef.current;
@@ -220,40 +259,36 @@ export function App() {
         onBroadcastHintClear: handleBroadcastHintClear,
     });
 
-    // Live refs to avoid stale closures inside WebSocket event handlers
-    const stateRef = useRef({});
-    stateRef.current = {
-        navTab,
-        isPlayingGame,
-        mode,
-        difficulty,
-        variant,
-        isSpectating,
-        onlineGameId,
-        myRole,
-        playerName,
-        joinPolicy,
-        gameState,
-        boardBackground,
-        rematchRequestedBy,
-        currentMembers,
-        hintsMap,
-        selectedIndex,
-        activeDigit,
-        isHelpOpen,
-        isGameInfoOpen,
-        pendingConfirm,
-        incomingJoinRequests,
-        pendingJoinRequest,
-        pendingHint,
-        activeLobbyRooms,
-        messages,
-    };
-
     const ticTacToe = useTicTacToe({ stateRef, onlineClientRef });
-    stateRef.current.ticTacToeActive = Boolean(ticTacToe.challenge.game);
-    stateRef.current.ticTacToeChallenge = ticTacToe.challenge;
-    stateRef.current.isRetroMode = isRetroMode;
+    const ticTacToeActive = Boolean(ticTacToe.challenge.game);
+    // Publish committed UI data to callbacks that outlive a render.
+    useLayoutEffect(() => {
+        stateRef.current = {
+            ...stateRef.current,
+            difficulty,
+            variant,
+            playerName,
+            joinPolicy,
+            gameState,
+            boardBackground,
+            currentMembers,
+            hintsMap,
+            selectedIndex,
+            activeDigit,
+            isHelpOpen,
+            isGameInfoOpen,
+            pendingConfirm,
+            incomingJoinRequests,
+            pendingJoinRequest,
+            pendingHint,
+            activeLobbyRooms,
+            messages,
+            ticTacToeActive,
+            ticTacToeChallenge: ticTacToe.challenge,
+            isRetroMode,
+        };
+    });
+
     const setTicTacToeRoom = ticTacToe.setRoom;
 
     useEffect(() => {
@@ -369,7 +404,9 @@ export function App() {
         }, 1850);
     }, [soundEffectsRef]);
 
-    const ghostBoardVisible = isNightGhostScene(stateRef.current, legalPage);
+    const ghostBoardVisible = isNightGhostScene({
+        navTab, isPlayingGame, isSpectating, gameState, ticTacToeActive,
+    }, legalPage);
     const { nightGhost, showNightGhost, dismissNightGhost } = useNightGhost({
         stateRef,
         soundEffectsRef,
@@ -401,18 +438,12 @@ export function App() {
         onlineClientRef,
         pendingJoinTimerRef,
         setConnectionStatus,
-        setNavTab,
-        setIsPlayingGame,
-        setMode,
+        updateSession,
         setDifficulty,
         setVariant,
-        setIsSpectating,
         setSpectatedGameMode,
-        setOnlineGameId,
-        setMyRole,
         setGameState,
         setBoardBackground,
-        setRematchRequestedBy,
         setCurrentMembers,
         setHintsMap,
         setSelectedIndex,
@@ -586,17 +617,11 @@ export function App() {
         onlineClientRef,
         pendingJoinTimerRef,
         cellRefs,
-        setNavTab,
-        setIsPlayingGame,
-        setMode,
+        updateSession,
         setDifficulty,
         setVariant,
-        setIsSpectating,
-        setOnlineGameId,
-        setMyRole,
         setGameState,
         setBoardBackground,
-        setRematchRequestedBy,
         setCurrentMembers,
         setHintsMap,
         setSelectedIndex,
@@ -654,15 +679,9 @@ export function App() {
         ? gameState.board[selectedIndex]
         : activeDigit;
 
-    const myClientId = onlineClientRef.current?.clientId || null;
-    const partnerOnline = currentMembers.some(
-        (m) => (m.role === 'host' || m.role === 'guest') && (myClientId && m.id ? m.id !== myClientId : m.role !== myRole),
-    );
-    const isCoopSession = !isSpectating && (mode === 'online' || partnerOnline || myRole === 'guest');
-    const rematchPartnerOnline = hasRematchPartner(myRole, currentMembers);
-    const completedCoop = isPlayingGame && !isSpectating && Boolean(onlineGameId)
-        && gameState.status === 'solved' && (isCoopSession || gameState.wasMultiplayer);
-    const completedCoopWithoutPartner = completedCoop && currentMembers.length > 0 && !rematchPartnerOnline;
+    const { isCoopSession, rematchPartnerOnline, completedCoop, completedCoopWithoutPartner } = getCoopStatus({
+        session, currentMembers, gameState, clientId: onlineClientRef.current?.clientId,
+    });
 
     useEffect(() => {
         if (!completedCoop) return undefined;
@@ -694,15 +713,13 @@ export function App() {
         messages, rematchPartnerOnline, rematchRequestedBy, myRole,
     );
 
-    const showLegalPage = !isNativeApp && Boolean(legalPage);
-    const showGame = !showLegalPage && ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating));
-    const showBottomNav = !showGame;
-    const showGlobalRetroBar = isRetroMode && (showLegalPage || navTab !== 'play' || !isPlayingGame);
-
-    const inlineGuide = landscapeLayout && !showBottomNav && isHelpOpen;
-    const settingsGuide = landscapeLayout && navTab === 'settings' && !showLegalPage && isHelpOpen;
-    const setupTutorial = landscapeLayout && navTab === 'play' && !isPlayingGame && !showLegalPage && isTutorialOpen;
-    const settingsTutorial = landscapeLayout && navTab === 'settings' && !showLegalPage && isTutorialOpen;
+    const {
+        showLegalPage, showGame, showBottomNav, showGlobalRetroBar,
+        inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
+    } = getScreenVisibility({
+        isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
+        landscapeLayout, isHelpOpen, isTutorialOpen,
+    });
     const sessionNotices = (
         <SessionNotices
             pendingConfirm={pendingConfirm}
@@ -763,103 +780,6 @@ export function App() {
                         },
         messages: messages,
     };
-
-    const toolbarStart = isSpectating ? (
-        hostJoinPolicy !== 'disabled' && (
-            <span>
-                <strong>{messages.spectatingBar}</strong> — {messages.spectatingReadOnly}
-            </span>
-        )
-    ) : (
-        myRole !== 'guest' && (
-            <button
-                type="button"
-                id="back-to-setup-btn"
-                className="game-top-bar__back-btn"
-                onClick={gameViewProps.onBackToSetup}
-            >
-                <IconArrowLeft className="back-btn__icon" />
-                <span>{messages.backToSetup}</span>
-            </button>
-        )
-    );
-    const toolbarActions = isSpectating ? (
-        <div className="spectator-bar__actions">
-            {canJoinSpectated && (
-                pendingJoinRequest?.gameId === onlineGameId ? (
-                    <button
-                        type="button"
-                        id="cancel-join-from-watch-btn"
-                        className="spectator-bar__back-btn"
-                        onClick={cancelPendingJoinRequest}
-                    >
-                        {`${messages.watchJoinPending || 'Waiting...'} (${messages.cancelJoinRequest || 'Cancel'})`}
-                    </button>
-                ) : (
-                    <button
-                        type="button"
-                        id="join-from-watch-btn"
-                        className="spectator-bar__join-btn"
-                        disabled={Boolean(pendingJoinRequest)}
-                        onClick={() => {
-                            closePanel();
-                            joinWatchGame(onlineGameId);
-                        }}
-                    >
-                        {messages.joinGame}
-                    </button>
-                )
-            )}
-            <SpectatorBackButton
-                label={messages.backToLobby}
-                shortLabel={messages.backToSetup}
-                onClick={() => {
-                    closePanel();
-                    exitSpectating();
-                }}
-            />
-        </div>
-    ) : (
-        gameState.status !== 'solved' && (
-            <>
-                <div className="game-top-bar__puzzle-actions">
-                    <button
-                        type="button"
-                        id="restart-btn"
-                        className="btn-secondary game-top-bar__new-btn"
-                        disabled={restartDisabled}
-                        onClick={() => {
-                            closePanel();
-                            handleNewPuzzleAction();
-                        }}
-                    >
-                        {restartLabel}
-                    </button>
-                    <button
-                        type="button"
-                        id="abort-game-btn"
-                        className="btn-secondary game-top-bar__new-btn"
-                        onClick={() => {
-                            closePanel();
-                            handleAbortGame();
-                        }}
-                    >
-                        {messages.abortGame}
-                    </button>
-                </div>
-                {isWaitingForRematch && (
-                    <button
-                        type="button"
-                        id="cancel-restart-btn"
-                        className="btn-secondary"
-                        onClick={handleCancelRematch}
-                    >
-                        {messages.cancelRequest}
-                    </button>
-                )}
-            </>
-        )
-    );
 
     const primaryNavigation = showBottomNav && (
         <BottomNav
@@ -957,7 +877,6 @@ export function App() {
                                 rooms={activeLobbyRooms}
                                 connectionStatus={connectionStatus}
                                 onReconnect={handleReconnect}
-                                onRefresh={openWatchDirectory}
                                 onWatchGame={spectateGame}
                                 onJoinGame={joinWatchGame}
                                 pendingJoinGameId={pendingJoinRequest?.gameId || null}
@@ -1021,16 +940,41 @@ export function App() {
                         topBar={(
                             <GameToolbar
                                 isSpectating={isSpectating}
-                                start={toolbarStart}
+                                showSpectatorStatus={hostJoinPolicy !== 'disabled'}
+                                canBackToSetup={myRole !== 'guest'}
+                                canJoinSpectated={canJoinSpectated}
+                                onlineGameId={onlineGameId}
+                                pendingJoinRequest={pendingJoinRequest}
+                                showPuzzleActions={gameState.status !== 'solved'}
+                                restartLabel={restartLabel}
+                                restartDisabled={restartDisabled}
+                                isWaitingForRematch={isWaitingForRematch}
+                                onBackToSetup={gameViewProps.onBackToSetup}
+                                onJoin={() => {
+                                    closePanel();
+                                    joinWatchGame(onlineGameId);
+                                }}
+                                onCancelJoin={cancelPendingJoinRequest}
+                                onExitSpectating={() => {
+                                    closePanel();
+                                    exitSpectating();
+                                }}
+                                onNewPuzzle={() => {
+                                    closePanel();
+                                    handleNewPuzzleAction();
+                                }}
+                                onAbort={() => {
+                                    closePanel();
+                                    handleAbortGame();
+                                }}
+                                onCancelRematch={handleCancelRematch}
                                 isGameInfoOpen={isGameInfoOpen}
                                 gameInfoOpenerRef={gameInfoOpenerRef}
                                 onToggleInfo={() => setOpenPanel(panel => panel === 'info' ? null : 'info')}
                                 isHelpOpen={isHelpOpen}
                                 onToggleGuide={isHelpOpen ? closePanel : openGuide}
                                 messages={messages}
-                            >
-                                {toolbarActions}
-                            </GameToolbar>
+                            />
                         )}
                         showGameInfo={isGameInfoOpen}
                         onCloseGameInfo={closePanel}

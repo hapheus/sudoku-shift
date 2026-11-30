@@ -13,9 +13,9 @@ function setup(overrides = {}) {
         rematchRequestedBy: null, ...overrides,
     } };
     const callbacks = Object.fromEntries([
-        'setNavTab', 'setIsPlayingGame', 'setMode', 'setDifficulty', 'setVariant',
-        'setIsSpectating', 'setOnlineGameId', 'setMyRole', 'setGameState',
-        'setBoardBackground', 'setRematchRequestedBy', 'setCurrentMembers', 'setHintsMap',
+        'setDifficulty', 'setVariant',
+        'setGameState',
+        'setBoardBackground', 'setCurrentMembers', 'setHintsMap',
         'setSelectedIndex', 'setActiveDigit', 'setHostCursorIndex', 'setGuestCursors',
         'setRemoteActiveDigit', 'setNotesMode', 'setHostJoinPolicy', 'setIncomingJoinRequests',
         'setPendingJoinRequest', 'setPendingConfirm', 'setLegalPage', 'clearUnitCelebration',
@@ -24,7 +24,8 @@ function setup(overrides = {}) {
         'broadcastActiveDigit', 'resetTicTacToe', 'announce', 'showFeedback',
     ].map(name => [name, vi.fn()]));
     const client = Object.fromEntries(['disconnect', 'leaveGameChannel', 'leaveLobby', 'broadcastGameEvent'].map(name => [name, vi.fn()]));
-    const params = { ...callbacks, stateRef, onlineClientRef: { current: client },
+    const params = { ...callbacks, stateRef,
+        updateSession: patch => Object.assign(stateRef.current, patch), onlineClientRef: { current: client },
         pendingJoinTimerRef: { current: null }, cellRefs: { current: [] }, isNativeApp: false };
     const { result } = renderHook(() => useNavigationAndSetup(params));
     return { api: result, stateRef, client, ...callbacks };
@@ -59,12 +60,12 @@ describe('navigation and rematch lifecycle', () => {
         const h = setup();
         window.history.replaceState({}, '', '/privacy');
         act(() => h.api.current.handleSelectNavTab('settings'));
-        expect(h.setNavTab).toHaveBeenCalledWith('settings');
+        expect(h.stateRef.current.navTab).toBe('settings');
         expect(h.client.disconnect).not.toHaveBeenCalled();
         expect(window.location.pathname).toBe('/');
         h.stateRef.current.mode = 'watch';
         act(() => h.api.current.handleSelectNavTab('watch'));
-        expect(h.setNavTab).toHaveBeenLastCalledWith('watch');
+        expect(h.stateRef.current.navTab).toBe('watch');
         act(() => h.api.current.handleSelectNavTab('play'));
         expect(h.startNewSoloGame).toHaveBeenCalled();
     });
@@ -74,7 +75,7 @@ describe('navigation and rematch lifecycle', () => {
         act(() => h.api.current.handleNewPuzzleAction());
         expect(h.client.broadcastGameEvent).toHaveBeenCalledWith('lifecycle-room', 'new-puzzle-request', { role: 'host' });
         act(() => h.api.current.handleCancelRematch());
-        expect(h.setRematchRequestedBy).toHaveBeenLastCalledWith(null);
+        expect(h.stateRef.current.rematchRequestedBy).toBeNull();
         h.stateRef.current.rematchRequestedBy = 'guest';
         const original = h.stateRef.current.gameState;
         act(() => h.api.current.handleNewPuzzleAction());
@@ -119,7 +120,7 @@ describe('navigation and rematch lifecycle', () => {
         const original = h.stateRef.current.gameState;
         act(() => h.api.current.handleResumeFromSetup());
         expect(h.stateRef.current.gameState).toBe(original);
-        expect(h.setIsPlayingGame).toHaveBeenLastCalledWith(true);
+        expect(h.stateRef.current.isPlayingGame).toBe(true);
         expect(h.ensureHostOnlineSession).toHaveBeenCalledWith(original, 'lifecycle-room', 'solo');
     });
 });
