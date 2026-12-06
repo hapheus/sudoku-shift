@@ -18,7 +18,7 @@ RUN npm run build
 # ==============================================================================
 # Stage 2: Lightweight Nginx Static Web Runtime
 # ==============================================================================
-FROM nginx:1.31-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72
+FROM nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 
 LABEL org.opencontainers.image.title="Sudoku Shift" \
       org.opencontainers.image.description="Runnable Sudoku Shift SPA container (Game Off 2026) with real-time Centrifugo WebSocket co-op and spectator mode" \
