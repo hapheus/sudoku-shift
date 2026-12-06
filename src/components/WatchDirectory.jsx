@@ -5,7 +5,7 @@ import { isValidGameId } from '../services/online-game-client.js';
 import { formatPlayerTag } from '../services/player-name.js';
 import { formatGameDuration } from '../utils/format-duration.js';
 import enMessages from '../locales/en.json';
-import { IconSearch } from './AppIcons.jsx';
+import { IconChevronDown, IconSearch } from './AppIcons.jsx';
 import { PlayerTag } from './PlayerTag.jsx';
 
 function resolveRoomLabels(game, difficultyLabels, pendingJoinGameId, messages) {
@@ -261,30 +261,36 @@ export function WatchDirectory({
                 <div className="f7-inset-list__item watch-filters__row">
                     <div className="watch-filters__field">
                         <label htmlFor="watch-joins-filter">{messages.watchFilterJoins || 'Joins'}</label>
-                        <select
-                            id="watch-joins-filter"
-                            className="watch-filters__select"
-                            value={statusFilter}
-                            onChange={(event) => setStatusFilter(event.target.value)}
-                        >
-                            <option value="all">{messages.watchFilterAll || 'All'}</option>
-                            <option value="open">{messages.watchFilterOpen || 'Open'}</option>
-                            <option value="coop">{messages.watchFilterCoop || 'CoOps'}</option>
-                            <option value="closed">{messages.watchFilterClosed || 'Closed'}</option>
-                        </select>
+                        <div className="watch-filters__select-wrap">
+                            <select
+                                id="watch-joins-filter"
+                                className="watch-filters__select"
+                                value={statusFilter}
+                                onChange={(event) => setStatusFilter(event.target.value)}
+                            >
+                                <option value="all">{messages.watchFilterAll || 'All'}</option>
+                                <option value="open">{messages.watchFilterOpen || 'Open'}</option>
+                                <option value="coop">{messages.watchFilterCoop || 'CoOps'}</option>
+                                <option value="closed">{messages.watchFilterClosed || 'Closed'}</option>
+                            </select>
+                            <IconChevronDown className="watch-filters__select-icon" />
+                        </div>
                     </div>
                     <div className="watch-filters__field">
                         <label htmlFor="watch-sizes-filter">{messages.watchFilterSizes || 'Sizes'}</label>
-                        <select
-                            id="watch-sizes-filter"
-                            className="watch-filters__select"
-                            value={variantFilter}
-                            onChange={(event) => setVariantFilter(event.target.value)}
-                        >
-                            <option value="all">{messages.watchFilterAll || 'All'}</option>
-                            <option value="3x3">3x3</option>
-                            <option value="2x3">2x3</option>
-                        </select>
+                        <div className="watch-filters__select-wrap">
+                            <select
+                                id="watch-sizes-filter"
+                                className="watch-filters__select"
+                                value={variantFilter}
+                                onChange={(event) => setVariantFilter(event.target.value)}
+                            >
+                                <option value="all">{messages.watchFilterAll || 'All'}</option>
+                                <option value="3x3">3x3</option>
+                                <option value="2x3">2x3</option>
+                            </select>
+                            <IconChevronDown className="watch-filters__select-icon" />
+                        </div>
                     </div>
                 </div>
             </div>

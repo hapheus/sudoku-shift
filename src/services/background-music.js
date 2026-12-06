@@ -54,7 +54,7 @@ export function shuffleTracks(tracks, random = Math.random) {
 }
 
 export function loadMusicEnabled(storage = getDefaultStorage('local')) {
-    return loadBooleanPref(MUSIC_STORAGE_KEY, false, storage);
+    return loadBooleanPref(MUSIC_STORAGE_KEY, true, storage);
 }
 
 export function saveMusicEnabled(enabled, storage = getDefaultStorage('local')) {

@@ -118,7 +118,23 @@ for (const theme of ['dark', 'light']) {
                 const pane = directory.parentElement!.getBoundingClientRect();
                 const fullWidth = ['.watch-filters', '.watch-empty'];
                 const contained = ['#watch-search-input', '#watch-joins-filter', '#watch-sizes-filter'];
-                return fullWidth.every(selector => {
+                const isIos = document.documentElement.classList.contains('ios');
+                const filterSelectsAligned = ['#watch-joins-filter', '#watch-sizes-filter'].every(selector => {
+                    const select = directory.querySelector(selector)!;
+                    const icon = select.parentElement?.querySelector('.watch-filters__select-icon');
+                    if (isIos) return true;
+                    if (!icon) return false;
+                    const sRect = select.getBoundingClientRect();
+                    const iRect = icon.getBoundingClientRect();
+                    const style = getComputedStyle(select);
+                    return style.appearance === 'none'
+                        && parseFloat(style.paddingRight) >= 30
+                        && sRect.right - iRect.right >= 8
+                        && iRect.left >= sRect.left
+                        && iRect.top >= sRect.top
+                        && iRect.bottom <= sRect.bottom;
+                });
+                return filterSelectsAligned && fullWidth.every(selector => {
                     const bounds = directory.querySelector(selector)!.getBoundingClientRect();
                     return Math.abs(bounds.left - pane.left) <= 1 && Math.abs(bounds.right - pane.right) <= 1;
                 }) && contained.every(selector => {

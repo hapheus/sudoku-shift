@@ -11,7 +11,7 @@ export function normalizeJoinPolicy(policy) {
 }
 
 export function loadJoinsAllowed(storage = getDefaultStorage('local')) {
-    return loadBooleanPref(JOIN_ALLOWED_STORAGE_KEY, true, storage);
+    return loadBooleanPref(JOIN_ALLOWED_STORAGE_KEY, false, storage);
 }
 
 export function saveJoinsAllowed(allowed, storage = getDefaultStorage('local')) {

@@ -31,6 +31,7 @@ async function openCoop(contexts: Awaited<ReturnType<typeof createPlayers>>, bas
         localStorage.setItem('sudoku_solo_snapshot_v1', snapshot);
         localStorage.setItem('sudoku_variant', '2x3');
         localStorage.setItem('sudoku_difficulty', 'easy');
+        localStorage.setItem('sudoku_joins_allowed', 'true');
         localStorage.setItem('sudoku_joins_auto_accept', 'true');
     }, JSON.stringify({ gameState: serializeGameState(game), roomId }));
 

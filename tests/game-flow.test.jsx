@@ -342,13 +342,14 @@ it('triggers distinct sound effects for wrong/correct digits, unit completion, p
         // Settings toggles and volume sliders persist settings in localStorage
         openSettingsFromGame();
         const musicGroup = screen.getByRole('radiogroup', { name: 'Background Music' });
-        expect(musicGroup.querySelector('input[value="false"]')).toBeChecked();
-        expect(screen.getByRole('slider', { name: 'Volume: Background Music' })).toBeDisabled();
-        fireEvent.click(musicGroup.querySelector('input[value="true"]'));
-        expect(localStorage.getItem('sudoku_music_enabled')).toBe('true');
-
+        expect(musicGroup.querySelector('input[value="true"]')).toBeChecked();
+        expect(screen.getByRole('slider', { name: 'Volume: Background Music' })).toBeEnabled();
         fireEvent.change(screen.getByRole('slider', { name: 'Volume: Background Music' }), { target: { value: '25' } });
         expect(localStorage.getItem('sudoku_music_volume')).toBe('0.25');
+        fireEvent.click(musicGroup.querySelector('input[value="false"]'));
+        expect(localStorage.getItem('sudoku_music_enabled')).toBe('false');
+        expect(screen.getByRole('slider', { name: 'Volume: Background Music' })).toBeDisabled();
+
         fireEvent.change(screen.getByRole('slider', { name: 'Volume: Sound Effects' }), { target: { value: '80' } });
         expect(localStorage.getItem('sudoku_sound_volume')).toBe('0.8');
 
@@ -383,9 +384,10 @@ it('enforces join approval settings defaults, persists changes, and handles host
 
     fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     const joinSettings = () => screen.getByRole('combobox', { name: 'Joins' });
-    expect(joinSettings()).toHaveValue('confirm');
+    expect(joinSettings()).toHaveValue('disabled');
 
-    // Start game as host (default policy: 'confirm')
+    // Enable joins with confirmation before starting host session
+    fireEvent.change(joinSettings(), { target: { value: 'confirm' } });
     fireEvent.click(screen.getByRole('tab', { name: 'Play' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
     expect(joinEventHandlers.length).toBeGreaterThan(0);
@@ -967,6 +969,7 @@ it('allows 3+ players to join the same match, queues simultaneous requests, and 
     });
     const broadcastGameSpy = vi.spyOn(OnlineGameClient.prototype, 'broadcastGameEvent').mockImplementation(() => {});
 
+    localStorage.setItem('sudoku_joins_allowed', 'true');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
 
@@ -1269,7 +1272,7 @@ it('clears selected cell highlight as soon as the final digit solves the puzzle'
     expect(document.querySelectorAll('.sudoku-cell--revealed')).toHaveLength(36);
 });
 
-it('remembers the background music opt-in preference across reload', () => {
+it('remembers the background music preference across reload', () => {
     const openMusicSettings = () => {
         fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
         return screen.getByRole('radiogroup', { name: 'Background Music' });
@@ -1278,21 +1281,23 @@ it('remembers the background music opt-in preference across reload', () => {
     render(<App />);
     expect(screen.queryByRole('radiogroup', { name: 'Background Music' })).not.toBeInTheDocument();
     const settingsMusicGroup = openMusicSettings();
-    expect(settingsMusicGroup.querySelector('input[value="false"]')).toBeChecked();
-    fireEvent.click(settingsMusicGroup.querySelector('input[value="true"]'));
+    expect(settingsMusicGroup.querySelector('input[value="true"]')).toBeChecked();
+    expect(screen.getByRole('slider', { name: 'Volume: Background Music' })).not.toBeDisabled();
+    fireEvent.click(settingsMusicGroup.querySelector('input[value="false"]'));
+    expect(localStorage.getItem('sudoku_music_enabled')).toBe('false');
+    expect(screen.getByRole('slider', { name: 'Volume: Background Music' })).toBeDisabled();
+
+    cleanup();
+    render(<App />);
+    const reloadedMusicGroup = openMusicSettings();
+    expect(reloadedMusicGroup.querySelector('input[value="false"]')).toBeChecked();
+    fireEvent.click(reloadedMusicGroup.querySelector('input[value="true"]'));
     expect(localStorage.getItem('sudoku_music_enabled')).toBe('true');
     expect(screen.getByRole('slider', { name: 'Volume: Background Music' })).not.toBeDisabled();
 
     cleanup();
     render(<App />);
-    const reloadedMusicGroup = openMusicSettings();
-    expect(reloadedMusicGroup.querySelector('input[value="true"]')).toBeChecked();
-    fireEvent.click(reloadedMusicGroup.querySelector('input[value="false"]'));
-    expect(localStorage.getItem('sudoku_music_enabled')).toBe('false');
-
-    cleanup();
-    render(<App />);
-    expect(openMusicSettings().querySelector('input[value="false"]')).toBeChecked();
+    expect(openMusicSettings().querySelector('input[value="true"]')).toBeChecked();
 });
 
 it('runs safely when storage throws SecurityError and skips pushState inside embedded iframes', () => {

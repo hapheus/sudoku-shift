@@ -242,4 +242,27 @@ platform :ios do
       end
     end
   end
+
+  desc "Upload App Store screenshots from ios/fastlane/screenshots"
+  lane :screenshots do |options|
+    screenshots_path = File.expand_path("screenshots", __dir__)
+    UI.user_error!("Missing screenshots directory at #{screenshots_path}. Run npm run appstore:screenshots -- --lang all --sync-fastlane first.") unless Dir.exist?(screenshots_path)
+
+    api_key = resolve_asc_api_key
+    deliver_params = {
+      app_identifier: APP_IDENTIFIER,
+      platform: "ios",
+      screenshots_path: screenshots_path,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_app_version_update: true,
+      overwrite_screenshots: true,
+      force: options[:force] ? true : false,
+      run_precheck_before_submit: false
+    }
+    deliver_params[:app_version] = options[:app_version] if options[:app_version]
+    deliver_params[:api_key] = api_key if api_key
+
+    deliver(**deliver_params)
+  end
 end

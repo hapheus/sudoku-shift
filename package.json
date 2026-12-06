@@ -38,6 +38,7 @@
         "promo:clips": "node scripts/promo-clips.mjs",
         "ios:archive": "cd ios && fastlane archive",
         "ios:testflight": "cd ios && fastlane beta",
+        "ios:screenshots:upload": "cd ios && fastlane screenshots",
         "docker:up": "docker compose up -d --build",
         "docker:down": "docker compose down",
         "docker:config": "docker compose config -q && docker compose -f compose.prod.yml config -q",

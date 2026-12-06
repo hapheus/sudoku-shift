@@ -34,7 +34,7 @@ const FASTLANE_SELECTIONS = {
         { orientation: 'portrait', scene: 'watch-live-dark', name: '05-watch-live-dark.png' },
         { orientation: 'portrait', scene: 'settings-dark', name: '06-settings-dark.png' },
         { orientation: 'portrait', scene: 'retro-dark', name: '07-retro-dark.png' },
-        { orientation: 'portrait', scene: 'night-ghost-dark', name: '08-night-ghost-dark.png' },
+        { orientation: 'portrait', scene: 'watch-dark', name: '08-watch-dark.png' },
     ],
     'tablet-7': [
         { orientation: 'landscape', scene: 'game-dark', name: '01-game-dark-landscape.png' },
@@ -44,7 +44,7 @@ const FASTLANE_SELECTIONS = {
         { orientation: 'portrait', scene: 'game-dark', name: '05-game-dark-portrait.png' },
         { orientation: 'portrait', scene: 'settings-dark', name: '06-settings-dark-portrait.png' },
         { orientation: 'landscape', scene: 'retro-dark', name: '07-retro-dark-landscape.png' },
-        { orientation: 'landscape', scene: 'night-ghost-dark', name: '08-night-ghost-dark-landscape.png' },
+        { orientation: 'landscape', scene: 'watch-dark', name: '08-watch-dark-landscape.png' },
     ],
     'tablet-10': [
         { orientation: 'landscape', scene: 'game-dark', name: '01-game-dark-landscape.png' },
@@ -54,7 +54,7 @@ const FASTLANE_SELECTIONS = {
         { orientation: 'portrait', scene: 'game-dark', name: '05-game-dark-portrait.png' },
         { orientation: 'portrait', scene: 'settings-dark', name: '06-settings-dark-portrait.png' },
         { orientation: 'landscape', scene: 'retro-dark', name: '07-retro-dark-landscape.png' },
-        { orientation: 'landscape', scene: 'night-ghost-dark', name: '08-night-ghost-dark-landscape.png' },
+        { orientation: 'landscape', scene: 'watch-dark', name: '08-watch-dark-landscape.png' },
     ],
 };
 
@@ -74,7 +74,7 @@ async function startLiveWatchHost({ baseUrl, language, wsUrl }) {
     const browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
     await context.addInitScript({
-        content: screenshotBootstrap(language, wsUrl).replace('RiverPuzzle', 'HostNova'),
+        content: `${screenshotBootstrap(language, wsUrl).replace('RiverPuzzle', 'HostNova')}\nlocalStorage.setItem('sudoku_joins_allowed', 'true');`,
     });
     const page = await context.newPage();
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
@@ -305,7 +305,7 @@ async function main() {
         ? screenshotScenes
         : screenshotScenes.filter((scene) => scene.theme === values.themes);
     const outputDir = path.resolve(values.out ?? path.join(root, 'artifacts/play-store/screenshots'));
-    const needsLiveWatch = scenes.some((scene) => scene.screen === 'watch-live');
+    const needsLiveWatch = scenes.some((scene) => scene.screen === 'watch-live' || scene.screen === 'watch');
 
     const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sudoku-playstore-shots-'));
     const distDir = path.join(workDir, 'dist');

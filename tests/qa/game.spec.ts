@@ -251,7 +251,7 @@ test('web start screen exposes App Store download link, Privacy Policy, and Impr
     await expect(page.locator('#play-setup')).toBeVisible();
 });
 
-test('music is opt-in from Settings and persists across reload', async ({ page }) => {
+test('music defaults to on in Settings and opt-out persists across reload', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openFixture(page, 'dark');
 
@@ -261,12 +261,13 @@ test('music is opt-in from Settings and persists across reload', async ({ page }
     await settingsTab.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('tab', { name: 'Settings', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(settingsMusicGroup.locator('input[value="false"]')).toBeChecked();
-    await settingsMusicGroup.locator('label', { hasText: 'On' }).click();
     await expect(settingsMusicGroup.locator('input[value="true"]')).toBeChecked();
     await expect(page.getByRole('slider', { name: 'Volume: Background Music' })).toBeEnabled();
+    await settingsMusicGroup.locator('label', { hasText: 'Off' }).click();
+    await expect(settingsMusicGroup.locator('input[value="false"]')).toBeChecked();
+    await expect(page.getByRole('slider', { name: 'Volume: Background Music' })).toBeDisabled();
 
     await page.reload();
     await settingsTab.click();
-    await expect(settingsMusicGroup.locator('input[value="true"]')).toBeChecked();
+    await expect(settingsMusicGroup.locator('input[value="false"]')).toBeChecked();
 });
