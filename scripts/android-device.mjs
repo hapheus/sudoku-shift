@@ -78,18 +78,55 @@ function listDevices(adbBin, env) {
     return devices;
 }
 
+function installApk(adbBin, serial, apkPath, { reinstall, env }) {
+    if (reinstall) {
+        console.log(`Uninstalling existing ${APP_ID} on ${serial}...`);
+        try {
+            execFileSync(adbBin, ['-s', serial, 'uninstall', APP_ID], {
+                cwd: REPO_ROOT,
+                env,
+                stdio: 'inherit',
+            });
+        } catch {
+            // App may not be installed yet.
+        }
+    }
+
+    try {
+        execFileSync(adbBin, ['-s', serial, 'install', '-r', apkPath], {
+            cwd: REPO_ROOT,
+            env,
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+        });
+    } catch (error) {
+        const output = [error?.stdout, error?.stderr, error?.message].filter(Boolean).join('\n');
+        if (output) {
+            process.stderr.write(`${output}\n`);
+        }
+        if (/INSTALL_FAILED_UPDATE_INCOMPATIBLE|INSTALL_FAILED_VERSION_DOWNGRADE/.test(output)) {
+            console.error(
+                `\nExisting ${APP_ID} on device has a different signature or newer version (e.g. Play Store build).` +
+                `\nRe-run with \`npm run android:device -- --reinstall\` to uninstall it first (clears app data) and install the debug build.`,
+            );
+        }
+        process.exit(error?.status || 1);
+    }
+}
+
 function main() {
     const args = process.argv.slice(2);
     const listOnly = args.includes('--list');
     const noSync = args.includes('--no-sync');
     const noBuild = args.includes('--no-build');
     const noLaunch = args.includes('--no-launch');
+    const reinstall = args.includes('--reinstall');
     const showHelp = args.includes('--help') || args.includes('-h');
 
     if (showHelp) {
         console.log([
             'Usage: npm run android:devices',
-            '       npm run android:device [-- --serial <id>] [-- --no-sync] [-- --no-build] [-- --no-launch]',
+            '       npm run android:device [-- --serial <id>] [-- --reinstall] [-- --no-sync] [-- --no-build] [-- --no-launch]',
         ].join('\n'));
         return;
     }
@@ -155,11 +192,7 @@ function main() {
     }
 
     console.log(`\nInstalling on ${target.model} (${target.serial})...`);
-    execFileSync(adbBin, ['-s', target.serial, 'install', '-r', DEBUG_APK], {
-        cwd: REPO_ROOT,
-        env,
-        stdio: 'inherit',
-    });
+    installApk(adbBin, target.serial, DEBUG_APK, { reinstall, env });
 
     if (!noLaunch) {
         console.log(`Launching ${MAIN_ACTIVITY}...`);

@@ -31,13 +31,65 @@ const env = buildCleanXcodeEnv({
     DEVELOPER_DIR: process.env.DEVELOPER_DIR || defaultXcode,
 });
 
+const FASTLANE_LANG_MAP = {
+    en: 'en-US',
+    de: 'de-DE',
+};
+
+const FASTLANE_SELECTIONS = {
+    'iphone-dynamic-island': [
+        { orientation: 'portrait', scene: 'game-dark', name: 'iphone-63-01-game-dark.png' },
+        { orientation: 'portrait', scene: 'game-light', name: 'iphone-63-02-game-light.png' },
+        { orientation: 'portrait', scene: 'setup-dark', name: 'iphone-63-03-setup-dark.png' },
+        { orientation: 'portrait', scene: 'setup-light', name: 'iphone-63-04-setup-light.png' },
+        { orientation: 'portrait', scene: 'watch-dark', name: 'iphone-63-05-watch-dark.png' },
+        { orientation: 'portrait', scene: 'watch-live-dark', name: 'iphone-63-06-watch-live-dark.png' },
+        { orientation: 'portrait', scene: 'settings-dark', name: 'iphone-63-07-settings-dark.png' },
+        { orientation: 'portrait', scene: 'retro-dark', name: 'iphone-63-08-retro-dark.png' },
+    ],
+    'iphone-dynamic-island-large': [
+        { orientation: 'portrait', scene: 'game-dark', name: 'iphone-69-01-game-dark.png' },
+        { orientation: 'portrait', scene: 'game-light', name: 'iphone-69-02-game-light.png' },
+        { orientation: 'portrait', scene: 'setup-dark', name: 'iphone-69-03-setup-dark.png' },
+        { orientation: 'portrait', scene: 'setup-light', name: 'iphone-69-04-setup-light.png' },
+        { orientation: 'portrait', scene: 'watch-dark', name: 'iphone-69-05-watch-dark.png' },
+        { orientation: 'portrait', scene: 'watch-live-dark', name: 'iphone-69-06-watch-live-dark.png' },
+        { orientation: 'portrait', scene: 'settings-dark', name: 'iphone-69-07-settings-dark.png' },
+        { orientation: 'portrait', scene: 'retro-dark', name: 'iphone-69-08-retro-dark.png' },
+    ],
+    'iphone-duo-outer': [
+        { orientation: 'portrait', scene: 'game-dark', name: 'iphone-duo-outer-01-game-dark.png' },
+        { orientation: 'portrait', scene: 'setup-light', name: 'iphone-duo-outer-02-setup-light.png' },
+        { orientation: 'portrait', scene: 'watch-dark', name: 'iphone-duo-outer-03-watch-dark.png' },
+        { orientation: 'portrait', scene: 'watch-live-dark', name: 'iphone-duo-outer-04-watch-live-dark.png' },
+    ],
+    'iphone-duo-inner': [
+        { orientation: 'portrait', scene: 'game-dark', name: 'iphone-duo-inner-01-game-dark.png' },
+        { orientation: 'landscape', scene: 'setup-light', name: 'iphone-duo-inner-02-setup-light-landscape.png' },
+        { orientation: 'portrait', scene: 'watch-dark', name: 'iphone-duo-inner-03-watch-dark.png' },
+        { orientation: 'landscape', scene: 'watch-live-dark', name: 'iphone-duo-inner-04-watch-live-dark-landscape.png' },
+    ],
+    'ipad-13': [
+        { orientation: 'landscape', scene: 'game-dark', name: 'ipad-13-01-game-dark-landscape.png' },
+        { orientation: 'landscape', scene: 'game-light', name: 'ipad-13-02-game-light-landscape.png' },
+        { orientation: 'landscape', scene: 'setup-light', name: 'ipad-13-03-setup-light-landscape.png' },
+        { orientation: 'landscape', scene: 'watch-dark', name: 'ipad-13-04-watch-dark-landscape.png' },
+        { orientation: 'landscape', scene: 'watch-live-dark', name: 'ipad-13-05-watch-live-dark-landscape.png' },
+        { orientation: 'portrait', scene: 'game-dark', name: 'ipad-13-06-game-dark-portrait.png' },
+        { orientation: 'portrait', scene: 'settings-dark', name: 'ipad-13-07-settings-dark-portrait.png' },
+        { orientation: 'landscape', scene: 'retro-dark', name: 'ipad-13-08-retro-dark-landscape.png' },
+    ],
+};
+
 const usage = [
     'Usage: npm run appstore:screenshots -- [options]',
-    '  --lang <en|de>                App language (default: en)',
+    '  --lang <en|de|all>            App language (default: en)',
     '  --devices <ids|all>           Comma-separated device IDs (default: iphone-dynamic-island,iphone-duo-outer,iphone-duo-inner,ipad-13)',
     '  --orientations <all|portrait|landscape> Orientations to capture (default: all)',
     '  --themes <all|dark|light>     Themes to capture (default: all)',
     '  --out <dir>                   Output root (default: artifacts/app-store/screenshots)',
+    '  --sync-fastlane               Copy curated selection into ios/fastlane/screenshots',
+    '  --sync-only                   Sync existing screenshots from --out into ios/fastlane/screenshots without capturing',
     '  --ws-url <url>                Optional local loopback WebSocket broker URL for live Watch demo',
     '  --list                        List available devices and scenes and exit',
 ].join('\n');
@@ -262,7 +314,7 @@ async function startLiveWatchHost({ distDir, language, wsUrl }) {
     const browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
     await context.addInitScript({
-        content: screenshotBootstrap(language, wsUrl).replace('RiverPuzzle', 'HostNova'),
+        content: `${screenshotBootstrap(language, wsUrl).replace('RiverPuzzle', 'HostNova')}\nlocalStorage.setItem('sudoku_joins_allowed', 'true');`,
     });
     const page = await context.newPage();
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
@@ -352,6 +404,37 @@ function writeManifest(outputDir, results) {
     return manifestPath;
 }
 
+function syncToFastlane(outputDir, languages, devices) {
+    let copied = 0;
+    for (const lang of languages) {
+        const fastlaneLang = FASTLANE_LANG_MAP[lang];
+        if (!fastlaneLang) continue;
+
+        const targetDir = path.join(root, 'ios/fastlane/screenshots', fastlaneLang);
+        fs.mkdirSync(targetDir, { recursive: true });
+
+        for (const profile of devices) {
+            const selections = FASTLANE_SELECTIONS[profile.id];
+            if (!selections) continue;
+
+            const prefix = `${selections[0].name.split('-0')[0]}-`;
+            for (const file of fs.readdirSync(targetDir)) {
+                if (file.startsWith(prefix) && file.endsWith('.png')) {
+                    fs.rmSync(path.join(targetDir, file), { force: true });
+                }
+            }
+
+            for (const item of selections) {
+                const src = path.join(outputDir, lang, profile.id, item.orientation, `${item.scene}.png`);
+                if (!fs.existsSync(src)) continue;
+                fs.copyFileSync(src, path.join(targetDir, item.name));
+                copied += 1;
+            }
+        }
+    }
+    console.log(`Synced ${copied} screenshot(s) to ios/fastlane/screenshots/*/`);
+}
+
 async function main() {
     const { values } = parseArgs({
         options: {
@@ -362,6 +445,8 @@ async function main() {
             orientations: { type: 'string', default: 'all' },
             themes: { type: 'string', default: 'all' },
             out: { type: 'string' },
+            'sync-fastlane': { type: 'boolean', default: false },
+            'sync-only': { type: 'boolean', default: false },
             'ws-url': { type: 'string' },
         },
     });
@@ -386,8 +471,8 @@ async function main() {
         return;
     }
 
-    if (!['en', 'de'].includes(values.lang)) {
-        throw new Error(`Unsupported --lang "${values.lang}". Use "en" or "de".`);
+    if (!['en', 'de', 'all'].includes(values.lang)) {
+        throw new Error(`Unsupported --lang "${values.lang}". Use "en", "de", or "all".`);
     }
     if (!['all', 'dark', 'light'].includes(values.themes)) {
         throw new Error(`Unsupported --themes "${values.themes}". Use "all", "dark", or "light".`);
@@ -397,13 +482,20 @@ async function main() {
     }
 
     let wsUrl = localScreenshotBroker(values['ws-url']);
+    const languages = values.lang === 'all' ? ['en', 'de'] : [values.lang];
     const devices = resolveDeviceProfiles(values.devices);
     const orientations = values.orientations === 'all' ? ['portrait', 'landscape'] : [values.orientations];
     const scenes = values.themes === 'all'
         ? screenshotScenes
         : screenshotScenes.filter((scene) => scene.theme === values.themes);
     const outputDir = path.resolve(values.out ?? path.join(root, 'artifacts/app-store/screenshots'));
-    const needsLiveWatch = scenes.some((scene) => scene.screen === 'watch-live');
+
+    if (values['sync-only']) {
+        syncToFastlane(outputDir, languages, devices);
+        return;
+    }
+
+    const needsLiveWatch = scenes.some((scene) => scene.screen === 'watch-live' || scene.screen === 'watch');
 
     const simulators = listAvailableSimulators();
     const bySim = new Map();
@@ -426,7 +518,6 @@ async function main() {
     fs.mkdirSync(rawDir, { recursive: true });
     const results = [];
     let broker = null;
-    let liveHost = null;
 
     try {
         if (!wsUrl && needsLiveWatch) {
@@ -439,129 +530,143 @@ async function main() {
             wsUrl = broker.wsUrl;
         }
 
-        const { appPath, distDir } = buildCaptureApp(workDir, values.lang, wsUrl);
-
-        if (needsLiveWatch && wsUrl) {
-            console.log('Starting live Host session (HostNova) for Watch Mode spectating...');
-            liveHost = await startLiveWatchHost({ distDir, language: values.lang, wsUrl });
-        }
-
-        for (const { sim, profiles } of bySim.values()) {
-            const isDuo = sim.name.includes('Duo') || profiles.some((p) => p.id.startsWith('iphone-duo'));
-            console.log(`\nSimulator: ${sim.name} (${sim.udid}) -> ${profiles.map((p) => p.id).join(', ')}`);
-            ensureBooted(sim.udid, sim.state);
-
-            const initialDuoAngle = isDuo ? getDuoAngle(sim.udid) : null;
-            let appInstalled = false;
+        for (const language of languages) {
+            console.log(`\n=== Language: ${language} ===`);
+            const langWorkDir = path.join(workDir, language);
+            fs.mkdirSync(langWorkDir, { recursive: true });
+            let liveHost = null;
 
             try {
-                xcrun(['simctl', 'install', sim.udid, appPath], { timeout: 240_000 });
-                appInstalled = true;
+                const { appPath, distDir } = buildCaptureApp(langWorkDir, language, wsUrl);
 
-                const data = xcrun(['simctl', 'get_app_container', sim.udid, bundleId, 'data']).trim();
-                const documents = path.join(data, 'Documents');
-                fs.mkdirSync(documents, { recursive: true });
+                if (needsLiveWatch && wsUrl) {
+                    console.log(`Starting live Host session (HostNova) for ${language} Watch Mode spectating...`);
+                    liveHost = await startLiveWatchHost({ distDir, language, wsUrl });
+                }
 
-                for (const profile of profiles) {
-                    if (isDuo) {
-                        try {
-                            xcrun(['simctl', 'terminate', sim.udid, bundleId]);
-                        } catch {
-                            // Not running yet
+                for (const { sim, profiles } of bySim.values()) {
+                    const isDuo = sim.name.includes('Duo') || profiles.some((p) => p.id.startsWith('iphone-duo'));
+                    console.log(`\nSimulator: ${sim.name} (${sim.udid}) -> ${profiles.map((p) => p.id).join(', ')}`);
+                    ensureBooted(sim.udid, sim.state);
+
+                    const initialDuoAngle = isDuo ? getDuoAngle(sim.udid) : null;
+                    let appInstalled = false;
+
+                    try {
+                        xcrun(['simctl', 'install', sim.udid, appPath], { timeout: 240_000 });
+                        appInstalled = true;
+
+                        const data = xcrun(['simctl', 'get_app_container', sim.udid, bundleId, 'data']).trim();
+                        const documents = path.join(data, 'Documents');
+                        fs.mkdirSync(documents, { recursive: true });
+
+                        for (const profile of profiles) {
+                            if (isDuo) {
+                                try {
+                                    xcrun(['simctl', 'terminate', sim.udid, bundleId]);
+                                } catch {
+                                    // Not running yet
+                                }
+                                const posture = profile.id === 'iphone-duo-inner' ? 'inner' : 'outer';
+                                console.log(`  Setting iPhone Duo posture -> ${posture} (display ${profile.simulator.display})...`);
+                                setDuoPosture(sim.udid, posture);
+                            }
+
+                            overrideStatusBar(sim.udid);
+                            for (const file of ['screenshot-request.json', 'screenshot-ready.json']) {
+                                fs.rmSync(path.join(documents, file), { force: true });
+                            }
+                            xcrun(['simctl', 'launch', '--terminate-running-process', sim.udid, bundleId]);
+
+                            for (const orientation of orientations) {
+                                if (profile.id === 'ipad-13' && orientation === 'landscape') {
+                                    console.log('  Capturing ipad-13 landscape via Playwright WebKit (2752x2064)...');
+                                    const webkitResults = await captureIpadLandscapeWebkit({
+                                        distDir,
+                                        rawDir,
+                                        outputDir,
+                                        language,
+                                        wsUrl,
+                                        profile,
+                                        scenes,
+                                    });
+                                    results.push(...webkitResults);
+                                    continue;
+                                }
+                                if (isDuo) {
+                                    const posture = profile.id === 'iphone-duo-inner' ? 'inner' : 'outer';
+                                    setDuoOrientation(sim.udid, posture, orientation);
+                                } else {
+                                    setSimulatorOrientation(sim.udid, orientation);
+                                }
+                                const expectedWidth = orientation === 'landscape' ? profile.height : profile.width;
+                                const expectedHeight = orientation === 'landscape' ? profile.width : profile.height;
+
+                                for (const { screen, theme } of scenes) {
+                                    setAppearance(sim.udid, theme);
+                                    await prepareScene(documents, screen, theme, orientation);
+                                    await setTimeout(150);
+
+                                    const sceneId = `${screen}-${theme}`;
+                                    const rawPath = path.join(rawDir, `${language}-${profile.id}-${orientation}-${sceneId}.png`);
+                                    const outPath = path.join(outputDir, language, profile.id, orientation, `${sceneId}.png`);
+
+                                    captureDisplay({
+                                        udid: sim.udid,
+                                        display: profile.simulator.display,
+                                        rawPath,
+                                    });
+
+                                    const info = exportAppStorePng({
+                                        rawPath,
+                                        outPath,
+                                        expectedWidth,
+                                        expectedHeight,
+                                        allowScale: false,
+                                    });
+
+                                    results.push({
+                                        lang: language,
+                                        device: profile.id,
+                                        orientation,
+                                        scene: sceneId,
+                                        ...info,
+                                    });
+                                    console.log(`  OK ${language}/${profile.id}/${orientation}/${sceneId} (${info.width}x${info.height}, ${info.pixFmt})`);
+                                }
+                            }
                         }
-                        const posture = profile.id === 'iphone-duo-inner' ? 'inner' : 'outer';
-                        console.log(`  Setting iPhone Duo posture -> ${posture} (display ${profile.simulator.display})...`);
-                        setDuoPosture(sim.udid, posture);
-                    }
-
-                    overrideStatusBar(sim.udid);
-                    for (const file of ['screenshot-request.json', 'screenshot-ready.json']) {
-                        fs.rmSync(path.join(documents, file), { force: true });
-                    }
-                    xcrun(['simctl', 'launch', '--terminate-running-process', sim.udid, bundleId]);
-
-                    for (const orientation of orientations) {
-                        if (profile.id === 'ipad-13' && orientation === 'landscape') {
-                            console.log('  Capturing ipad-13 landscape via Playwright WebKit (2752x2064)...');
-                            const webkitResults = await captureIpadLandscapeWebkit({
-                                distDir,
-                                rawDir,
-                                outputDir,
-                                language: values.lang,
-                                wsUrl,
-                                profile,
-                                scenes,
-                            });
-                            results.push(...webkitResults);
-                            continue;
+                    } finally {
+                        if (appInstalled) {
+                            try {
+                                xcrun(['simctl', 'terminate', sim.udid, bundleId]);
+                            } catch {
+                                // Already stopped
+                            }
                         }
-                        if (isDuo) {
-                            const posture = profile.id === 'iphone-duo-inner' ? 'inner' : 'outer';
-                            setDuoOrientation(sim.udid, posture, orientation);
-                        } else {
-                            setSimulatorOrientation(sim.udid, orientation);
-                        }
-                        const expectedWidth = orientation === 'landscape' ? profile.height : profile.width;
-                        const expectedHeight = orientation === 'landscape' ? profile.width : profile.height;
-
-                        for (const { screen, theme } of scenes) {
-                            setAppearance(sim.udid, theme);
-                            await prepareScene(documents, screen, theme, orientation);
-                            await setTimeout(150);
-
-                            const sceneId = `${screen}-${theme}`;
-                            const rawPath = path.join(rawDir, `${values.lang}-${profile.id}-${orientation}-${sceneId}.png`);
-                            const outPath = path.join(outputDir, values.lang, profile.id, orientation, `${sceneId}.png`);
-
-                            captureDisplay({
-                                udid: sim.udid,
-                                display: profile.simulator.display,
-                                rawPath,
-                            });
-
-                            const info = exportAppStorePng({
-                                rawPath,
-                                outPath,
-                                expectedWidth,
-                                expectedHeight,
-                                allowScale: false,
-                            });
-
-                            results.push({
-                                lang: values.lang,
-                                device: profile.id,
-                                orientation,
-                                scene: sceneId,
-                                ...info,
-                            });
-                            console.log(`  OK ${values.lang}/${profile.id}/${orientation}/${sceneId} (${info.width}x${info.height}, ${info.pixFmt})`);
+                        clearStatusBar(sim.udid);
+                        if (isDuo && initialDuoAngle !== null) {
+                            try {
+                                setDuoPosture(sim.udid, initialDuoAngle > 90 ? 'inner' : 'outer');
+                            } catch {
+                                // Best-effort posture restore
+                            }
                         }
                     }
                 }
             } finally {
-                if (appInstalled) {
-                    try {
-                        xcrun(['simctl', 'terminate', sim.udid, bundleId]);
-                    } catch {
-                        // Already stopped
-                    }
-                }
-                clearStatusBar(sim.udid);
-                if (isDuo && initialDuoAngle !== null) {
-                    try {
-                        setDuoPosture(sim.udid, initialDuoAngle > 90 ? 'inner' : 'outer');
-                    } catch {
-                        // Best-effort posture restore
-                    }
-                }
+                await liveHost?.stop();
             }
         }
 
         const manifestPath = writeManifest(outputDir, results);
         console.log(`\nDone! Generated ${results.length} App Store screenshot(s) in ${outputDir}`);
         console.log(`Manifest: ${manifestPath}`);
+
+        if (values['sync-fastlane']) {
+            syncToFastlane(outputDir, languages, devices);
+        }
     } finally {
-        await liveHost?.stop();
         broker?.stop();
         fs.rmSync(workDir, { recursive: true, force: true });
     }
