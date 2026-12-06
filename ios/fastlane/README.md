@@ -63,6 +63,14 @@ Build and export a signed App Store IPA locally (without uploading)
 
 Build, bump build number, and upload to TestFlight (Internal Testing)
 
+### ios screenshots
+
+```sh
+[bundle exec] fastlane ios screenshots
+```
+
+Upload App Store screenshots from ios/fastlane/screenshots
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
