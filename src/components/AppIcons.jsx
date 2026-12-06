@@ -243,6 +243,14 @@ export function IconChevronRight({ className = '' }) {
     );
 }
 
+export function IconChevronDown({ className = '' }) {
+    return (
+        <SvgIcon className={className}>
+            <path d="m6 9 6 6 6-6" />
+        </SvgIcon>
+    );
+}
+
 export function IconPencil({ className = '' }) {
     return (
         <SvgIcon className={className}>

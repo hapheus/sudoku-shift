@@ -4271,6 +4271,35 @@ input:focus-visible {
     gap: 0.65rem;
 }
 
+.watch-filters__select-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.watch-filters__select-icon {
+    display: none;
+}
+
+:root:not(.ios) .watch-filters__select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-inline: 0.65rem 2.15rem;
+    text-overflow: ellipsis;
+}
+
+:root:not(.ios) .watch-filters__select-icon {
+    display: block;
+    position: absolute;
+    inset-inline-end: 0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
 .live-games-list.f7-inset-list {
     gap: 0;
 }
