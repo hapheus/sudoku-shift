@@ -16,6 +16,7 @@ for (const autoAccept of [true, false]) {
         const game = createSudokuGame({ difficulty: 'medium', variant: '3x3' });
         await host.addInitScript(({ snapshot, autoAccept }) => {
             localStorage.setItem('sudoku_solo_snapshot_v1', snapshot);
+            localStorage.setItem('sudoku_joins_allowed', 'true');
             localStorage.setItem('sudoku_joins_auto_accept', String(autoAccept));
             localStorage.setItem('sudoku_lang', 'en');
         }, { snapshot: JSON.stringify({ gameState: serializeGameState(game), roomId }), autoAccept });

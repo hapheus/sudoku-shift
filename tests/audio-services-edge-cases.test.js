@@ -368,15 +368,20 @@ describe('BackgroundMusicPlayer edge cases', () => {
         it('works in memory when storage is unavailable', async () => {
             const { player, audio } = createPlayer({ config: { storage: null } });
 
-            expect(player.isEnabled()).toBe(false);
+            expect(player.isEnabled()).toBe(true);
             expect(player.getVolume()).toBe(0.45);
 
             player.start();
+            await flushPromises();
+            expect(audio.play).toHaveBeenCalledTimes(1);
+
+            player.setEnabled(false);
+            expect(player.isEnabled()).toBe(false);
             player.setEnabled(true);
             player.setVolume(0.6);
             await flushPromises();
 
-            expect(audio.play).toHaveBeenCalledTimes(1);
+            expect(audio.play).toHaveBeenCalledTimes(2);
             expect(player.getVolume()).toBe(0.6);
             expect(localStorage.getItem('sudoku_music_enabled')).toBeNull();
             player.destroy();
@@ -722,6 +727,7 @@ describe('BackgroundMusicPlayer edge cases', () => {
         });
 
         it('cues the next track without playing it while music is disabled', () => {
+            saveMusicEnabled(false);
             const { player, audio } = createPlayer({ config: { tracks: THREE_TRACKS } });
             player.start();
 
@@ -849,6 +855,7 @@ describe('BackgroundMusicPlayer edge cases', () => {
         });
 
         it('does not start music on return to the page while music is disabled', () => {
+            saveMusicEnabled(false);
             const doc = createMockDocument('visible');
             const { player, audio } = createPlayer({ config: { doc } });
             player.start();
@@ -1336,14 +1343,7 @@ describe('useAudioPlayers', () => {
     it('starts and pauses the music as it is toggled, persisting the choice', async () => {
         const media = spyOnMediaPlayback();
         const { result } = renderHook(() => useAudioPlayers());
-        expect(result.current.musicEnabled).toBe(false);
-        expect(media.play).not.toHaveBeenCalled();
-
-        await act(async () => {
-            result.current.handleMusicEnabledChange('yes');
-        });
         expect(result.current.musicEnabled).toBe(true);
-        expect(localStorage.getItem('sudoku_music_enabled')).toBe('true');
         expect(media.play).toHaveBeenCalledTimes(1);
 
         const pausesBefore = media.pause.mock.calls.length;
@@ -1354,6 +1354,13 @@ describe('useAudioPlayers', () => {
         expect(localStorage.getItem('sudoku_music_enabled')).toBe('false');
         expect(media.pause).toHaveBeenCalledTimes(pausesBefore + 1);
         expect(media.play).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+            result.current.handleMusicEnabledChange('yes');
+        });
+        expect(result.current.musicEnabled).toBe(true);
+        expect(localStorage.getItem('sudoku_music_enabled')).toBe('true');
+        expect(media.play).toHaveBeenCalledTimes(2);
     });
 
     it('clamps volume changes and mirrors them to state, players and storage', () => {
@@ -1409,7 +1416,7 @@ describe('useAudioPlayers', () => {
         await act(async () => {
             rendered = renderHook(() => {
                 useLayoutEffect(() => {
-                    localStorage.setItem('sudoku_music_enabled', 'true');
+                    localStorage.setItem('sudoku_music_enabled', 'false');
                     localStorage.setItem('sudoku_music_volume', '0.9');
                     localStorage.setItem('sudoku_sound_enabled', 'false');
                     localStorage.setItem('sudoku_sound_volume', '0.1');
@@ -1419,15 +1426,15 @@ describe('useAudioPlayers', () => {
         });
         const { result } = rendered;
 
-        expect(result.current.musicEnabled).toBe(false);
+        expect(result.current.musicEnabled).toBe(true);
         expect(result.current.musicVolume).toBe(0.45);
         expect(result.current.soundEnabled).toBe(true);
         expect(result.current.soundVolume).toBe(0.65);
 
-        expect(media.pause).toHaveBeenCalled();
+        expect(media.play).toHaveBeenCalled();
         expect(result.current.soundEffectsRef.current.isEnabled()).toBe(true);
         expect(result.current.soundEffectsRef.current.getVolume()).toBe(0.65);
-        expect(localStorage.getItem('sudoku_music_enabled')).toBe('false');
+        expect(localStorage.getItem('sudoku_music_enabled')).toBe('true');
         expect(localStorage.getItem('sudoku_music_volume')).toBe('0.45');
         expect(localStorage.getItem('sudoku_sound_enabled')).toBe('true');
         expect(localStorage.getItem('sudoku_sound_volume')).toBe('0.65');

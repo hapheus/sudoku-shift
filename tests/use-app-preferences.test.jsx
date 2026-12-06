@@ -49,13 +49,14 @@ describe('useAppPreferences', () => {
 
         expect(result.current.theme).toBe('system');
         expect(result.current.language).toBe('en');
-        expect(result.current.joinPolicy).toBe('confirm');
+        expect(result.current.joinPolicy).toBe('disabled');
         expect(document.documentElement.dataset.theme).toBe('dark');
         expect(document.documentElement.lang).toBe('en');
 
         act(() => {
             result.current.setTheme('light');
             result.current.setLanguage('de');
+            result.current.setJoinsAllowed(true);
             result.current.setJoinsAutoAccept(true);
         });
 
@@ -63,6 +64,7 @@ describe('useAppPreferences', () => {
         expect(document.documentElement.lang).toBe('de');
         expect(localStorage.getItem('sudoku_theme')).toBe('light');
         expect(localStorage.getItem('sudoku_lang')).toBe('de');
+        expect(localStorage.getItem('sudoku_joins_allowed')).toBe('true');
         expect(result.current.joinPolicy).toBe('auto');
     });
 });

@@ -245,6 +245,7 @@ export const PROMO_SCENES = [
                 name: 'CalmArtist',
                 storage: {
                     sudoku_solo_snapshot_v1: seeded.snapshotJson(roomId),
+                    sudoku_joins_allowed: 'true',
                     sudoku_joins_auto_accept: 'true',
                 },
             });
@@ -309,6 +310,7 @@ export const PROMO_SCENES = [
                 name: 'HostRiver',
                 storage: {
                     sudoku_solo_snapshot_v1: seeded.snapshotJson(roomId),
+                    sudoku_joins_allowed: 'true',
                     sudoku_joins_auto_accept: 'false',
                 },
             });
@@ -380,6 +382,7 @@ export const PROMO_SCENES = [
                 name: 'ChaosHost',
                 storage: {
                     sudoku_solo_snapshot_v1: seeded.snapshotJson(roomId),
+                    sudoku_joins_allowed: 'true',
                     sudoku_joins_auto_accept: 'true',
                 },
             });
@@ -524,6 +527,7 @@ export const PROMO_SCENES = [
                 seeded,
                 storage: {
                     sudoku_solo_snapshot_v1: seeded.snapshotJson(roomId),
+                    sudoku_joins_allowed: 'true',
                     sudoku_joins_auto_accept: 'true',
                     sudoku_player_name: 'ShiftDuelX',
                 },

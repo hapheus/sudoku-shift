@@ -56,8 +56,8 @@ describe('BackgroundMusicPlayer', () => {
         localStorage.clear();
     });
 
-    it('defaults background music to opt-in (off) and does not autoplay until enabled', async () => {
-        expect(loadMusicEnabled()).toBe(false);
+    it('defaults background music to enabled (on) and supports opting out', async () => {
+        expect(loadMusicEnabled()).toBe(true);
 
         const audio = createMockAudio();
         const player = createBackgroundMusicPlayer({
@@ -68,14 +68,19 @@ describe('BackgroundMusicPlayer', () => {
         player.start();
         await Promise.resolve();
 
+        expect(player.isEnabled()).toBe(true);
+        expect(audio.play).toHaveBeenCalledTimes(1);
+
+        player.setEnabled(false);
+        expect(localStorage.getItem('sudoku_music_enabled')).toBe('false');
         expect(player.isEnabled()).toBe(false);
-        expect(audio.play).not.toHaveBeenCalled();
+        expect(audio.pause).toHaveBeenCalledTimes(1);
 
         player.setEnabled(true);
         await Promise.resolve();
         expect(localStorage.getItem('sudoku_music_enabled')).toBe('true');
         expect(player.isEnabled()).toBe(true);
-        expect(audio.play).toHaveBeenCalledTimes(1);
+        expect(audio.play).toHaveBeenCalledTimes(2);
 
         player.destroy();
     });

@@ -35,6 +35,7 @@ async function seedSolo(page: Page, variant = '3x3', roomId = 'qa-night-ghost', 
             localStorage.setItem('sudoku_solo_snapshot_v1', snapshot);
             localStorage.setItem('sudoku_variant', variant);
         }
+        localStorage.setItem('sudoku_joins_allowed', 'true');
         localStorage.setItem('sudoku_joins_auto_accept', 'true');
         localStorage.setItem('sudoku_lang', 'en');
         if (muted) localStorage.setItem('sudoku_sound_enabled', 'false');
