@@ -7,7 +7,7 @@ updates:
       interval: "weekly"
       day: "wednesday"
     commit-message:
-      prefix: "ci(deps)"
+      prefix: "ci"
       include: "scope"
     open-pull-requests-limit: 10
     groups:
@@ -22,13 +22,26 @@ updates:
       interval: "weekly"
       day: "wednesday"
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore"
       include: "scope"
     open-pull-requests-limit: 10
     groups:
+      capacitor-major:
+        patterns:
+          - "@capacitor/*"
+        update-types:
+          - "major"
       npm-dependencies:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Blocked until @typescript-eslint/parser supports TypeScript 7.x (peer: >=4.8.4 <6.1.0)
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
 
   # Maintain Dockerfile base images
   - package-ecosystem: "docker"
@@ -37,7 +50,7 @@ updates:
       interval: "weekly"
       day: "wednesday"
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore"
       include: "scope"
     open-pull-requests-limit: 5
     groups:
