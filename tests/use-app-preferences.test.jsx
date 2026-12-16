@@ -45,6 +45,8 @@ describe('useAppPreferences', () => {
     });
 
     it('initializes defaults and persists theme and language updates', () => {
+        const media = Object.assign(new EventTarget(), { matches: true });
+        vi.stubGlobal('matchMedia', vi.fn(() => media));
         const { result } = renderHook(() => useAppPreferences());
 
         expect(result.current.theme).toBe('system');
