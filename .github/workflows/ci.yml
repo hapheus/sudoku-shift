@@ -21,10 +21,12 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .github/capacitor-node-version
           cache: npm
 
       - run: npm ci
+      - name: Verify Capacitor CLI compatibility
+        run: ./node_modules/.bin/cap --version
       - run: npm test
       - run: npm run build
 
