@@ -141,6 +141,15 @@ export function SetupView({
                                 href={APP_STORE_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={(e) => {
+                                    // Open only in a new tab/window; never navigate the current page away.
+                                    e.preventDefault();
+                                    try {
+                                        window.open(APP_STORE_URL, '_blank', 'noopener,noreferrer');
+                                    } catch {
+                                        // Ignore: do not navigate current tab (would make the game disappear).
+                                    }
+                                }}
                             >
                                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d={APPLE_LOGO_PATH} />
@@ -153,6 +162,15 @@ export function SetupView({
                                 href={playStoreUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={(e) => {
+                                    // Open only in a new tab/window; never navigate the current page away.
+                                    e.preventDefault();
+                                    try {
+                                        window.open(playStoreUrl, '_blank', 'noopener,noreferrer');
+                                    } catch {
+                                        // Ignore: do not navigate current tab (would make the game disappear).
+                                    }
+                                }}
                             >
                                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d={PLAY_STORE_LOGO_PATH} />

@@ -1,0 +1,4 @@
+Leistung und Stabilität verbessert.
+- Optimierungen für kleinere App-Größe und bessere Performance in Release-Builds aktiviert.
+- Store-Links korrigiert: Beim Öffnen der App-Store- oder Google-Play-Links auf der Website bleibt das Spiel erhalten.
+- Allgemeine Fehlerbehebungen und Feinschliff.
