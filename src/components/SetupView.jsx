@@ -142,16 +142,12 @@ export function SetupView({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => {
-                                    // Fallback for environments where default anchor navigation is blocked.
+                                    // Open only in a new tab/window; never navigate the current page away.
                                     e.preventDefault();
                                     try {
-                                        const opened = window.open(APP_STORE_URL, '_blank', 'noopener,noreferrer');
-                                        if (!opened) {
-                                            window.location.href = APP_STORE_URL;
-                                        }
+                                        window.open(APP_STORE_URL, '_blank', 'noopener,noreferrer');
                                     } catch {
-                                        // If window.open is blocked/throws, navigate in the same tab.
-                                        window.location.href = APP_STORE_URL;
+                                        // Ignore: do not navigate current tab (would make the game disappear).
                                     }
                                 }}
                             >
@@ -167,15 +163,12 @@ export function SetupView({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => {
+                                    // Open only in a new tab/window; never navigate the current page away.
                                     e.preventDefault();
                                     try {
-                                        const opened = window.open(playStoreUrl, '_blank', 'noopener,noreferrer');
-                                        if (!opened) {
-                                            window.location.href = playStoreUrl;
-                                        }
+                                        window.open(playStoreUrl, '_blank', 'noopener,noreferrer');
                                     } catch {
-                                        // If window.open is blocked/throws, navigate in the same tab.
-                                        window.location.href = playStoreUrl;
+                                        // Ignore: do not navigate current tab (would make the game disappear).
                                     }
                                 }}
                             >
