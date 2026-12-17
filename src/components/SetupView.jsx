@@ -149,7 +149,8 @@ export function SetupView({
                                         if (!opened) {
                                             window.location.href = APP_STORE_URL;
                                         }
-                                    } catch (_) {
+                                    } catch {
+                                        // If window.open is blocked/throws, navigate in the same tab.
                                         window.location.href = APP_STORE_URL;
                                     }
                                 }}
@@ -172,7 +173,8 @@ export function SetupView({
                                         if (!opened) {
                                             window.location.href = playStoreUrl;
                                         }
-                                    } catch (_) {
+                                    } catch {
+                                        // If window.open is blocked/throws, navigate in the same tab.
                                         window.location.href = playStoreUrl;
                                     }
                                 }}
