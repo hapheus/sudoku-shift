@@ -8,10 +8,10 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = json.loads((ROOT / 'src/services/board-background-catalog.json').read_text())
-MAX_EDGE = 1024
-QUALITY = 65
-MAX_FILE_BYTES = 280 * 1024
-MAX_TOTAL_BYTES = 24 * 1024 * 1024
+MAX_EDGE = 640
+QUALITY = 45
+MAX_FILE_BYTES = 140 * 1024
+MAX_TOTAL_BYTES = 10 * 1024 * 1024
 
 
 def inventory(directory):
@@ -31,12 +31,12 @@ def verify(directory):
     if len(rows) != 100:
         raise ValueError('Expected exactly 100 board images')
     if sum(row['bytes'] for row in rows) > MAX_TOTAL_BYTES:
-        raise ValueError('Collection exceeds 24 MiB')
+        raise ValueError('Collection exceeds 10 MiB')
     for row in rows:
         if max(row['width'], row['height']) > MAX_EDGE:
             raise ValueError(f"Image too large: {row['name']}")
         if row['bytes'] > MAX_FILE_BYTES:
-            raise ValueError(f"Image exceeds 280 KiB: {row['name']}")
+            raise ValueError(f"Image exceeds 140 KiB: {row['name']}")
     print(json.dumps(dict(count=len(rows), bytes=sum(row['bytes'] for row in rows),
                           largestBytes=max(row['bytes'] for row in rows)), indent=2))
 

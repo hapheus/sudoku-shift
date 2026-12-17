@@ -85,10 +85,10 @@ describe('BackgroundMusicPlayer', () => {
         player.destroy();
     });
 
-    it('discovers bundled MP3 tracks from src/assets/music and sorts naturally', () => {
+    it('discovers bundled audio tracks from src/assets/music and sorts naturally', () => {
         const bundled = getMusicTracks();
         expect(bundled.length).toBeGreaterThan(0);
-        expect(bundled.some((t) => t.id.toLowerCase() === 'petals_on_glass.mp3')).toBe(true);
+        expect(bundled.some((t) => t.id.toLowerCase() === 'petals_on_glass.m4a')).toBe(true);
 
         const sorted = getMusicTracks({
             '../assets/music/10_finale.mp3': '/assets/10.mp3',
