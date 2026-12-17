@@ -4,7 +4,7 @@ Runnable Docker container for **Sudoku Shift** — a zero-backend 9×9 and 6×6 
 
 Created for **[GitHub Game Off 2026](https://itch.io/jam/game-off-2026)**.
 
-Play in your browser on **[itch.io](https://hapheus.itch.io/sudoku-shift)** or download the iPhone and iPad app from the **[App Store](https://apps.apple.com/app/sudoku-shift/id6834748729)**.
+Play in your browser on **[itch.io](https://hapheus.itch.io/sudoku-shift)** or download the iPhone and iPad app from the **[App Store](https://apps.apple.com/app/sudoku-shift/id6834748729)** and the Android app from **[Google Play](https://play.google.com/store/apps/details?id=dev.fraha.sudoku)**.
 
 ## Quick Start
 

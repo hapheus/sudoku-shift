@@ -10,7 +10,7 @@ function renderLegalContent(isPrivacy, isGerman) {
                                 Datenschutzerklärung (Privacy Policy)
                             </h1>
                             <p className="legal-card__meta">
-                                Informationen gemäß Art. 13 DSGVO, DSG und § 165 Abs. 3 TKG 2021 für die Web-App <strong>sudoku.fraha.dev</strong> sowie die iOS-App <strong>Sudoku Shift</strong> (Stand: 14. November 2026).
+                                Informationen gemäß Art. 13 DSGVO, DSG und § 165 Abs. 3 TKG 2021 für die Web-App <strong>sudoku.fraha.dev</strong> sowie die iOS- und Android-App <strong>Sudoku Shift</strong> (Stand: 17. Dezember 2026).
                             </p>
 
                             <section className="legal-card__section">
@@ -68,7 +68,7 @@ function renderLegalContent(isPrivacy, isGerman) {
                                     <strong>Empfänger &amp; Drittlandübermittlung (Art. 13 Abs. 1 lit. e &amp; f DSGVO):</strong> Die Auslieferung und Absicherung erfolgt über unsere Server-Infrastruktur sowie über <strong>Cloudflare</strong> (Cloudflare, Inc., USA / Cloudflare Germany GmbH) als Tunnel-, CDN- und Sicherheitsdienstleister. Dabei können technische Verbindungsdaten auch in die USA übermittelt werden. Cloudflare ist nach dem <strong>EU-US Data Privacy Framework (DPF)</strong> zertifiziert (Angemessenheitsbeschluss nach Art. 45 DSGVO); ergänzend bestehen Standardvertragsklauseln gemäß Art. 46 DSGVO. Server- und Sicherheitslogs werden nur so lange aufbewahrt, wie es technisch für Betrieb und Sicherheit erforderlich ist.
                                 </p>
                                 <p>
-                                    <strong>Externer App-Store-Link (nur Web, sofern aktiv):</strong> Sofern auf der Web-Startseite ein Link in den Apple App Store angezeigt wird, wird erst beim aktiven Anklicken dieses Links eine Verbindung zu Servern der Apple Distribution International Ltd. hergestellt; ab diesem Zeitpunkt gelten die Datenschutzbestimmungen von Apple.
+                                    <strong>Externe App-Store-Links (nur Web):</strong> Wenn auf der Web-Startseite Links zum Apple App Store oder zu Google Play angezeigt werden, wird erst beim aktiven Anklicken des jeweiligen Links eine Verbindung zu Servern der Apple Distribution International Ltd. bzw. von Google (Google Ireland Ltd. / Google LLC) hergestellt; ab diesem Zeitpunkt gelten die jeweiligen Datenschutzbestimmungen von Apple bzw. Google.
                                 </p>
                             </section>
 
@@ -97,7 +97,7 @@ function renderLegalContent(isPrivacy, isGerman) {
                                 Privacy Policy
                             </h1>
                             <p className="legal-card__meta">
-                                Information pursuant to Art. 13 GDPR, the Austrian Data Protection Act (DSG), and § 165(3) Austrian Telecommunications Act (TKG 2021) for <strong>sudoku.fraha.dev</strong> and the iOS app <strong>Sudoku Shift</strong> (Effective: November 14, 2026).
+                                Information pursuant to Art. 13 GDPR, the Austrian Data Protection Act (DSG), and § 165(3) Austrian Telecommunications Act (TKG 2021) for <strong>sudoku.fraha.dev</strong> and the iOS and Android app <strong>Sudoku Shift</strong> (Effective: December 17, 2026).
                             </p>
 
                             <section className="legal-card__section">
@@ -155,7 +155,7 @@ function renderLegalContent(isPrivacy, isGerman) {
                                     <strong>Recipients &amp; Third-Country Transfers (Art. 13(1)(e) &amp; (f) GDPR):</strong> Delivery and edge protection rely on our hosting infrastructure and <strong>Cloudflare</strong> (Cloudflare, Inc., USA / Cloudflare Germany GmbH) as a tunnel, CDN, and security provider. Technical connection metadata may be processed in the United States. Cloudflare is certified under the <strong>EU-US Data Privacy Framework (DPF)</strong> (European Commission adequacy decision under Art. 45 GDPR), supplemented by Standard Contractual Clauses under Art. 46 GDPR. Connection logs are retained only as long as technically required for security and operations.
                                 </p>
                                 <p>
-                                    <strong>External App Store Link (Web only, when active):</strong> Where an outbound link to the Apple App Store is displayed on the web start screen, a connection to servers of Apple Distribution International Ltd. is only established if you actively click that link, at which point Apple&apos;s privacy policy applies.
+                                    <strong>External App Store Links (Web only):</strong> Where outbound links to the Apple App Store or Google Play are displayed on the web start screen, a connection to servers of Apple Distribution International Ltd. or Google (Google Ireland Ltd. / Google LLC) is only established if you actively click the respective link, at which point the applicable privacy policy of Apple or Google applies.
                                 </p>
                             </section>
 
@@ -212,7 +212,7 @@ function renderLegalContent(isPrivacy, isGerman) {
                         <section className="legal-card__section">
                             <h2>Hinweis zu externen Links</h2>
                             <p>
-                                Verweise auf externe Angebote (z. B. der Link zum Apple App Store auf der Web-Startseite) führen zu Inhalten Dritter, für die ausschließlich deren jeweilige Betreiber verantwortlich sind.
+                                Verweise auf externe Angebote (z. B. die Links zum Apple App Store und zu Google Play auf der Web-Startseite) führen zu Inhalten Dritter, für die ausschließlich deren jeweilige Betreiber verantwortlich sind.
                             </p>
                         </section>
                     </>
@@ -248,7 +248,7 @@ function renderLegalContent(isPrivacy, isGerman) {
                         <section className="legal-card__section">
                             <h2>External Links</h2>
                             <p>
-                                Outbound links to external services (such as the Apple App Store link on the web start screen) point to third-party content for which the respective operators are solely responsible.
+                                Outbound links to external services (such as the Apple App Store and Google Play links on the web start screen) point to third-party content for which the respective operators are solely responsible.
                             </p>
                         </section>
                     </>

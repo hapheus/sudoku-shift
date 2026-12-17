@@ -22,7 +22,7 @@ Sudoku Live delivers a zero-backend, real-time 9×9 Sudoku experience for iOS de
 - **Offline & Reconnect Resilience**: Local puzzle generation and `localStorage` persistence for Solo mode; `sessionStorage` snapshot recovery plus Centrifugo `300s` / 25-message channel history recovery when iOS resumes from background.
 
 ### Explicit Non-Goals (Out-of-Scope)
-- **Android Platform**: Android (`@capacitor/android`, Gradle, `android/`, `androidScheme`, Google Play packaging) is explicitly **out of scope** and excluded from project configuration, scripts, and deployment targets.
+- **Android Platform Details**: The Android Capacitor shell (`android/`, Gradle, Play Store packaging) is a supported platform target in this repository, but its platform-specific implementation details are outside this iOS-focused specification.
 - **Server-Side Database / REST API**: No persistent backend database or user account service; room discovery and game synchronization remain stateless over Centrifugo channels (`sudoku:lobby`, `sudoku:game.{id}`).
 - **Native SwiftUI Rewrite**: Game rendering and interaction stay in the shared React 19 + Native CSS UI layer hosted inside `WKWebView`.
 
