@@ -1,0 +1,4 @@
+Improved performance and stability.
+- Enabled app size and performance optimizations for release builds (R8/resource shrinking).
+- Fixed store link behavior on the website so the game stays open when opening App Store or Google Play links.
+- General bug fixes and polish.
