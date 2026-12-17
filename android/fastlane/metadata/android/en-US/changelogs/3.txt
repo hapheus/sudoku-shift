@@ -1,0 +1,4 @@
+Improved performance and stability.
+- Enabled app size and performance optimizations for release builds.
+- Fixed store link behavior to avoid leaving the game when opening App Store or Google Play.
+- General bug fixes and polish.
