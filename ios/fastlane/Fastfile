@@ -55,6 +55,16 @@ def read_current_build_number
   raw.to_i
 end
 
+def read_marketing_version
+  project = Xcodeproj::Project.open(PROJECT_PATH)
+  target = project.targets.find { |t| t.name == "App" } || project.targets.first
+  target.build_configurations.first.build_settings["MARKETING_VERSION"].to_s
+end
+
+def sync_mobile_version!
+  sh("node", File.join(REPO_ROOT, "scripts", "sync-mobile-version.mjs"))
+end
+
 def write_build_number!(next_build)
   project = Xcodeproj::Project.open(PROJECT_PATH)
   target = project.targets.find { |t| t.name == "App" } || project.targets.first
@@ -112,6 +122,7 @@ platform :ios do
     sh("npx", "--prefix", REPO_ROOT, "cap", "ls")
 
     current_build = read_current_build_number
+    current_version = read_marketing_version
     api_key_ready = !resolve_asc_api_key.nil?
 
     UI.success("Preflight passed:")
@@ -119,7 +130,7 @@ platform :ios do
     UI.message("  Web Dir:         #{cap_config['webDir']}")
     UI.message("  Xcode Scheme:    #{SCHEME_NAME}")
     UI.message("  Team ID:         #{TEAM_ID}")
-    UI.message("  Build Number:    #{current_build}")
+    UI.message("  Version:         #{current_version} (Build #{current_build})")
     UI.message("  ASC API Key:     #{api_key_ready ? 'configured' : 'not set (Xcode/Apple ID fallback)'}")
   end
 
@@ -161,6 +172,7 @@ platform :ios do
 
   desc "Build and export a signed App Store IPA locally (without uploading)"
   lane :archive do |options|
+    sync_mobile_version! unless options[:skip_version_sync]
     sync_web unless options[:skip_web]
     api_key = resolve_asc_api_key
     build_release_ipa!(api_key)
@@ -168,6 +180,7 @@ platform :ios do
 
   desc "Build, bump build number, and upload to TestFlight (Internal Testing)"
   lane :beta do |options|
+    sync_mobile_version! unless options[:skip_version_sync]
     sync_web unless options[:skip_web]
     api_key = resolve_asc_api_key
 

@@ -3,6 +3,7 @@ import {
     computeNextVersion,
     determineBump,
     parseSemver,
+    resolveCurrentReleaseVersion,
 } from '../scripts/next-release-version.mjs';
 
 describe('next-release-version', () => {
@@ -34,5 +35,13 @@ describe('next-release-version', () => {
         expect(computeNextVersion('v1.0.1', ['feat(coop): spectator reactions'])).toBe('1.1.0');
         expect(computeNextVersion('v1.2.4', ['feat!: overhaul room protocol'])).toBe('2.0.0');
         expect(computeNextVersion('v1.2.4', ['ci: tweak workflow', 'docs: update'])).toBeNull();
+    });
+
+    it('resolves the current release version from tag and pending commits', () => {
+        expect(resolveCurrentReleaseVersion('v1.20.4', [])).toBe('1.20.4');
+        expect(resolveCurrentReleaseVersion('v1.20.4', ['chore(mobile): sync versions'])).toBe('1.20.4');
+        expect(resolveCurrentReleaseVersion('v1.20.4', ['fix: adjust padding'])).toBe('1.20.5');
+        expect(resolveCurrentReleaseVersion('v1.20.4', ['feat: new easter egg'])).toBe('1.21.0');
+        expect(resolveCurrentReleaseVersion(null, [])).toBe('1.0.0');
     });
 });

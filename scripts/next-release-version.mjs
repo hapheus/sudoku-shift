@@ -81,7 +81,27 @@ export function computeNextVersion(latestTag, commits) {
     return null;
 }
 
-function getLatestSemverTag() {
+/**
+ * Resolve the effective release version for the current HEAD:
+ * returns the next bumped semver if releasable commits exist since latestTag,
+ * otherwise returns latestTag itself (without leading "v").
+ * @param {string | null | undefined} latestTag
+ * @param {string[]} commits
+ * @returns {string}
+ */
+export function resolveCurrentReleaseVersion(latestTag, commits) {
+    const next = computeNextVersion(latestTag, commits);
+    if (next) {
+        return next;
+    }
+    const parsed = parseSemver(latestTag);
+    if (!parsed) {
+        throw new Error(`Invalid semver tag: ${latestTag}`);
+    }
+    return `${parsed.major}.${parsed.minor}.${parsed.patch}`;
+}
+
+export function getLatestSemverTag() {
     const output = execFileSync(
         'git',
         ['tag', '--merged', 'HEAD', '--sort=-v:refname', 'v[0-9]*.[0-9]*.[0-9]*'],
@@ -94,7 +114,7 @@ function getLatestSemverTag() {
     return first || null;
 }
 
-function getCommitsSinceTag(tag) {
+export function getCommitsSinceTag(tag) {
     const range = tag ? `${tag}..HEAD` : 'HEAD';
     const output = execFileSync('git', ['log', range, '--format=%B%x1e'], {
         encoding: 'utf8',
