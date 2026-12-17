@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/hapheus/sudoku-shift/actions/workflows/ci.yml/badge.svg)](https://github.com/hapheus/sudoku-shift/actions/workflows/ci.yml)
 [![Play on itch.io](https://img.shields.io/badge/Play%20on-itch.io-FA5C5C.svg)](https://hapheus.itch.io/sudoku-shift)
+[![Download on the App Store](https://img.shields.io/badge/Download%20on-App%20Store-000000.svg)](https://apps.apple.com/app/sudoku-shift/id6834748729)
+[![Get it on Google Play](https://img.shields.io/badge/Get%20it%20on-Google%20Play-01875F.svg)](https://play.google.com/store/apps/details?id=dev.fraha.sudoku)
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-sudoku--shift-2496ED.svg)](https://hub.docker.com/r/hapheus/sudoku-shift)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm--Noncommercial--1.0.0-blue.svg)](LICENSE)
 
 Zero-backend 9×9 and 6×6 Sudoku app built with **React 19**, **Vite 8**, **Capacitor 8**, and **Centrifugo v6** WebSockets — structured as a reference showcase for shipping one web codebase to **Docker**, **itch.io HTML5**, **iPhone and iPad**, and **Android**.
 
-**[Download Sudoku Shift on the App Store for iPhone and iPad](https://apps.apple.com/app/sudoku-shift/id6834748729)** · **[Get Sudoku Shift on Google Play for Android](https://play.google.com/store/apps/details?id=dev.fraha.sudoku)**.
-
-Play online on **[itch.io](https://hapheus.itch.io/sudoku-shift)** · Created for **[GitHub Game Off 2026](https://itch.io/jam/game-off-2026)**.
+Created for **[GitHub Game Off 2026](https://itch.io/jam/game-off-2026)**.
 
 [Quick Start](#quick-start-golden-path-docker) · [Distribution Guides](#distribution-guides) · [Scope & Non-Goals](#scope--non-goals) · [Verification](#verification)
 
