@@ -41,8 +41,8 @@ describe('board-backgrounds service', () => {
         const files = readdirSync(directory);
         expect(files.sort()).toEqual([...boardCatalog.selected].sort());
         const sizes = files.map((name) => statSync(path.join(directory, name)).size);
-        expect(Math.max(...sizes)).toBeLessThanOrEqual(280 * 1024);
-        expect(sizes.reduce((total, size) => total + size, 0)).toBeLessThanOrEqual(24 * 1024 * 1024);
+        expect(Math.max(...sizes)).toBeLessThanOrEqual(140 * 1024);
+        expect(sizes.reduce((total, size) => total + size, 0)).toBeLessThanOrEqual(10 * 1024 * 1024);
     });
 
     it('discovers optimized board artwork bundled under src/assets/boards', () => {
