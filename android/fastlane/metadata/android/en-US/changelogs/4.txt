@@ -1,0 +1,3 @@
+Improved performance and stability.
+- Enabled app size and performance optimizations for release builds (R8/resource shrinking).
+- General bug fixes and polish.
