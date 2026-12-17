@@ -239,6 +239,43 @@ test('web start screen exposes App Store and Google Play download links, Privacy
     await expect(page.locator('#privacy-link')).toBeVisible();
     await expect(page.locator('#impressum-link')).toBeVisible();
 
+    // Stub window.open and ensure clicking store links does NOT navigate current tab.
+    await page.addInitScript(() => {
+        window.__openedUrls = [];
+        window.open = (...args) => {
+            window.__openedUrls.push({ url: args[0], target: args[1], features: args[2] });
+            return null;
+        };
+    });
+    // Re-apply stub after openFixture's addInitScript context by reloading with stub already set? Easier: set on current page context.
+    await page.evaluate(() => {
+        window.__openedUrls = [];
+        const orig = window.open;
+        window.open = (...args) => {
+            window.__openedUrls.push({ url: String(args[0] || ''), target: String(args[1] || ''), features: String(args[2] || '') });
+            return null;
+        };
+    });
+
+    const beforeUrl = page.url();
+    await appStoreLink.click();
+    await page.waitForTimeout(100);
+    const afterAppUrl = page.url();
+    expect(afterAppUrl).toBe(beforeUrl);
+    const openedAfterApp = await page.evaluate(() => window.__openedUrls || []);
+    expect(openedAfterApp.length).toBeGreaterThan(0);
+    expect(openedAfterApp[openedAfterApp.length - 1].url).toContain('apps.apple.com');
+    expect(openedAfterApp[openedAfterApp.length - 1].target).toBe('_blank');
+
+    await playStoreLink.click();
+    await page.waitForTimeout(100);
+    const afterPlayUrl = page.url();
+    expect(afterPlayUrl).toBe(beforeUrl);
+    const openedAfterPlay = await page.evaluate(() => window.__openedUrls || []);
+    expect(openedAfterPlay.length).toBeGreaterThanOrEqual(2);
+    expect(openedAfterPlay[openedAfterPlay.length - 1].url).toContain('play.google.com');
+    expect(openedAfterPlay[openedAfterPlay.length - 1].target).toBe('_blank');
+
     await page.locator('#privacy-link').click();
     await expect(page).toHaveURL(/\/privacy$/);
     await expect(page.locator('#legal-privacy')).toBeVisible();
