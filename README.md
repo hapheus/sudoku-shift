@@ -7,7 +7,7 @@
 
 Zero-backend 9×9 and 6×6 Sudoku app built with **React 19**, **Vite 8**, **Capacitor 8**, and **Centrifugo v6** WebSockets — structured as a reference showcase for shipping one web codebase to **Docker**, **itch.io HTML5**, **iPhone and iPad**, and **Android**.
 
-**[Download Sudoku Shift on the App Store for iPhone and iPad](https://apps.apple.com/app/sudoku-shift/id6834748729)** · **Android Play Store (Coming Soon)**.
+**[Download Sudoku Shift on the App Store for iPhone and iPad](https://apps.apple.com/app/sudoku-shift/id6834748729)** · **[Get Sudoku Shift on Google Play for Android](https://play.google.com/store/apps/details?id=dev.fraha.sudoku)**.
 
 Play online on **[itch.io](https://hapheus.itch.io/sudoku-shift)** · Created for **[GitHub Game Off 2026](https://itch.io/jam/game-off-2026)**.
 
@@ -80,7 +80,7 @@ Full index: [docs/README.md](docs/README.md)
 
 - **Intended for:** Non-commercial self-hosting, learning, and referencing Capacitor + Fastlane, itch.io HTML5 packaging, and runtime-configured Docker SPAs.
 - **NOT included:**
-  - **No Android target:** Android (`@capacitor/android`, Gradle) is intentionally excluded.
+  - **No ads, tracking, or in-app purchases:** The app stays free and non-commercial on every platform.
   - **No backend database or user accounts:** Solo state uses `localStorage`; live Co-op and Watch modes rely on ephemeral Centrifugo channels (`300s` history).
   - **Not Open Source (Commercial):** Source-available under `PolyForm-Noncommercial-1.0.0` (commercial use and third-party paid redistribution require permission).
 

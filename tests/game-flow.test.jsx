@@ -1106,7 +1106,7 @@ it('lets a 3rd player join an active co-op game without spectator downgrade and 
     expect(document.getElementById('spectator-bar')).not.toBeInTheDocument();
 });
 
-it('shows App Store download link, Privacy Policy, and Impressum on Web start screen and routes /privacy and /impressum', () => {
+it('shows App Store and Google Play download links, Privacy Policy, and Impressum on Web start screen and routes /privacy and /impressum', () => {
     try {
         render(<App />);
 
@@ -1116,6 +1116,10 @@ it('shows App Store download link, Privacy Policy, and Impressum on Web start sc
         const appStoreLink = screen.getByRole('link', { name: 'App Store for iPhone and iPad' });
         expect(appStoreLink).toBeVisible();
         expect(appStoreLink).toHaveAttribute('href', 'https://apps.apple.com/app/sudoku-shift/id6834748729');
+
+        const playStoreLink = screen.getByRole('link', { name: 'Android Play Store' });
+        expect(playStoreLink).toBeVisible();
+        expect(playStoreLink).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=dev.fraha.sudoku');
 
         const privacyLink = document.getElementById('privacy-link');
         const impressumLink = document.getElementById('impressum-link');
@@ -1131,6 +1135,7 @@ it('shows App Store download link, Privacy Policy, and Impressum on Web start sc
         expect(screen.getByText(/4481 Asten, Austria/)).toBeVisible();
         expect(screen.getByText(/165\(3\) TKG 2021/)).toBeVisible();
         expect(screen.getByText('dsb@dsb.gv.at')).toBeVisible();
+        expect(document.getElementById('legal-privacy').textContent).toContain('Google Play');
 
         // Switch from Privacy to Impressum
         fireEvent.click(document.getElementById('legal-switch-impressum'));
@@ -1147,7 +1152,7 @@ it('shows App Store download link, Privacy Policy, and Impressum on Web start sc
         expect(window.location.pathname).toBe('/');
         expect(document.getElementById('play-setup')).toBeVisible();
         expect(document.getElementById('play-store-link')).toHaveTextContent(/Android Play Store/i);
-        expect(document.getElementById('play-store-link')).toHaveTextContent(/Coming Soon/i);
+        expect(document.getElementById('play-store-link')).not.toHaveTextContent(/Coming Soon/i);
     } finally {
         window.history.replaceState({}, '', '/');
     }

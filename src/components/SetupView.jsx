@@ -147,32 +147,18 @@ export function SetupView({
                                 </svg>
                                 <span>{messages.appStoreLinkLabel}</span>
                             </a>
-                            {playStoreUrl ? (
-                                <a
-                                    id="play-store-link"
-                                    className="app-store-link button button-outline button-round"
-                                    href={playStoreUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path d={PLAY_STORE_LOGO_PATH} />
-                                    </svg>
-                                    <span>{messages.playStoreLinkLabel}</span>
-                                </a>
-                            ) : (
-                                <span
-                                    id="play-store-link"
-                                    className="app-store-link app-store-link--coming-soon button button-outline button-round"
-                                    aria-disabled="true"
-                                >
-                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path d={PLAY_STORE_LOGO_PATH} />
-                                    </svg>
-                                    <span>{messages.playStoreLinkLabel}</span>
-                                    <span className="store-badge-tag">{messages.comingSoonLabel}</span>
-                                </span>
-                            )}
+                            <a
+                                id="play-store-link"
+                                className="app-store-link button button-outline button-round"
+                                href={playStoreUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d={PLAY_STORE_LOGO_PATH} />
+                                </svg>
+                                <span>{messages.playStoreLinkLabel}</span>
+                            </a>
                         </div>
                         <nav className="web-legal-links" aria-label={messages.legalLinksLabel}>
                             <a

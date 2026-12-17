@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+    APP_STORE_URL,
+    PLAY_STORE_URL,
+    getPlayStoreUrl,
     hasUnsavedProgress,
     isNativeCapacitorApp,
     parseInitialRoute,
@@ -11,6 +14,12 @@ describe('app-routing utilities', () => {
     afterEach(() => {
         delete window.Capacitor;
         window.history.replaceState({}, '', '/');
+    });
+
+    it('points to the published App Store and Google Play listings by default', () => {
+        expect(APP_STORE_URL).toBe('https://apps.apple.com/app/sudoku-shift/id6834748729');
+        expect(PLAY_STORE_URL).toBe('https://play.google.com/store/apps/details?id=dev.fraha.sudoku');
+        expect(getPlayStoreUrl()).toBe(PLAY_STORE_URL);
     });
 
     it('parses legal, watch, online, and solo routes', () => {

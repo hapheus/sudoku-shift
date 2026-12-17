@@ -228,11 +228,14 @@ test('setup selects and restores a 6 by 6 easy puzzle', async ({ page }, testInf
     expect(await page.getByRole('gridcell').allTextContents()).toEqual(board);
 });
 
-test('web start screen exposes App Store download link, Privacy Policy, and Impressum cleanly', async ({ page }, testInfo) => {
+test('web start screen exposes App Store and Google Play download links, Privacy Policy, and Impressum cleanly', async ({ page }, testInfo) => {
     await openFixture(page);
     const appStoreLink = page.getByRole('link', { name: 'App Store for iPhone and iPad' });
     await expect(appStoreLink).toBeVisible();
     await expect(appStoreLink).toHaveAttribute('href', 'https://apps.apple.com/app/sudoku-shift/id6834748729');
+    const playStoreLink = page.getByRole('link', { name: 'Android Play Store' });
+    await expect(playStoreLink).toBeVisible();
+    await expect(playStoreLink).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=dev.fraha.sudoku');
     await expect(page.locator('#privacy-link')).toBeVisible();
     await expect(page.locator('#impressum-link')).toBeVisible();
 
