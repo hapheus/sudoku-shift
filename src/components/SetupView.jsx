@@ -141,6 +141,19 @@ export function SetupView({
                                 href={APP_STORE_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={(e) => {
+                                    // Fallback for environments where default anchor navigation is blocked.
+                                    e.preventDefault();
+                                    try {
+                                        const opened = window.open(APP_STORE_URL, '_blank', 'noopener,noreferrer');
+                                        if (!opened) {
+                                            window.location.href = APP_STORE_URL;
+                                        }
+                                    } catch {
+                                        // If window.open is blocked/throws, navigate in the same tab.
+                                        window.location.href = APP_STORE_URL;
+                                    }
+                                }}
                             >
                                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d={APPLE_LOGO_PATH} />
@@ -153,6 +166,18 @@ export function SetupView({
                                 href={playStoreUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    try {
+                                        const opened = window.open(playStoreUrl, '_blank', 'noopener,noreferrer');
+                                        if (!opened) {
+                                            window.location.href = playStoreUrl;
+                                        }
+                                    } catch {
+                                        // If window.open is blocked/throws, navigate in the same tab.
+                                        window.location.href = playStoreUrl;
+                                    }
+                                }}
                             >
                                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d={PLAY_STORE_LOGO_PATH} />
