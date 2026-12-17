@@ -250,7 +250,6 @@ test('web start screen exposes App Store and Google Play download links, Privacy
     // Re-apply stub after openFixture's addInitScript context by reloading with stub already set? Easier: set on current page context.
     await page.evaluate(() => {
         window.__openedUrls = [];
-        const orig = window.open;
         window.open = (...args) => {
             window.__openedUrls.push({ url: String(args[0] || ''), target: String(args[1] || ''), features: String(args[2] || '') });
             return null;
