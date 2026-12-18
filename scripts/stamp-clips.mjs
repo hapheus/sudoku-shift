@@ -112,12 +112,11 @@ async function runStampScenario(page, stampId) {
     if (stampId === 'light_switch') {
         await page.locator('#nav-settings').click();
         await page.locator('#settings-panel').waitFor({ state: 'visible' });
-        const lightRadio = page.locator('input[name="app-theme"][value="light"]').locator('..');
-        const darkRadio = page.locator('input[name="app-theme"][value="dark"]').locator('..');
+        const themeSelect = page.locator('#sudoku-theme');
         for (let i = 0; i < 3; i += 1) {
-            await lightRadio.click();
+            await themeSelect.selectOption('light');
             await page.waitForTimeout(180);
-            await darkRadio.click();
+            await themeSelect.selectOption('dark');
             await page.waitForTimeout(180);
         }
         await page.locator('[data-testid="stamp-celebration-dialog"]').waitFor({ state: 'visible' });
