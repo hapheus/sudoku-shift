@@ -170,22 +170,25 @@ export function StampsView({
 
     return (
         <section id="stamps-view" className="stamps-view" aria-label={messages.stampsTitle || 'Stamp Book'} data-testid="stamps-view">
-            <header className="stamps-header">
-                <h1 className="stamps-header__title">{messages.stampsTitle || 'Stamp Book'}</h1>
-                <div className="stamps-summary-card">
+            <header className="stamps-header__navbar f7-section-navbar navbar">
+                <div className="navbar-bg" />
+                <div className="navbar-inner">
+                    <h1 className="stamps-header__title title">{messages.stampsTitle || 'Stamp Book'}</h1>
+                </div>
+            </header>
+            <div className="stamps-summary-card">
                     <div className="stamps-summary-badge" aria-hidden="true">
                         <span className="stamps-summary-count">{unlockedCount}</span>
                     </div>
-                    <div className="stamps-summary-text">
-                        <div className="stamps-summary-title" data-testid="stamps-discovered-total">
-                            {summaryTitle}
-                        </div>
-                        <p className="stamps-summary-subtitle">
-                            {messages.stampsSummarySubtitle || 'Every special puzzle leaves a lasting impression in your book.'}
-                        </p>
+                <div className="stamps-summary-text">
+                    <div className="stamps-summary-title" data-testid="stamps-discovered-total">
+                        {summaryTitle}
                     </div>
+                    <p className="stamps-summary-subtitle">
+                        {messages.stampsSummarySubtitle || 'Every special puzzle leaves a lasting impression in your book.'}
+                    </p>
                 </div>
-            </header>
+            </div>
 
             <div className="stamps-sections">
                 {unlockedByCategory.map(({ category, items }, idx) => (
