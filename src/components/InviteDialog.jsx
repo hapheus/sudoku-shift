@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
     canUseNativeShare,
     copyInviteLink,
@@ -57,25 +58,25 @@ export function InviteDialog({
         }
     };
 
-    return (
+    const dialog = (
         <div
-            className="confirm-backdrop"
+            className="invite-dialog-backdrop"
             role="presentation"
             onClick={(event) => {
                 if (event.target === event.currentTarget) onClose?.();
             }}
         >
             <div
-                className="confirm-dialog invite-dialog"
+                className="invite-dialog"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="invite-dialog-title"
                 data-testid="invite-dialog"
             >
-                <h2 id="invite-dialog-title" className="confirm-dialog__title">
+                <h2 id="invite-dialog-title" className="invite-dialog__title">
                     {messages.inviteFriendTitle || 'Play with a friend'}
                 </h2>
-                <p className="confirm-dialog__message">
+                <p className="invite-dialog__message">
                     {messages.inviteFriendDesc || 'Share this link so a friend can jump straight into your puzzle.'}
                 </p>
 
@@ -137,4 +138,7 @@ export function InviteDialog({
             </div>
         </div>
     );
+
+    if (typeof document === 'undefined') return dialog;
+    return createPortal(dialog, document.body);
 }
