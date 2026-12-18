@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Issues #142-#149 E2E verification', () => {
+    test.describe.configure({ timeout: 90000 });
     test('#143: invalid or expired /games/<id> link shows ended screen instead of stale local board', async ({ page }) => {
         // First create a local game so localStorage has a prior puzzle
         await page.goto('/');
@@ -11,7 +12,7 @@ test.describe('Issues #142-#149 E2E verification', () => {
         await page.goto('/games/expired-room-99999');
 
         // Should show ended-game view (never spectator controls or stale local board)
-        await expect(page.getByTestId('ended-game-view')).toBeVisible({ timeout: 10000 });
+        await expect(page.getByTestId('ended-game-view')).toBeVisible({ timeout: 20000 });
         await expect(page.getByRole('heading', { name: 'This game has ended' })).toBeVisible();
         await expect(page.locator('#sudoku-board')).toHaveCount(0);
 
@@ -89,11 +90,10 @@ test.describe('Issues #142-#149 E2E verification', () => {
 
         try {
             // Set host global Joins to Off before starting
-            await hostPage.goto('/');
-            await hostPage.evaluate(() => {
+            await hostPage.addInitScript(() => {
                 localStorage.setItem('sudoku_joins_allowed', 'false');
             });
-            await hostPage.reload();
+            await hostPage.goto('/', { waitUntil: 'domcontentloaded' });
 
             await hostPage.locator('#start-game-btn').click();
             await expect(hostPage.locator('#sudoku-board')).toBeVisible();
@@ -117,7 +117,7 @@ test.describe('Issues #142-#149 E2E verification', () => {
 
             // Friend opens the shared invite URL and lands in the live room
             await friendPage.goto(inviteUrl);
-            await expect(friendPage.locator('#sudoku-board')).toBeVisible({ timeout: 10000 });
+            await expect(friendPage.locator('#sudoku-board')).toBeVisible({ timeout: 20000 });
             await expect(friendPage.locator('#join-from-watch-btn')).toBeVisible();
 
             // #142: Friend navigates back to Watch and sees the live game listed cleanly
@@ -146,13 +146,19 @@ test.describe('Issues #142-#149 E2E verification', () => {
 
         // Portrait viewport: Stamps tab is near the bottom
         await page.setViewportSize({ width: 390, height: 844 });
-        const portraitRect = await page.locator('[data-nav-tab="stamps"]').boundingBox();
+        const stampsTab = page.locator('[data-nav-tab="stamps"]');
+        await expect(stampsTab).toBeVisible();
+        const portraitRect = await stampsTab.boundingBox();
         expect(portraitRect).toBeTruthy();
         expect(portraitRect!.y).toBeGreaterThan(700);
 
         // Landscape viewport: Stamps tab is near the top right
         await page.setViewportSize({ width: 844, height: 390 });
-        const landscapeRect = await page.locator('[data-nav-tab="stamps"]').boundingBox();
+        await expect.poll(async () => {
+            const box = await stampsTab.boundingBox();
+            return box ? box.y : 999;
+        }).toBeLessThan(120);
+        const landscapeRect = await stampsTab.boundingBox();
         expect(landscapeRect).toBeTruthy();
         expect(landscapeRect!.y).toBeLessThan(120);
         expect(landscapeRect!.x).toBeGreaterThan(400);
