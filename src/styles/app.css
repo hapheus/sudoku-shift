@@ -385,6 +385,54 @@ textarea {
     }
 }
 
+.ended-game-view {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 55vh;
+    padding: 1.5rem 1rem;
+}
+
+.ended-game-card {
+    width: 100%;
+    max-width: 24rem;
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg, 1rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.ended-game-card__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.ended-game-card__desc {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.ended-game-card__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.ended-game-card__btn {
+    width: 100%;
+}
+
 .watch-empty__sub {
     margin-top: 0.35rem;
     font-size: 0.8125rem;

@@ -248,4 +248,95 @@ describe('useOnlineSession', () => {
         expect(sessionClient.resume).not.toHaveBeenCalled();
         expect(sessionClient.disconnect).toHaveBeenCalledTimes(1);
     });
+
+    it('shows verifying then ended state for invalid or hostless remote game links without binding local board', () => {
+        vi.useFakeTimers();
+        try {
+            const localGame = createSudokuGame({ difficulty: 'easy' });
+            const stateRef = {
+                current: {
+                    navTab: 'play',
+                    isPlayingGame: false,
+                    mode: 'solo',
+                    difficulty: 'easy',
+                    variant: '3x3',
+                    isSpectating: false,
+                    onlineGameId: null,
+                    myRole: 'host',
+                    joinPolicy: 'confirm',
+                    gameState: localGame,
+                    currentMembers: [],
+                    incomingJoinRequests: [],
+                    activeLobbyRooms: [],
+                    boardBackground: { id: 'bg-1' },
+                },
+            };
+            const onlineClientRef = { current: null };
+            const setGameState = vi.fn();
+            const updateSession = vi.fn((patch) => Object.assign(stateRef.current, patch));
+
+            const { result, unmount } = renderHook(() => useOnlineSession({
+                initialRoute: { initialMode: 'online', initialGameId: 'expired-room-99', initialWatch: false },
+                joinPolicy: 'confirm',
+                hostJoinPolicy: 'confirm',
+                stateRef,
+                updateSession,
+                onlineClientRef,
+                pendingJoinTimerRef: { current: null },
+                setConnectionStatus: vi.fn(),
+                setDifficulty: vi.fn(),
+                setVariant: vi.fn(),
+                setSpectatedGameMode: vi.fn(),
+                setGameState,
+                setBoardBackground: vi.fn(),
+                setCurrentMembers: vi.fn(),
+                setHintsMap: vi.fn(),
+                ...liveBoardSetters(stateRef),
+                setHostJoinPolicy: vi.fn(),
+                setIncomingJoinRequests: vi.fn(),
+                setPendingJoinRequest: vi.fn(),
+                setActiveLobbyRooms: vi.fn(),
+                clearBoardInteraction: vi.fn(),
+                triggerHintHighlight: vi.fn(),
+                clearHintHighlight: vi.fn(),
+                clearUnitCelebration: vi.fn(),
+                clearPendingHint: vi.fn(),
+                triggerUnitCelebration: vi.fn(),
+                playMoveSoundFeedback: vi.fn(),
+                triggerFloatingReaction: vi.fn(),
+                announce: vi.fn(),
+                showFeedback: vi.fn(),
+            }));
+
+            // Immediately verifying, never entered spectator view or bound local board
+            expect(result.current.gameLinkStatus).toBe('verifying');
+            expect(stateRef.current.isSpectating).toBe(false);
+            expect(setGameState).not.toHaveBeenCalled();
+
+            // Presence returns with no host
+            const callbacks = onlineClientRef.current.joinGameChannel.mock.calls.at(-1)[1];
+            act(() => {
+                callbacks.onPresenceChange([]);
+            });
+
+            // After grace timeout, transitions to ended and leaves channel
+            act(() => {
+                vi.advanceTimersByTime(1300);
+            });
+            expect(result.current.gameLinkStatus).toBe('ended');
+            expect(onlineClientRef.current.leaveGameChannel).toHaveBeenCalled();
+            expect(stateRef.current.isSpectating).toBe(false);
+
+            // Dismissing ended screen cleans up state and routes to Watch
+            act(() => {
+                result.current.dismissEndedGameLink('watch');
+            });
+            expect(result.current.gameLinkStatus).toBe('idle');
+            expect(stateRef.current.navTab).toBe('watch');
+
+            unmount();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });

@@ -46,6 +46,7 @@ import { StampCelebration, StampTabRevealEffect } from './components/StampCelebr
 import { EasterEggEffects } from './components/EasterEggEffects.jsx';
 import { SettingsCatPeek } from './components/SettingsCatPeek.jsx';
 import { WatchDirectory } from './components/WatchDirectory.jsx';
+import { EndedGameView } from './components/EndedGameView.jsx';
 import { PlayerControls } from './components/PlayerControls.jsx';
 import { WatcherInteractions } from './components/WatcherInteractions.jsx';
 import { HelpDialog } from './components/HelpDialog.jsx';
@@ -71,21 +72,22 @@ function getRestartState(messages, partnerOnline, rematchRequestedBy, myRole) {
 
 function getScreenVisibility({
     isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
-    landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked,
+    landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked, gameLinkStatus = 'idle',
 }) {
     const showLegalPage = !isNativeApp && Boolean(legalPage);
-    const showGame = !showLegalPage && ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating));
+    const showGameLinkState = !showLegalPage && gameLinkStatus !== 'idle';
+    const showGame = !showLegalPage && !showGameLinkState && ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating));
     const showBottomNav = !showGame;
     const showGlobalRetroBar = isRetroMode && (showLegalPage || navTab !== 'play' || !isPlayingGame);
-    const showStampsView = navTab === 'stamps' && stampsTabUnlocked;
+    const showStampsView = !showGameLinkState && navTab === 'stamps' && stampsTabUnlocked;
 
     const inlineGuide = landscapeLayout && !showBottomNav && isHelpOpen;
-    const settingsGuide = landscapeLayout && navTab === 'settings' && !showLegalPage && isHelpOpen;
-    const setupTutorial = landscapeLayout && navTab === 'play' && !isPlayingGame && !showLegalPage && isTutorialOpen;
-    const settingsTutorial = landscapeLayout && navTab === 'settings' && !showLegalPage && isTutorialOpen;
+    const settingsGuide = landscapeLayout && !showGameLinkState && navTab === 'settings' && !showLegalPage && isHelpOpen;
+    const setupTutorial = landscapeLayout && !showGameLinkState && navTab === 'play' && !isPlayingGame && !showLegalPage && isTutorialOpen;
+    const settingsTutorial = landscapeLayout && !showGameLinkState && navTab === 'settings' && !showLegalPage && isTutorialOpen;
 
     return {
-        showLegalPage, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
+        showLegalPage, showGameLinkState, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
         inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
     };
 }
@@ -500,6 +502,8 @@ export function App() {
         handleReconnect,
         isLobbyLoading,
         lobbyTimedOut,
+        gameLinkStatus,
+        dismissEndedGameLink,
     } = useOnlineSession({
         initialRoute,
         playerName,
@@ -821,11 +825,11 @@ export function App() {
     );
 
     const {
-        showLegalPage, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
+        showLegalPage, showGameLinkState, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
         inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
     } = getScreenVisibility({
         isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
-        landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked: stamps.tabUnlocked,
+        landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked: stamps.tabUnlocked, gameLinkStatus,
     });
     const sessionNotices = (
         <SessionNotices
@@ -952,7 +956,16 @@ export function App() {
 
                 {!showLegalPage && !showGame && (
                     <main className="landscape-screen__main">
-                        {navTab === 'play' && !isPlayingGame && (
+                        {showGameLinkState && (
+                            <EndedGameView
+                                status={gameLinkStatus}
+                                onBrowseLiveGames={() => dismissEndedGameLink('watch')}
+                                onStartNewPuzzle={() => dismissEndedGameLink('play')}
+                                messages={messages}
+                            />
+                        )}
+
+                        {!showGameLinkState && navTab === 'play' && !isPlayingGame && (
                             <>
                                 <SetupView
                                     hidden={setupTutorial}
@@ -987,7 +1000,7 @@ export function App() {
                             </>
                         )}
 
-                        {navTab === 'watch' && !isSpectating && (
+                        {!showGameLinkState && navTab === 'watch' && !isSpectating && (
                             <WatchDirectory
                                 rooms={activeLobbyRooms}
                                 connectionStatus={connectionStatus}
@@ -1018,7 +1031,7 @@ export function App() {
                             />
                         )}
 
-                        {navTab === 'settings' && (
+                        {!showGameLinkState && navTab === 'settings' && (
                             <>
                                 <SettingsPanel
                                     hidden={settingsGuide || settingsTutorial}
