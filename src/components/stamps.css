@@ -91,19 +91,19 @@
 @keyframes stampCometSwoop {
     0% {
         opacity: 0;
-        transform: translate(-50%, -50%) translate(0, -42vh) scale(1.65);
+        transform: translate(-50%, -50%) translate(0, 0) scale(1.65);
     }
     18% {
         opacity: 1;
-        transform: translate(-50%, -50%) translate(-4vw, -30vh) scale(1.3);
+        transform: translate(-50%, -50%) translate(var(--reveal-mid-x, -4vw), var(--reveal-mid-y, -12vh)) scale(1.3);
     }
     75% {
         opacity: 1;
-        transform: translate(-50%, -50%) translate(12.5vw, calc(50vh - 38px)) scale(0.9);
+        transform: translate(-50%, -50%) translate(var(--reveal-delta-x, 12.5vw), var(--reveal-delta-y, calc(50vh - 36px))) scale(0.9);
     }
     100% {
         opacity: 0;
-        transform: translate(-50%, -50%) translate(12.5vw, calc(50vh - 34px)) scale(0.2);
+        transform: translate(-50%, -50%) translate(var(--reveal-delta-x, 12.5vw), var(--reveal-delta-y, calc(50vh - 36px))) scale(0.2);
     }
 }
 
@@ -206,8 +206,8 @@
 
 .stamp-tab-reveal-burst {
     position: fixed;
-    left: 62.5%;
-    bottom: 36px;
+    left: var(--reveal-target-x, 62.5%);
+    top: var(--reveal-target-y, calc(100vh - 36px));
     width: 0;
     height: 0;
 }

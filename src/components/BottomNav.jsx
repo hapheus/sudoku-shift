@@ -107,6 +107,7 @@ export function BottomNav({
                                 tabRefs.current[idx] = el;
                             }}
                             id={`nav-${item.id}`}
+                            data-nav-tab={item.id}
                             type="button"
                             role="tab"
                             aria-label={item.label}
