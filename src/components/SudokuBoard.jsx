@@ -146,6 +146,7 @@ export const SudokuBoard = React.memo(function SudokuBoard({
                         onClick={isSolved && hasArtwork && onArtworkTap ? (event) => {
                             if (event.detail === 0 && !event.target.closest('.sudoku-cell')) return;
                             const rect = event.currentTarget.getBoundingClientRect();
+                            if (rect.width <= 0 || rect.height <= 0) return;
                             const row = Math.min(gridSize - 1, Math.max(0, Math.floor((event.clientY - rect.top) / rect.height * gridSize)));
                             const col = Math.min(gridSize - 1, Math.max(0, Math.floor((event.clientX - rect.left) / rect.width * gridSize)));
                             if (event.detail > 0) onCellSelect(row * gridSize + col);

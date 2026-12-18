@@ -114,8 +114,8 @@ function isSetupStampScene(isNavVisible, navTab) {
     return isNavVisible && navTab === 'play';
 }
 
-function getStampCelebrationAvailability({ pendingConfirm, openPanel, isNativeApp, legalPage, isNavVisibleForStamps, gameState }) {
-    return !pendingConfirm && openPanel === null && (isNativeApp || !legalPage)
+function getStampCelebrationAvailability({ pendingConfirm, openPanel, settingsCatOpen, isNativeApp, legalPage, isNavVisibleForStamps, gameState }) {
+    return !pendingConfirm && !settingsCatOpen && openPanel === null && (isNativeApp || !legalPage)
         && (isNavVisibleForStamps || gameState.status === 'solved');
 }
 
@@ -217,6 +217,7 @@ export function App() {
     } = useAudioPlayers();
 
     const [openPanel, setOpenPanel] = useState(null);
+    const [settingsCatOpen, setSettingsCatOpen] = useState(false);
     const [pendingConfirm, setPendingConfirm] = useState(null);
     const isNavVisibleForStamps = canShowNavStamps({
         isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, openPanel,
@@ -256,7 +257,7 @@ export function App() {
     const stamps = useStamps({
         soundEffectsRef,
         isOnSetupWithNav,
-        canCelebrate: getStampCelebrationAvailability({pendingConfirm, openPanel, isNativeApp, legalPage, isNavVisibleForStamps, gameState}),
+        canCelebrate: getStampCelebrationAvailability({pendingConfirm, openPanel, settingsCatOpen, isNativeApp, legalPage, isNavVisibleForStamps, gameState}),
         onNavigateToStamps: handleNavigateToStamps,
     });
 
@@ -776,6 +777,8 @@ export function App() {
         isPlayingGame: isPlayingGame && navTab === "play",
         isSpectating,
         isRetroMode,
+        settingsCatOpen,
+        onSettingsCatOpenChange: setSettingsCatOpen,
         boardBackgroundId: boardBackground?.id || null,
         playPartnerCursorIndices,
         isCoopSession,

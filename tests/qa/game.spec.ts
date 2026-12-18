@@ -93,7 +93,9 @@ for (const language of ['en', 'de']) {
                 const header = title.parentElement!.getBoundingClientRect();
                 const setup = title.closest('.play-setup')!.getBoundingClientRect();
                 const text = document.createRange();
-                text.selectNodeContents(title);
+                // The title contains a keyboard-accessible Easter Egg button.
+                // Measure its text, not the extra inline element box.
+                text.selectNodeContents(title.querySelector("button") ?? title);
                 return header.width >= setup.width - 8 && text.getClientRects().length === 1;
             })).toBe(true);
             await expect.poll(() => labels.evaluateAll(elements => elements.every(label => {

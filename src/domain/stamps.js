@@ -6,6 +6,7 @@ import { getSpecialCalendarStampIds } from './calendar-stamps.js';
 import { hasPerfectDiagonal, isPalindromeDuration } from './easter-eggs.js';
 
 export const HERO_STAMP_ID = 'first_impression';
+export const MAX_SOLVED_PUZZLE_IDS = 1024;
 
 export const STAMP_CATEGORIES = [
     'milestones',
@@ -299,7 +300,7 @@ export function parseStampsState(raw) {
             solvedDifficulties: normalizeStringList(rawStats.solvedDifficulties, new Set(CORE_DIFFICULTIES)),
             solvedCombinations: normalizeStringList(rawStats.solvedCombinations, new Set(["2x3", "3x3"].flatMap((v) => CORE_DIFFICULTIES.map((d) => `${v}:${d}`)))),
             totalShifts: Math.max(0, Number.isInteger(rawStats.totalShifts) ? rawStats.totalShifts : 0),
-            solvedPuzzleIds: normalizeStringList(rawStats.solvedPuzzleIds),
+            solvedPuzzleIds: normalizeStringList(rawStats.solvedPuzzleIds).slice(-MAX_SOLVED_PUZZLE_IDS),
             solvedDates: normalizeDateKeyList(rawStats.solvedDates),
             seenBackgrounds: normalizeStringList(rawStats.seenBackgrounds, null).slice(0, 64),
             coopSolved,
@@ -478,7 +479,7 @@ export function evaluatePuzzleSolved(state, solveContext, nowIso = new Date().to
     if (puzzleId && normalized.stats.solvedPuzzleIds.includes(puzzleId)) return { nextState: normalized, newlyUnlocked: [] };
     const nextStats = {
         ...normalized.stats,
-        solvedPuzzleIds: puzzleId ? addUnique(normalized.stats.solvedPuzzleIds, puzzleId) : normalized.stats.solvedPuzzleIds,
+        solvedPuzzleIds: puzzleId ? addUnique(normalized.stats.solvedPuzzleIds, puzzleId).slice(-MAX_SOLVED_PUZZLE_IDS) : normalized.stats.solvedPuzzleIds,
         solvedCombinations: addUnique(normalized.stats.solvedCombinations, `${variant}:${difficulty}`),
         totalSolved: normalized.stats.totalSolved + 1,
         solvedVariants: addUnique(normalized.stats.solvedVariants, variant),
@@ -586,8 +587,8 @@ export function markStampCelebrationSeen(state, stampId) {
     }
 
     // When the hero stamp unlocks the Stamp Book for the very first time,
-    // mark any co-unlocked stamps (e.g. season/month) as seen so only the
-    // first stamp celebrates before revealing and opening the Stamp Book.
+    // mark every previously unlocked stamp as seen, including discoveries made
+    // before the first solve. They are collected silently and can be replayed in the book.
     const nextUnlocked = unlocksTab
         ? Object.fromEntries(
             Object.entries(normalized.unlocked).map(([id, item]) => [id, { ...item, celebrationSeen: true }]),
@@ -610,7 +611,7 @@ export function markStampCelebrationSeen(state, stampId) {
 export function getNextUnseenCelebration(state) {
     const normalized = parseStampsState(state);
     // Before the Stamp Book tab is unlocked, only the hero stamp ("first_impression")
-    // triggers the reveal celebration; any earlier Easter Eggs queue up cleanly after it.
+    // triggers the reveal celebration. Earlier discoveries are collected silently.
     if (!normalized.tabUnlocked) {
         const hero = normalized.unlocked[HERO_STAMP_ID];
         return hero && !hero.celebrationSeen ? HERO_STAMP_ID : null;

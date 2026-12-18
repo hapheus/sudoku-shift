@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { getPlayerResults } from '../domain/game-contributions.js';
 import { inferVariantFromBoardLength } from '../domain/sudoku-variants.js';
 
@@ -50,21 +50,22 @@ function syncTicTacToeStamps(ttt, isSpectating, myId, stamps) {
 
 export function useStampGameTracking({ gameState, navTab, isPlayingGame, isSpectating, isCoopSession, onlineGameId,
     currentMembers, onlineClientRef, myRole, musicEnabled, soundEnabled, stamps, easterEggs, nightGhost, ticTacToeGame }) {
+    const { puzzleId, status } = gameState;
     const prevGameMetaRef = useRef({ status: gameState.status, wasCoopSolved: false, puzzleId: gameState.puzzleId });
     const prevScopeRef = useRef({ puzzleId: gameState.puzzleId, status: gameState.status, roomId: onlineGameId, myRole: null, awaitingGuestPuzzle: false });
     const playingForStamps = navTab === 'play' && isPlayingGame && !isSpectating && gameState.status !== 'solved';
     const { setPuzzleScope, recordAudible } = stamps;
     useLayoutEffect(() => {
         const prev = prevScopeRef.current;
-        const newPuzzle = prev.puzzleId !== gameState.puzzleId;
+        const newPuzzle = prev.puzzleId !== puzzleId;
         const enteredGuest = myRole === 'guest' && (prev.myRole !== 'guest' || prev.roomId !== onlineGameId);
         const awaitingGuestPuzzle = myRole === 'guest' && !newPuzzle && (prev.awaitingGuestPuzzle || (enteredGuest && prev.roomId !== onlineGameId));
         const joinedAsGuest = enteredGuest || (myRole === 'guest' && prev.awaitingGuestPuzzle && newPuzzle);
         const isCoopRematch = newPuzzle && prev.status === 'solved' && prev.roomId === onlineGameId && isCoopSession && !joinedAsGuest;
-        setPuzzleScope(`${isSpectating ? 'watch' : 'play'}:${gameState.puzzleId}`, { isCoopRematch, playing: playingForStamps, joinedAsGuest });
-        prevScopeRef.current = { puzzleId: gameState.puzzleId, status: gameState.status, roomId: onlineGameId, myRole, awaitingGuestPuzzle };
+        setPuzzleScope(`${isSpectating ? 'watch' : 'play'}:${puzzleId}`, { isCoopRematch, playing: playingForStamps, joinedAsGuest });
+        prevScopeRef.current = { puzzleId: puzzleId, status: status, roomId: onlineGameId, myRole, awaitingGuestPuzzle };
         if (playingForStamps && (musicEnabled || soundEnabled)) recordAudible();
-    }, [gameState, isCoopSession, isSpectating, musicEnabled, myRole, onlineGameId, playingForStamps, recordAudible, setPuzzleScope, soundEnabled]);
+    }, [puzzleId, status, isCoopSession, isSpectating, musicEnabled, myRole, onlineGameId, playingForStamps, recordAudible, setPuzzleScope, soundEnabled]);
 
     useEffect(() => {
         if (nightGhost && !isSpectating) {
@@ -76,7 +77,7 @@ export function useStampGameTracking({ gameState, navTab, isPlayingGame, isSpect
         syncTicTacToeStamps(ticTacToeGame, isSpectating, onlineClientRef.current?.clientId, stamps);
     }, [isSpectating, onlineClientRef, stamps, ticTacToeGame]);
 
-    useEffect(() => {
+    const syncSolve = useEffectEvent(() => {
         prevGameMetaRef.current = syncGameStatusStamps({
             prev: prevGameMetaRef.current,
             gameState,
@@ -90,17 +91,9 @@ export function useStampGameTracking({ gameState, navTab, isPlayingGame, isSpect
             stamps,
             easterEggs,
         });
-    }, [
-        currentMembers,
-        easterEggs,
-        gameState,
-        isCoopSession,
-        isPlayingGame,
-        isSpectating,
-        musicEnabled,
-        onlineClientRef,
-        soundEnabled,
-        stamps,
-    ]);
+    });
+    useEffect(() => {
+        syncSolve();
+    }, [puzzleId, status, isPlayingGame, isSpectating]);
 
 }

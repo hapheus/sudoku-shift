@@ -37,6 +37,8 @@ export function useEasterEggs({
     isPlayingGame,
     isSpectating,
     isRetroMode = false,
+    settingsCatOpen = false,
+    onSettingsCatOpenChange = null,
     boardBackgroundId,
     playPartnerCursorIndices,
     isCoopSession,
@@ -44,7 +46,6 @@ export function useEasterEggs({
     const [effect, setEffect] = useState(null);
     const [isQuaking, setIsQuaking] = useState(false);
     const [isTitleShifted, setIsTitleShifted] = useState(false);
-    const [settingsCatOpen, setSettingsCatOpen] = useState(false);
 
     const fxSeqRef = useRef(0);
     const fxTimerRef = useRef(null);
@@ -170,9 +171,8 @@ export function useEasterEggs({
     }, [gameState?.puzzleId]);
 
     const discover = useCallback((stampId, kind = 'sparkle') => {
-        const unlocked = triggerEvent(stampId);
-        if (unlocked.length) playFx(kind, {durationMs: 1800});
-        return unlocked.length > 0;
+        triggerEvent(stampId);
+        playFx(kind, {durationMs: 1800});
     }, [playFx, triggerEvent]);
 
     const handleCompletedUnits = useCallback((units, player) => {
@@ -234,7 +234,8 @@ export function useEasterEggs({
         if ((!payload.solved && !(isRetroMode && payload.given)) || payload.digit <= 0) return;
         s.tapSequence = [...(s.tapSequence || []), payload.digit].slice(-4);
         if (payload.solved && s.tapSequence.join('') === '6969') discover('upside_down', 'digit-flip');
-        if (isRetroMode && payload.given && s.tapSequence.join('') === '1234' && discover('sid_concert', 'sid-concert')) {
+        if (isRetroMode && payload.given && s.tapSequence.join('') === '1234') {
+            discover('sid_concert', 'sid-concert');
             soundEffectsRef.current?.playSidConcert?.();
         }
     }, [discover, isRetroMode, soundEffectsRef]);
@@ -367,14 +368,14 @@ export function useEasterEggs({
     }, [soundEffectsRef, triggerEvent]);
 
     const openSettingsCat = useCallback(() => {
-        setSettingsCatOpen(true);
+        onSettingsCatOpenChange?.(true);
         triggerEvent('settings_cat');
         soundEffectsRef?.current?.playSpectatorCheer?.();
-    }, [soundEffectsRef, triggerEvent]);
+    }, [onSettingsCatOpenChange, soundEffectsRef, triggerEvent]);
 
     const closeSettingsCat = useCallback(() => {
-        setSettingsCatOpen(false);
-    }, []);
+        onSettingsCatOpenChange?.(false);
+    }, [onSettingsCatOpenChange]);
 
     const triggerSolveFx = useCallback((newlyUnlocked) => {
         const kind = pickSolveFxKind(newlyUnlocked);

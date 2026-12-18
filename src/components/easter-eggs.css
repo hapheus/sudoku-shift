@@ -335,7 +335,7 @@
     }
 }
 
-.ee-title-trigger { font: inherit; color: inherit; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.ee-title-trigger { font: inherit; color: inherit; border: 0; background: transparent; padding: 0; cursor: pointer; white-space: nowrap; }
 .ee-paw-trigger { display: block; margin: .5rem auto; border: 0; background: transparent; color: var(--color-text-muted); font-size: 1.5rem; min-height: 44px; min-width: 44px; cursor: pointer; }
 .ee-paw-trigger--ink { align-self: flex-end; color: var(--color-primary); }
 .ee-new-effect { position: absolute; inset: 30% 0 auto; text-align: center; color: var(--color-primary-text); font-size: clamp(3rem, 12vw, 7rem); text-shadow: 0 2px 12px #fff; animation: ee-new-pop 1.8s ease both; }

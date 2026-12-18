@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStamps } from '../src/hooks/useStamps.js';
+import { useStampGameTracking } from '../src/hooks/useStampGameTracking.js';
 import { useEasterEggs } from '../src/hooks/useEasterEggs.js';
 import { createDefaultStampsState, evaluatePuzzleSolved, evaluateStampEvent } from '../src/domain/stamps.js';
 import { createSudokuGame, hydrateGameState, serializeGameState, shiftRow } from '../src/domain/sudoku-engine.js';
@@ -141,4 +142,108 @@ it('awards Double Act only when different players complete distinct units close 
     expect(stamp.result.current.stampsState.unlocked.double_act).toBeUndefined();
     act(() => effects.result.current.handleCompletedUnits(col, 'local'));
     expect(stamp.result.current.stampsState.unlocked.double_act).toBeTruthy();
+});
+
+it('bounds inactive puzzle metrics and removes metrics after a persisted solve', () => {
+    for (let i = 0; i < 140; i++) {
+        localStorage.setItem(`sudoku_stamp_metrics:play:old-${i}`, JSON.stringify({ lastPlayedAt: i + 1 }));
+    }
+    const { result } = renderHook(() => useStamps({ isOnSetupWithNav: false }));
+    act(() => result.current.setPuzzleScope('play:example', { playing: true }));
+    const keys = Object.keys(localStorage).filter((key) => key.startsWith('sudoku_stamp_metrics:'));
+    expect(keys.length).toBeLessThanOrEqual(128);
+    expect(localStorage.getItem('sudoku_stamp_metrics:play:example')).not.toBeNull();
+    expect(localStorage.getItem('sudoku_stamp_metrics:play:old-0')).toBeNull();
+    act(() => result.current.recordPuzzleSolved(puzzle));
+    expect(localStorage.getItem('sudoku_stamp_metrics:play:example')).toBeNull();
+});
+
+it('bounds duplicate-solve history without changing milestone totals', () => {
+    const state = createDefaultStampsState();
+    state.stats.totalSolved = 1100;
+    state.stats.solvedPuzzleIds = Array.from({ length: 1100 }, (_, i) => `old-${i}`);
+    const solved = evaluatePuzzleSolved(state, { ...puzzle, puzzleKey: 'latest' }).nextState;
+    expect(solved.stats.solvedPuzzleIds).toHaveLength(1024);
+    expect(solved.stats.solvedPuzzleIds.at(-1)).toBe('latest');
+    expect(solved.stats.totalSolved).toBe(1101);
+});
+
+it('falls back once when Web Locks throws or rejects', async () => {
+    const originalLocks = Object.getOwnPropertyDescriptor(navigator, 'locks');
+    const request = vi.fn().mockImplementationOnce(() => { throw new Error('unavailable'); })
+        .mockRejectedValueOnce(new Error('lock denied'));
+    Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } });
+    try {
+        const { result } = renderHook(() => useStamps({ isOnSetupWithNav: false }));
+        await act(async () => {
+            result.current.triggerEvent('konami');
+            result.current.triggerEvent('title_shift');
+        });
+        expect(JSON.parse(localStorage.getItem('sudoku_stamps_v1')).unlocked.old_school).toBeTruthy();
+        expect(JSON.parse(localStorage.getItem('sudoku_stamps_v1')).unlocked.title_shift).toBeTruthy();
+        localStorage.setItem('sudoku_stamps_v1', JSON.stringify(evaluateStampEvent(result.current.stampsState, 'fist_bump').nextState));
+        request.mockImplementation((_name, callback) => Promise.resolve(callback()));
+        await act(async () => result.current.triggerEvent('crooked_stamp'));
+        expect(result.current.stampsState.unlocked.great_minds).toBeTruthy();
+    } finally {
+        if (originalLocks) Object.defineProperty(navigator, 'locks', originalLocks);
+        else delete navigator.locks;
+    }
+});
+
+it('waits to play the celebration sound until an open panel is closed', () => {
+    vi.useFakeTimers();
+    const state = createDefaultStampsState();
+    state.tabUnlocked = true;
+    localStorage.setItem('sudoku_stamps_v1', JSON.stringify(state));
+    const playStampPress = vi.fn();
+    const soundEffectsRef = { current: { playStampPress } };
+    const { result, rerender } = renderHook(({ canCelebrate }) => useStamps({ canCelebrate, soundEffectsRef }), { initialProps: { canCelebrate: false } });
+    act(() => result.current.triggerEvent('settings_cat'));
+    act(() => vi.advanceTimersByTime(600));
+    expect(playStampPress).not.toHaveBeenCalled();
+    rerender({ canCelebrate: true });
+    act(() => vi.advanceTimersByTime(600));
+    expect(playStampPress).toHaveBeenCalledTimes(1);
+});
+
+
+it('does not rewrite metrics on clock ticks or repeated identical flags', () => {
+    const gameState = createSudokuGame({ difficulty: 'easy' });
+    const spy = vi.spyOn(Storage.prototype, 'setItem');
+    const onlineClientRef = { current: null };
+    const easterEggs = { triggerSolveFx: vi.fn() };
+    const currentMembers = [];
+    try {
+        const { result, rerender } = renderHook(({ state }) => {
+            const stamps = useStamps({ isOnSetupWithNav: false });
+            useStampGameTracking({ gameState: state, navTab: 'play', isPlayingGame: true, isSpectating: false,
+                isCoopSession: false, onlineGameId: null, currentMembers, onlineClientRef, myRole: 'host',
+                musicEnabled: true, soundEnabled: true, stamps, easterEggs });
+            return stamps;
+        }, { initialProps: { state: gameState } });
+        spy.mockClear();
+        for (let t = 1; t <= 10; t++) rerender({ state: { ...gameState, elapsedSeconds: t } });
+        expect(spy).not.toHaveBeenCalled();
+        act(() => {
+            result.current.recordNote();
+            result.current.recordNote();
+        });
+        expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+        spy.mockRestore();
+    }
+});
+
+it('replays the interaction effect without unlocking the same stamp twice', () => {
+    const stamp = renderHook(() => useStamps({ isOnSetupWithNav: false }));
+    const gameState = createSudokuGame({ difficulty: 'easy' });
+    const effects = renderHook(() => useEasterEggs({ stamps: stamp.result.current, gameState,
+        selectedIndex: null, isPlayingGame: true, isSpectating: false }));
+    act(() => effects.result.current.handleGhostTap());
+    const firstEffect = effects.result.current.effect;
+    const unlocked = stamp.result.current.stampsState.unlocked.ghost_buddy;
+    act(() => effects.result.current.handleGhostTap());
+    expect(effects.result.current.effect.id).toBeGreaterThan(firstEffect.id);
+    expect(stamp.result.current.stampsState.unlocked.ghost_buddy).toEqual(unlocked);
 });

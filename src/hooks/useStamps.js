@@ -9,8 +9,8 @@ import {
     getNextUnseenCelebration,
     markStampCelebrationSeen,
 } from '../domain/stamps.js';
-import { loadStampsState, saveStampsState, STAMPS_STORAGE_KEY } from '../services/stamps-storage.js';
-import { getDefaultStorage, getStorageItem, loadJson, saveJson } from '../utils/storage.js';
+import { loadStampsState, saveStampsState, STAMPS_STORAGE_KEY, STAMP_METRICS_PREFIX, pruneStampMetrics } from '../services/stamps-storage.js';
+import { getDefaultStorage, getStorageItem, loadJson, removeStorageItem, saveJson } from '../utils/storage.js';
 
 const CELEBRATION_DELAY_MS = 450;
 const TAB_REVEAL_NAVIGATE_MS = 1150;
@@ -55,6 +55,7 @@ export function useStamps({
     const metricsRef = useRef(createEmptyMetrics());
     const lastSolvedKeyRef = useRef(null);
     const scopeRef = useRef(null);
+    const playingRef = useRef(false);
     const pendingWritesRef = useRef(0);
     const setupRef = useRef(isOnSetupWithNav);
     useEffect(() => {
@@ -96,28 +97,47 @@ export function useStamps({
         setStampsState(nextState);
     }, []);
 
-    const applyMutation = useCallback((mutate) => {
+    const applyMutation = useCallback((mutate, onPersist = null) => {
         const previous = latestState();
         const result = mutate(previous);
         if (JSON.stringify(result.nextState) === JSON.stringify(previous)) {
             publishState(previous);
+            onPersist?.(previous);
             return result;
         }
         if (!navigator.locks?.request || !getDefaultStorage()) {
-            publishState(saveStampsState(result.nextState));
+            const saved = saveStampsState(result.nextState);
+            publishState(saved);
+            onPersist?.(saved);
             return result;
         }
         // Update the UI optimistically, then serialize storage writes across tabs.
         // Re-evaluate the operation against the newest saved state inside the lock.
         publishState(result.nextState);
         pendingWritesRef.current += 1;
+        let entered = false;
         const persist = () => {
-            const previousSaved = loadStampsState();
-            const saved = saveStampsState(mutate(previousSaved).nextState);
-            pendingWritesRef.current -= 1;
-            if (!pendingWritesRef.current) publishState(saved);
+            entered = true;
+            let saved;
+            try {
+                saved = saveStampsState(mutate(loadStampsState()).nextState);
+                onPersist?.(saved);
+            } catch (error) {
+                console.warn('Could not persist stamp progress', error);
+            } finally {
+                pendingWritesRef.current -= 1;
+                if (!pendingWritesRef.current && saved) publishState(saved);
+            }
         };
-        navigator.locks.request(STAMPS_STORAGE_KEY, persist).catch(persist);
+        // A rejected or synchronously unavailable lock falls back to the same
+        // write once. Errors inside the acquired callback must never replay it.
+        try {
+            navigator.locks.request(STAMPS_STORAGE_KEY, persist).catch(() => {
+                if (!entered) persist();
+            });
+        } catch {
+            if (!entered) persist();
+        }
         return result;
     }, [latestState, publishState]);
 
@@ -131,7 +151,7 @@ export function useStamps({
     // - Before the Stamp Book is unlocked: wait until back on Setup with navigation visible
     //   so the first solve isn't interrupted and the tab reveal lands on the visible BottomNav.
     // - Once unlocked: defer the modal until no active puzzle or other panel needs attention.
-    const canShowCelebration = stampsState.tabUnlocked ? canCelebrate : isOnSetupWithNav;
+    const canShowCelebration = canCelebrate && (stampsState.tabUnlocked || isOnSetupWithNav);
     useEffect(() => {
         if (!canShowCelebration || activeCelebration) return undefined;
         const nextId = getNextUnseenCelebration(stampsState);
@@ -180,27 +200,53 @@ export function useStamps({
     const persistMetrics = useCallback(() => {
         if (!scopeRef.current) return;
         const m = metricsRef.current;
-        saveJson(`sudoku_stamp_metrics:${scopeRef.current}`, { ...m, shiftDirections: [...m.shiftDirections] });
+        const now = Date.now();
+        if (playingRef.current) m.lastPlayedAt = now;
+        const key = `${STAMP_METRICS_PREFIX}${scopeRef.current}`;
+        const isNew = !getStorageItem(key);
+        saveJson(key, { ...m, lastUpdatedAt: now, shiftDirections: [...m.shiftDirections] });
+        if (isNew) pruneStampMetrics(scopeRef.current);
     }, []);
 
     const setPuzzleScope = useCallback((scope, { isCoopRematch = false, playing = false, joinedAsGuest = false } = {}) => {
-        if (scopeRef.current !== scope) {
+        const scopeChanged = scopeRef.current !== scope;
+        const wasPlaying = playingRef.current;
+        if (wasPlaying && (scopeChanged || !playing)) persistMetrics();
+        if (scopeChanged) {
             scopeRef.current = scope;
-            const saved = scope ? loadJson(`sudoku_stamp_metrics:${scope}`, null) : null;
+            const saved = scope ? loadJson(`${STAMP_METRICS_PREFIX}${scope}`, null) : null;
             metricsRef.current = saved ? { ...createEmptyMetrics(), ...saved, shiftDirections: new Set(saved.shiftDirections || []) }
                 : createEmptyMetrics({ isCoopRematch });
+            pruneStampMetrics(scope);
         }
-        if (joinedAsGuest) {
-            metricsRef.current.joinedAsGuest = true;
-            persistMetrics();
-        }
-        if (playing) {
-            const m = metricsRef.current;
-            const now = Date.now();
-            if (m.lastPlayedAt && now - m.lastPlayedAt >= 7 * 86400000) m.resumedAfterWeek = true;
-            m.lastPlayedAt = now;
-            persistMetrics();
-        }
+        playingRef.current = playing;
+        const m = metricsRef.current;
+        const starting = playing && (scopeChanged || !wasPlaying);
+        const newGuest = joinedAsGuest && !m.joinedAsGuest;
+        if (newGuest) m.joinedAsGuest = true;
+        if (starting && m.lastPlayedAt && Date.now() - m.lastPlayedAt >= 7 * 86400000) m.resumedAfterWeek = true;
+        if (starting || newGuest) persistMetrics();
+    }, [persistMetrics]);
+
+    useEffect(() => {
+        const checkpoint = () => {
+            if (playingRef.current) persistMetrics();
+        };
+        const onVisibilityChange = () => {
+            if (document.hidden) {
+                checkpoint();
+            } else if (playingRef.current) {
+                const m = metricsRef.current;
+                if (m.lastPlayedAt && Date.now() - m.lastPlayedAt >= 7 * 86400000) m.resumedAfterWeek = true;
+                checkpoint();
+            }
+        };
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        window.addEventListener('pagehide', checkpoint);
+        return () => {
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+            window.removeEventListener('pagehide', checkpoint);
+        };
     }, [persistMetrics]);
 
     const resetGameMetrics = useCallback((options = {}) => {
@@ -221,6 +267,7 @@ export function useStamps({
     }, [persistMetrics, triggerEvent]);
 
     const setMetric = useCallback((key) => {
+        if (metricsRef.current[key]) return;
         metricsRef.current[key] = true;
         persistMetrics();
     }, [persistMetrics]);
@@ -257,9 +304,9 @@ export function useStamps({
         if (metricsRef.current.spectatorSentHint) {
             triggerEvent('watch_hint_solved');
             metricsRef.current.spectatorSentHint = false;
-            persistMetrics();
         }
-    }, [persistMetrics, triggerEvent]);
+        if (scopeRef.current) removeStorageItem(`${STAMP_METRICS_PREFIX}${scopeRef.current}`);
+    }, [triggerEvent]);
 
     const recordPuzzleSolved = useCallback(({
         puzzleKey,
@@ -301,7 +348,14 @@ export function useStamps({
             localMinute: now.getMinutes(),
             localDateKey: formatLocalDateKey(now),
         };
-        return applyMutation((state) => evaluatePuzzleSolved(state, context, now.toISOString())).newlyUnlocked;
+        const completedScope = scopeRef.current;
+        playingRef.current = false;
+        const cleanup = () => {
+            if (completedScope && puzzleKey && loadStampsState().stats.solvedPuzzleIds.includes(puzzleKey)) {
+                removeStorageItem(`${STAMP_METRICS_PREFIX}${completedScope}`);
+            }
+        };
+        return applyMutation((state) => evaluatePuzzleSolved(state, context, now.toISOString()), cleanup).newlyUnlocked;
     }, [applyMutation]);
 
     return useMemo(() => ({
