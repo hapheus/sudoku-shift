@@ -47,9 +47,15 @@ import { EasterEggEffects } from './components/EasterEggEffects.jsx';
 import { SettingsCatPeek } from './components/SettingsCatPeek.jsx';
 import { WatchDirectory } from './components/WatchDirectory.jsx';
 import { EndedGameView } from './components/EndedGameView.jsx';
+import { InviteDialog } from './components/InviteDialog.jsx';
 import {
     getNextJoinPolicy,
 } from './services/join-settings.js';
+import {
+    buildInviteSharePayload,
+    buildInviteUrl,
+} from './services/invite-share.js';
+import { generateGameId } from './services/online-game-client.js';
 import { PlayerControls } from './components/PlayerControls.jsx';
 import { WatcherInteractions } from './components/WatcherInteractions.jsx';
 import { HelpDialog } from './components/HelpDialog.jsx';
@@ -71,6 +77,26 @@ function getRestartState(messages, partnerOnline, rematchRequestedBy, myRole) {
     const isWaitingForRematch = rematchRequestedBy === myRole;
     const restartLabel = isWaitingForRematch ? messages.waitingPartner : messages.acceptNewPuzzle;
     return { restartLabel, restartDisabled: isWaitingForRematch, isWaitingForRematch };
+}
+
+function resolveEffectiveJoinPolicy(override, onlineGameId, globalPolicy) {
+    if (override && onlineGameId && override.gameId === onlineGameId) {
+        return override.policy;
+    }
+    return globalPolicy;
+}
+
+function isTempJoinsEnabled(override, onlineGameId, globalPolicy) {
+    return Boolean(override && onlineGameId && override.gameId === onlineGameId && globalPolicy === 'disabled');
+}
+
+function shouldUnlockOpenInvitation(currentMembers, onlineGameId, invitedGameId, myRole) {
+    return Boolean(
+        onlineGameId
+        && invitedGameId === onlineGameId
+        && myRole === 'host'
+        && currentMembers.some((m) => m.role === 'guest'),
+    );
 }
 
 function buildResumableGame(canResumeGame, gameState, fallbackDifficulty) {
@@ -230,6 +256,9 @@ export function App() {
     } = useAudioPlayers();
 
     const [openPanel, setOpenPanel] = useState(null);
+    const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+    const [sessionJoinPolicyOverride, setSessionJoinPolicyOverride] = useState(null);
+    const invitedGameIdRef = useRef(null);
     const [settingsCatOpen, setSettingsCatOpen] = useState(false);
     const [pendingConfirm, setPendingConfirm] = useState(null);
     const isNavVisibleForStamps = canShowNavStamps({
@@ -347,6 +376,9 @@ export function App() {
     const ticTacToe = useTicTacToe({ stateRef, onlineClientRef });
     const ticTacToeActive = Boolean(ticTacToe.challenge.game);
     // Publish committed UI data to callbacks that outlive a render. Session and live board
+    const effectiveJoinPolicy = resolveEffectiveJoinPolicy(sessionJoinPolicyOverride, onlineGameId, joinPolicy);
+    const joinsTemporarilyEnabled = isTempJoinsEnabled(sessionJoinPolicyOverride, onlineGameId, joinPolicy);
+
     // fields are written by their own commands and are carried over unchanged.
     useLayoutEffect(() => {
         stateRef.current = {
@@ -354,7 +386,7 @@ export function App() {
             difficulty,
             variant,
             playerName,
-            joinPolicy,
+            joinPolicy: effectiveJoinPolicy,
             isHelpOpen,
             isGameInfoOpen,
             pendingConfirm,
@@ -518,7 +550,7 @@ export function App() {
     } = useOnlineSession({
         initialRoute,
         playerName,
-        joinPolicy,
+        joinPolicy: effectiveJoinPolicy,
         hostJoinPolicy,
         stateRef,
         onlineClientRef,
@@ -855,7 +887,8 @@ export function App() {
         />
     );
     const handleCycleJoinPolicy = useCallback(() => {
-        const nextPolicy = getNextJoinPolicy(joinPolicy);
+        setSessionJoinPolicyOverride(null);
+        const nextPolicy = getNextJoinPolicy(effectiveJoinPolicy);
         if (nextPolicy === 'disabled') {
             setJoinsAllowed(false);
             setJoinsAutoAccept(false);
@@ -874,7 +907,27 @@ export function App() {
         const label = labels[nextPolicy] || labels.confirm;
         const announcementMsg = (messages.boardJoinsChanged || 'Joins policy changed to {label}.').replace('{label}', label);
         announce(announcementMsg);
-    }, [announce, joinPolicy, messages.boardJoinsAllow, messages.boardJoinsAuto, messages.boardJoinsChanged, messages.boardJoinsOff, setJoinsAllowed, setJoinsAutoAccept]);
+    }, [announce, effectiveJoinPolicy, messages.boardJoinsAllow, messages.boardJoinsAuto, messages.boardJoinsChanged, messages.boardJoinsOff, setJoinsAllowed, setJoinsAutoAccept]);
+
+    const handleInviteFriend = useCallback(() => {
+        const activeGameId = stateRef.current.onlineGameId || generateGameId();
+        if (!stateRef.current.onlineGameId) {
+            updateSession({ onlineGameId: activeGameId, myRole: 'host' });
+        }
+        ensureHostOnlineSession(stateRef.current.gameState, activeGameId, stateRef.current.mode || 'solo');
+        if (effectiveJoinPolicy === 'disabled') {
+            setSessionJoinPolicyOverride({ gameId: activeGameId, policy: 'confirm' });
+        }
+        invitedGameIdRef.current = activeGameId;
+        setInviteDialogOpen(true);
+    }, [effectiveJoinPolicy, ensureHostOnlineSession, updateSession]);
+
+    useEffect(() => {
+        if (shouldUnlockOpenInvitation(currentMembers, onlineGameId, invitedGameIdRef.current, myRole)) {
+            invitedGameIdRef.current = null;
+            stamps.triggerEvent('open_invitation');
+        }
+    }, [currentMembers, myRole, onlineGameId, stamps]);
 
     const handleChangePlayerName = useCallback((nextName) => {
         const saved = setPlayerName(nextName);
@@ -911,7 +964,7 @@ export function App() {
             closePanel();
             handleContinueSolo();
         },
-        joinPolicy,
+        joinPolicy: effectiveJoinPolicy,
         onCycleJoinPolicy: handleCycleJoinPolicy,
         playerName,
         onChangePlayerName: handleChangePlayerName,
@@ -1181,6 +1234,8 @@ export function App() {
                                 onToggleInfo={() => setOpenPanel(panel => panel === 'info' ? null : 'info')}
                                 isHelpOpen={isHelpOpen}
                                 onToggleGuide={isHelpOpen ? closePanel : openGuide}
+                                canInviteFriend={!isSpectating && myRole === 'host' && !isCoopSession}
+                                onInviteFriend={handleInviteFriend}
                                 messages={messages}
                             />
                         )}
@@ -1260,6 +1315,15 @@ export function App() {
                 <StampCelebration
                     celebration={easterEggs.settingsCatOpen ? null : stamps.activeCelebration}
                     onDismiss={stamps.dismissCelebration}
+                    messages={messages}
+                />
+                <InviteDialog
+                    isOpen={inviteDialogOpen}
+                    inviteUrl={buildInviteUrl(onlineGameId)}
+                    sharePayload={buildInviteSharePayload(onlineGameId, { playerName, messages })}
+                    playerName={playerName}
+                    joinsTemporarilyEnabled={joinsTemporarilyEnabled}
+                    onClose={() => setInviteDialogOpen(false)}
                     messages={messages}
                 />
                 <StampTabRevealEffect active={stamps.tabJustUnlocked} />

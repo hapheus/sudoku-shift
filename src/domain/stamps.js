@@ -73,6 +73,7 @@ export const STAMP_CATALOG = [
     // Co-op (visible)
     { id: 'better_together', category: 'coop', visibility: 'visible', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'round', icon: 'duo' },
     { id: 'in_sync', category: 'coop', visibility: 'visible', hasHint: false, hero: false, inkTone: 'emerald', shape: 'diamond', icon: 'balance' },
+    { id: 'open_invitation', category: 'coop', visibility: 'visible', hasHint: false, hero: false, inkTone: 'emerald', shape: 'round', icon: 'invite' },
 
     // Watch Live (visible)
     { id: 'from_the_sidelines', category: 'watch', visibility: 'visible', hasHint: false, hero: false, inkTone: 'plum', shape: 'oval', icon: 'cheer' },
@@ -532,6 +533,7 @@ const EVENT_STAMP_MAP = {
     double_act: { stampId: 'double_act' },
     paw_print: { stampId: 'paw_print' },
     name_tag: { stampId: 'name_tag' },
+    open_invitation: { stampId: 'open_invitation' },
 
 };
 

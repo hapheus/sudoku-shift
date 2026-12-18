@@ -51,6 +51,18 @@
   "savePlayerName": "Speichern",
   "cancelEditPlayerName": "Abbrechen",
   "playerNameUpdated": "Spielername geändert zu {name}.",
+  "inviteFriendBtn": "Mit Freund spielen",
+  "inviteFriendTitle": "Mit Freund spielen",
+  "inviteFriendDesc": "Teile diesen Link, damit dein Freund direkt in dein Rätsel einsteigen kann.",
+  "inviteWatchSearchHint": "Oder sag deinem Freund, er soll unter Zuschauen nach {name} suchen.",
+  "inviteTempJoinsNotice": "Beitritte sind für dieses Spiel aktiviert (deine globale Einstellung bleibt auf Aus).",
+  "inviteShareTitle": "Sudoku Shift",
+  "inviteShareText": "Löse dieses Sudoku-Shift-Rätsel live mit mir im Co-op!",
+  "inviteShareTextWithName": "Löse ein Sudoku-Shift-Rätsel live mit {name} im Co-op!",
+  "inviteShareBtn": "Link teilen",
+  "inviteCopyBtn": "Link kopieren",
+  "inviteLinkCopied": "Einladungslink kopiert!",
+  "closeLabel": "Schließen",
   "watchJoin": "Beitreten",
   "watchFull": "Voll",
   "watchJoinsDisabled": "Gesperrt",
@@ -619,6 +631,11 @@
       "title": "Gleichklang",
       "desc": "Beide haben mindestens 40 % der gemeinsam ausgefüllten Felder beigetragen.",
       "criteria": "Löse ein Co-op-Puzzle mit mindestens 40 % der gemeinsam ausgefüllten Felder pro Spieler."
+    },
+    "open_invitation": {
+      "title": "Offene Einladung",
+      "desc": "Du hast dein Brett geteilt und einen Freund ins Live-Co-op eingeladen.",
+      "criteria": "Lass einen Partner über „Mit Freund spielen“ deinem Spiel beitreten."
     },
     "from_the_sidelines": {
       "title": "Am Spielfeldrand",

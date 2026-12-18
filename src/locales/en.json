@@ -51,6 +51,18 @@
   "savePlayerName": "Save",
   "cancelEditPlayerName": "Cancel",
   "playerNameUpdated": "Player name updated to {name}.",
+  "inviteFriendBtn": "Play with a friend",
+  "inviteFriendTitle": "Play with a friend",
+  "inviteFriendDesc": "Share this link so a friend can jump straight into your puzzle.",
+  "inviteWatchSearchHint": "Or tell your friend to search for {name} in Watch.",
+  "inviteTempJoinsNotice": "Joins are enabled for this match (your global setting remains Off).",
+  "inviteShareTitle": "Sudoku Shift",
+  "inviteShareText": "Join me for a live co-op Sudoku Shift puzzle!",
+  "inviteShareTextWithName": "Join {name} for a live co-op Sudoku Shift puzzle!",
+  "inviteShareBtn": "Share Link",
+  "inviteCopyBtn": "Copy Link",
+  "inviteLinkCopied": "Invite link copied!",
+  "closeLabel": "Close",
   "watchJoin": "Join",
   "watchFull": "Full",
   "watchJoinsDisabled": "Closed",
@@ -619,6 +631,11 @@
       "title": "In Sync",
       "desc": "Both players contributed at least 40% of the cells filled together.",
       "criteria": "Solve a co-op puzzle with each player contributing at least 40% of the cells filled together."
+    },
+    "open_invitation": {
+      "title": "Open Invitation",
+      "desc": "Shared your board and welcomed a friend into a live co-op puzzle.",
+      "criteria": "Have a partner join your game via Play with a friend."
     },
     "from_the_sidelines": {
       "title": "From the Sidelines",

@@ -25,6 +25,8 @@ export function GameToolbar({
     onToggleInfo,
     isHelpOpen,
     onToggleGuide,
+    canInviteFriend = false,
+    onInviteFriend = null,
     messages,
 }) {
     const toolbarStart = isSpectating ? (
@@ -80,6 +82,17 @@ export function GameToolbar({
         showPuzzleActions && (
             <>
                 <div className="game-top-bar__puzzle-actions">
+                    {canInviteFriend && onInviteFriend && (
+                        <button
+                            type="button"
+                            id="invite-friend-btn"
+                            data-testid="invite-friend-btn"
+                            className="btn-secondary game-top-bar__invite-btn"
+                            onClick={onInviteFriend}
+                        >
+                            {messages.inviteFriendBtn || 'Play with a friend'}
+                        </button>
+                    )}
                     <button
                         type="button"
                         id="restart-btn"
