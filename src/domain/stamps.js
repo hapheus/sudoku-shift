@@ -159,6 +159,23 @@ export const STAMP_CATALOG = [
     { id: 'ink_refill', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'cobalt', shape: 'round', icon: 'droplet' },
     { id: 'fine_print', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'slate', shape: 'oval', icon: 'magnifier' },
     { id: 'settings_cat', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'amber', shape: 'round', icon: 'cat' },
+    // Additional milestones and discoveries
+    { id: 'century_ink', category: 'milestones', visibility: 'visible', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'round', icon: 'ten' },
+    { id: 'versatile_master', category: 'milestones', visibility: 'visible', hasHint: false, hero: false, inkTone: 'plum', shape: 'diamond', icon: 'layers' },
+    { id: 'shift_artist', category: 'shifts', visibility: 'visible', hasHint: false, hero: false, inkTone: 'amber', shape: 'square', icon: 'shuffle' },
+    { id: 'turning_point', category: 'shifts', visibility: 'visible', hasHint: false, hero: false, inkTone: 'emerald', shape: 'oval', icon: 'arrows' },
+    { id: 'second_chance', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'emerald', shape: 'round', icon: 'rematch' },
+    { id: 'hand_in_hand', category: 'coop', visibility: 'visible', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'round', icon: 'fistbump' },
+    { id: 'guest_of_honor', category: 'coop', visibility: 'visible', hasHint: false, hero: false, inkTone: 'amber', shape: 'oval', icon: 'duo' },
+    { id: 'nine_by_nine', category: 'calendar', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'plum', shape: 'square', icon: 'grid' },
+    { id: 'upside_down', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'cobalt', shape: 'diamond', icon: 'mirror' },
+    { id: 'art_break', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'amber', shape: 'oval', icon: 'frame' },
+    { id: 'ghost_buddy', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'plum', shape: 'round', icon: 'ghost' },
+    { id: 'sid_concert', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'emerald', shape: 'square', icon: 'music' },
+    { id: 'cat_tracks', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'amber', shape: 'round', icon: 'paw' },
+    { id: 'double_act', category: 'coop', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'emerald', shape: 'diamond', icon: 'duo' },
+    { id: 'midnight_ink', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'slate', shape: 'round', icon: 'moon' },
+    { id: 'paw_print', category: 'secrets', visibility: 'hidden', hasHint: true, hero: false, inkTone: 'cobalt', shape: 'square', icon: 'paw' },
 ];
 
 export const STAMP_BY_ID = Object.fromEntries(STAMP_CATALOG.map((def) => [def.id, def]));
@@ -172,6 +189,9 @@ export function createDefaultStampsState() {
             totalSolved: 0,
             solvedVariants: [],
             solvedDifficulties: [],
+            solvedCombinations: [],
+            totalShifts: 0,
+            solvedPuzzleIds: [],
             solvedDates: [],
             seenBackgrounds: [],
             coopSolved: 0,
@@ -277,6 +297,9 @@ export function parseStampsState(raw) {
             totalSolved,
             solvedVariants: normalizeStringList(rawStats.solvedVariants, new Set(['2x3', '3x3'])),
             solvedDifficulties: normalizeStringList(rawStats.solvedDifficulties, new Set(CORE_DIFFICULTIES)),
+            solvedCombinations: normalizeStringList(rawStats.solvedCombinations, new Set(["2x3", "3x3"].flatMap((v) => CORE_DIFFICULTIES.map((d) => `${v}:${d}`)))),
+            totalShifts: Math.max(0, Number.isInteger(rawStats.totalShifts) ? rawStats.totalShifts : 0),
+            solvedPuzzleIds: normalizeStringList(rawStats.solvedPuzzleIds),
             solvedDates: normalizeDateKeyList(rawStats.solvedDates),
             seenBackgrounds: normalizeStringList(rawStats.seenBackgrounds, null).slice(0, 64),
             coopSolved,
@@ -349,6 +372,8 @@ function normalizeSolveContext(ctx) {
         playerResults: ctx.playerResults,
         board: ctx.board,
         isSilent: Boolean(ctx.isSilent),
+        resumedAfterWeek: Boolean(ctx.resumedAfterWeek),
+        joinedAsGuest: Boolean(ctx.joinedAsGuest),
         localHour: Number.isInteger(ctx.localHour) ? ctx.localHour : -1,
         localMinute: Number.isInteger(ctx.localMinute) ? ctx.localMinute : -1,
     };
@@ -363,6 +388,9 @@ function collectMilestoneCandidates(stats, info) {
     if (info.variant === '3x3' && info.difficulty === 'expert') ids.push('masterpiece');
     if (stats.totalSolved >= 10) ids.push('regular');
     if (stats.totalSolved >= 50) ids.push('collector');
+    if (stats.totalSolved >= 100) ids.push('century_ink');
+    if (stats.solvedCombinations.length === 8) ids.push('versatile_master');
+    if (stats.coopSolved >= 5) ids.push('hand_in_hand');
     return ids;
 }
 
@@ -386,6 +414,7 @@ function collectCoopAndSecretCandidates(info) {
         ids.push('better_together');
         if (hasBalancedCoopContribution(info.playerResults)) ids.push('in_sync');
         if (info.isCoopRematch) ids.push('one_more_round');
+        if (info.joinedAsGuest) ids.push('guest_of_honor');
     }
     if (info.hadNightGhost) ids.push('witching_hour');
     if (info.variant === '3x3' && HARD_OR_HIGHER.has(info.difficulty) && info.shiftCount === 0) ids.push('unmoved');
@@ -394,6 +423,8 @@ function collectCoopAndSecretCandidates(info) {
     if (hasPerfectDiagonal(info.board, info.variant)) ids.push('perfect_diagonal');
     if (isPalindromeDuration(info.elapsedSeconds)) ids.push('mirror_time');
     if (info.isSilent) ids.push('silent_solver');
+    if (info.resumedAfterWeek) ids.push('second_chance');
+    if (info.localHour === 0 && info.localMinute === 0) ids.push('midnight_ink');
     return ids;
 }
 
@@ -412,6 +443,7 @@ function collectCalendarAndStreakCandidates(stats, localDateKey, info) {
         }
     }
 
+    if (info.variant === '3x3' && localDateKey?.slice(5) === '09-09') ids.push('nine_by_nine');
     ids.push(...getSpecialCalendarStampIds({
         localDateKey,
         localHour: info.localHour,
@@ -442,8 +474,12 @@ export function evaluatePuzzleSolved(state, solveContext, nowIso = new Date().to
         ? solveContext.localDateKey
         : fallbackDateKey;
 
+    const puzzleId = solveContext?.puzzleKey;
+    if (puzzleId && normalized.stats.solvedPuzzleIds.includes(puzzleId)) return { nextState: normalized, newlyUnlocked: [] };
     const nextStats = {
         ...normalized.stats,
+        solvedPuzzleIds: puzzleId ? addUnique(normalized.stats.solvedPuzzleIds, puzzleId) : normalized.stats.solvedPuzzleIds,
+        solvedCombinations: addUnique(normalized.stats.solvedCombinations, `${variant}:${difficulty}`),
         totalSolved: normalized.stats.totalSolved + 1,
         solvedVariants: addUnique(normalized.stats.solvedVariants, variant),
         solvedDifficulties: addUnique(normalized.stats.solvedDifficulties, difficulty),
@@ -485,6 +521,15 @@ const EVENT_STAMP_MAP = {
     ink_refill: { stampId: 'ink_refill' },
     fine_print: { stampId: 'fine_print' },
     settings_cat: { stampId: 'settings_cat' },
+    turning_point: { stampId: 'turning_point' },
+    upside_down: { stampId: 'upside_down' },
+    art_break: { stampId: 'art_break' },
+    ghost_buddy: { stampId: 'ghost_buddy' },
+    sid_concert: { stampId: 'sid_concert' },
+    cat_tracks: { stampId: 'cat_tracks' },
+    double_act: { stampId: 'double_act' },
+    paw_print: { stampId: 'paw_print' },
+
 };
 
 export function evaluateBackgroundSeen(state, backgroundId, nowIso = new Date().toISOString()) {
@@ -506,6 +551,12 @@ export function evaluateBackgroundSeen(state, backgroundId, nowIso = new Date().
 }
 
 export function evaluateStampEvent(state, eventType, nowIso = new Date().toISOString()) {
+    if (eventType === "shift_performed") {
+        const normalized = parseStampsState(state);
+        const totalShifts = normalized.stats.totalShifts + 1;
+        const updated = { ...normalized, stats: { ...normalized.stats, totalShifts } };
+        return unlockStamps(updated, totalShifts >= 100 ? ["shift_artist"] : [], nowIso);
+    }
     const mapping = EVENT_STAMP_MAP[eventType];
     if (!mapping) {
         return { nextState: state, newlyUnlocked: [] };

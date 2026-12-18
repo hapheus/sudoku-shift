@@ -501,6 +501,12 @@ export function createSoundEffectsPlayer({
         });
     });
 
+    const playSidConcert = () => withReadyContext((activeCtx, dest) => {
+        scheduleChiptuneNotes(activeCtx, dest, [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 523.25], {
+            step: 0.1, duration: 0.14, type: 'square', volume: 0.12,
+        });
+    });
+
     const playStampPress = () => withReadyContext((activeCtx, dest) => {
         if (retroMode) {
             scheduleChiptuneNotes(activeCtx, dest, [220.0, 523.25, 659.25, 1046.5], {
@@ -614,6 +620,7 @@ export function createSoundEffectsPlayer({
         playRetroActivate,
         playRetroExit,
         playStampPress,
+        playSidConcert,
         setRetroMode: (nextRetro) => {
             retroMode = Boolean(nextRetro);
         },

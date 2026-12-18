@@ -61,16 +61,16 @@ export function advanceDigitSequence(currentProgress, digit, maxDigit) {
  * Track shifting the same row/col in the exact same direction `groupSize` times in a row
  * (landing back at the starting configuration — "Vollkreis").
  */
-export function advanceShiftCircle(prev, { axis, direction, groupSize }) {
-    const key = `${axis}:${direction}`;
+export function advanceShiftCircle(prev, { axis, direction, groupSize, groupIndex = 0, beforeLayout, afterLayout }) {
+    const key = `${axis}:${direction}:${groupIndex}:${groupSize}`;
     if (prev && prev.key === key) {
         const nextCount = prev.count + 1;
-        if (nextCount >= groupSize) {
+        if (prev.startLayout ? prev.startLayout === afterLayout : nextCount >= groupSize) {
             return { key: null, count: 0, completed: true };
         }
-        return { key, count: nextCount, completed: false };
+        return { key, count: nextCount, startLayout: prev.startLayout, completed: false };
     }
-    return { key, count: 1, completed: false };
+    return { key, count: 1, startLayout: beforeLayout, completed: false };
 }
 
 /**

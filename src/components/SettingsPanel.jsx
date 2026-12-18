@@ -105,6 +105,8 @@ export function SettingsPanel({
     onOpenGuide,
     onOpenTutorial = null,
     onOverscrollCat = null,
+    showCatTracks = false,
+    onCatTracks = null,
     messages = enMessages,
 }) {
     const panelRef = useRef(null);
@@ -337,6 +339,7 @@ export function SettingsPanel({
                     </div>
                 </div>
             </div>
+            {showCatTracks && onCatTracks && <button className="ee-paw-trigger" type="button" aria-label={messages.catTracksLabel} onClick={onCatTracks}>🐾</button>}
         </section>
     );
 }

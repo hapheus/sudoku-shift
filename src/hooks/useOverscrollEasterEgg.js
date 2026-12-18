@@ -38,6 +38,7 @@ export function useOverscrollEasterEgg({ active, containerRef, onTrigger }) {
         let touchStart = null;
         let wheelAccum = 0;
         let wheelTimer = null;
+        let keyboardPresses = 0;
 
         const handleTouchStart = (event) => {
             if (event.touches.length !== 1) return;
@@ -87,6 +88,23 @@ export function useOverscrollEasterEgg({ active, containerRef, onTrigger }) {
             }
         };
 
+        const handleKeyDown = (event) => {
+            if (event.key !== 'End' && event.key !== 'PageDown') {
+                keyboardPresses = 0;
+                return;
+            }
+            if (getRemainingScroll(scrollEl) > 4) {
+                keyboardPresses = 0;
+                return;
+            }
+            keyboardPresses += 1;
+            if (keyboardPresses >= 3) {
+                keyboardPresses = 0;
+                onTriggerRef.current?.();
+            }
+        };
+
+        target.addEventListener('keydown', handleKeyDown);
         target.addEventListener('touchstart', handleTouchStart, { passive: true });
         target.addEventListener('touchmove', handleTouchMove, { passive: true });
         target.addEventListener('touchend', handleTouchEnd, { passive: true });
@@ -94,6 +112,7 @@ export function useOverscrollEasterEgg({ active, containerRef, onTrigger }) {
 
         return () => {
             clearTimeout(wheelTimer);
+            target.removeEventListener('keydown', handleKeyDown);
             target.removeEventListener('touchstart', handleTouchStart);
             target.removeEventListener('touchmove', handleTouchMove);
             target.removeEventListener('touchend', handleTouchEnd);

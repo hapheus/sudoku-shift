@@ -467,7 +467,7 @@
   "stampReplayHint": "Nochmal ansehen",
   "stampUnlockedEyebrow": "Neuer Stempel",
   "stampReplayEyebrow": "Aus deinem Stempelbuch",
-  "stampBookUnlockedNote": "Dein Stempelbuch ist jetzt unten in der Leiste geöffnet.",
+  "stampBookUnlockedNote": "Dein Stempelbuch findest du jetzt in der Navigationsleiste.",
   "stampOpenBookCta": "Wunderbar",
   "stampContinueCta": "Weiter",
   "stampsOpenSectionTitle": "Offene Stempel",
@@ -477,7 +477,7 @@
   "stampHiddenTitle": "???",
   "stampHiddenAria": "Versteckter Stempel",
   "stampHiddenSubtitle": "Ein kleines Geheimnis wartet im Raster.",
-  "stampCrookedHint0": "Hier wartet ein geheimer Stempel — nur sitzt die Karte irgendwie schief.",
+  "stampCrookedHint0": "Irgendetwas stimmt hier nicht ganz.",
   "stampCrookedHint1": "Schon fast gerade… gib ihr noch einen kleinen Stups.",
   "stampCrookedHint2": "Nur noch ein kleines Stück!",
   "stampCrookedAria": "Schiefer geheimer Stempel — zum Geraderücken antippen",
@@ -508,7 +508,7 @@
       "criteria": "Löse dein erstes Sudoku."
     },
     "graduated": {
-      "title": "Ausgelernt",
+      "title": "Gut gerüstet",
       "desc": "Alle vier Tutorial-Lektionen abgeschlossen — du kennst das Brett in- und auswendig.",
       "criteria": "Schließe alle 4 Tutorial-Lektionen ab."
     },
@@ -518,7 +518,7 @@
       "criteria": "Löse mindestens ein 6×6- und ein 9×9-Sudoku."
     },
     "full_spectrum": {
-      "title": "Alle vier Stufen",
+      "title": "Das ganze Spektrum",
       "desc": "Jeden Schwierigkeitsgrad gemeistert — von Leicht bis Experte.",
       "criteria": "Löse je ein Puzzle auf Leicht, Mittel, Schwer und Experte."
     },
@@ -534,12 +534,12 @@
     },
     "regular": {
       "title": "Stammgast",
-      "desc": "Zehn gelöste Sudokus — dein Stempelkissen ist bestens eingespielt.",
+      "desc": "Zehn Sudokus gelöst. Dein Stempelkissen ist schon gut in Gebrauch.",
       "criteria": "Löse 10 Sudokus insgesamt."
     },
     "collector": {
-      "title": "Rätsel-Sammler",
-      "desc": "Fünfzig gelöste Sudokus — eine echte Größe am Raster.",
+      "title": "Sammelfieber",
+      "desc": "Fünfzig gelöste Sudokus. Da kommt einiges an Tinte zusammen!",
       "criteria": "Löse 50 Sudokus insgesamt."
     },
     "new_perspective": {
@@ -568,8 +568,8 @@
       "criteria": "Löse ein 9×9-Puzzle ohne Konflikte und ohne Hinweise."
     },
     "pure_memory": {
-      "title": "Im Kopf behalten",
-      "desc": "Ganz ohne Notizen und ohne Hinweise — rein im Kopf gelöst.",
+      "title": "Kopfsache",
+      "desc": "Ganz ohne Notizen und Hinweise gelöst. Alles im Kopf behalten.",
       "criteria": "Löse ein Puzzle ohne Bleistift-Notizen und ohne Hinweise."
     },
     "quick_spark": {
@@ -589,8 +589,8 @@
     },
     "in_sync": {
       "title": "Gleichklang",
-      "desc": "Perfektes Teamwork — beide haben mindestens 40 % der Felder gelöst.",
-      "criteria": "Löse ein Co-op-Puzzle mit ausgewogenem Anteil (mind. 40 % pro Spieler)."
+      "desc": "Beide haben mindestens 40 % der gemeinsam ausgefüllten Felder beigetragen.",
+      "criteria": "Löse ein Co-op-Puzzle mit mindestens 40 % der gemeinsam ausgefüllten Felder pro Spieler."
     },
     "from_the_sidelines": {
       "title": "Am Spielfeldrand",
@@ -623,23 +623,23 @@
       "hint": "Nicht nur neun Zahlen zählen — manchmal reichen drei Zeichen."
     },
     "one_more_round": {
-      "title": "Gleich nochmal!",
+      "title": "Zugabe!",
       "desc": "Eine gemeinsame Partie war nicht genug — auch das Rematch wurde gelöst.",
       "hint": "Wenn ein gemeinsames Brett einfach nicht genug ist."
     },
     "unmoved": {
       "title": "Unverrückt",
-      "desc": "Ein schweres 9×9-Puzzle gelöst, ohne das Brett ein einziges Mal zu verschieben.",
+      "desc": "Ein 9×9-Sudoku auf Schwer oder Experte gelöst, ohne eine Zeile oder Spalte zu verschieben.",
       "hint": "Manchmal ist der kühnste Zug auf einem schweren 9×9, gar nichts zu verschieben."
     },
     "no_safety_net": {
       "title": "Ohne Netz",
       "desc": "Ein 9×9-Puzzle ganz ohne Rückgängig und ohne Hinweise gemeistert.",
-      "hint": "Jeder Zug sitzt beim ersten Mal."
+      "hint": "Trau dich, ohne Rückgängig oder Hinweise ins Ziel zu kommen."
     },
     "morning_coffee": {
       "title": "Morgenkaffee",
-      "desc": "Ein frühes Rätsel noch vor 8 Uhr morgens gelöst.",
+      "desc": "Ein Rätsel zwischen 5 und 8 Uhr morgens gelöst.",
       "hint": "Am schönsten, wenn morgens gerade erst der Kaffee duftet."
     },
     "whispered_hint": {
@@ -660,7 +660,7 @@
     "streak_7": {
       "title": "Sieben Tage, sieben Bretter",
       "desc": "Eine ganze Woche lang jeden Tag mindestens ein Puzzle gelöst.",
-      "hint": "Von Montag bis Sonntag, ohne einen einzigen Tag auszulassen."
+      "hint": "Sieben Tage hintereinander, ganz gleich, wann du beginnst."
     },
     "streak_14": {
       "title": "Zwei Wochen im Takt",
@@ -670,7 +670,7 @@
     "streak_30": {
       "title": "Mondzyklus",
       "desc": "Dreißig Tage in Folge gerätselt — ein ganzer Monat voller Konzentration.",
-      "hint": "Von einem Vollmond bis zum nächsten — jeden Tag ein Rätsel."
+      "hint": "Dreißig Tage, jeden Tag ein gelöstes Rätsel."
     },
     "streak_100": {
       "title": "Hundert Tage Tinte",
@@ -754,7 +754,7 @@
     },
     "month_12": {
       "title": "Dezember-Stempel",
-      "desc": "Jahresendruhe — im Dezember gelöst.",
+      "desc": "Zwischen den Jahren – ein Sudoku im Dezember gelöst.",
       "hint": "Das letzte Kapitel des Kalenderjahres."
     },
     "leap_day": {
@@ -808,7 +808,7 @@
       "hint": "Ein Frühlingsfest, dessen Datum dem Mond folgt."
     },
     "halloween": {
-      "title": "Kürbis-Raster",
+      "title": "Kürbisgeist",
       "desc": "Schaurig-schöne Logik am 31. Oktober.",
       "hint": "Wenn Ende Oktober die Kürbisse leuchten."
     },
@@ -819,12 +819,12 @@
     },
     "summer_solstice": {
       "title": "Längster Tag",
-      "desc": "Zur Sommersonnenwende am 21. Juni gelöst.",
+      "desc": "Am 21. Juni ein sommerliches Sudoku gelöst.",
       "hint": "Wenn die Sonne am höchsten steht und der Tag nicht enden will."
     },
     "winter_solstice": {
       "title": "Längste Nacht",
-      "desc": "Zur Wintersonnenwende am 21. Dezember gelöst.",
+      "desc": "Am 21. Dezember ein winterliches Sudoku gelöst.",
       "hint": "Die längste Nacht des Jahres, kurz bevor das Licht zurückkehrt."
     },
     "friday_13th": {
@@ -835,17 +835,17 @@
     "wish_time": {
       "title": "Wünsch dir was",
       "desc": "Punkt 11:11 oder 22:22 Uhr ein Rätsel gelöst.",
-      "hint": "Vollende ein Rätsel, wenn deine Uhr vier gleiche Ziffern zeigt."
+      "hint": "Zwei gleiche Paare auf der Uhr, einmal am Vormittag und einmal am Abend."
     },
     "leet_time": {
       "title": "5UD0KU 3L173",
       "desc": "Punkt 13:37 Uhr gelöst — willkommen in der 1337-Liga.",
-      "hint": "W3nn Z4hl3n plötzl1ch Buchst4b3n s1nd — punktgenau am frühen Nachmittag."
+      "hint": "7H3 71M3 15 R1GH7."
     },
     "pencil_snap": {
-      "title": "Abgebrochene Spitze",
+      "title": "Bleistiftbruch",
       "desc": "Alle möglichen Kandidaten gleichzeitig in eine einzige Zelle gequetscht.",
-      "hint": "Was passiert, wenn du wirklich *alle* Kandidaten in ein einzelnes Feld schreibst?"
+      "hint": "Was passiert, wenn du wirklich alle Kandidaten in ein einzelnes Feld schreibst?"
     },
     "perfect_diagonal": {
       "title": "X-Faktor",
@@ -855,12 +855,12 @@
     "stubborn_clue": {
       "title": "In Stein gemeißelt",
       "desc": "Siebenmal auf dieselbe Startzahl geklopft — sie rührt sich trotzdem nicht.",
-      "hint": "Klopfe oft genug an eine feste Startzahl — vielleicht antwortet sie."
+      "hint": "Manche Zahlen sind erstaunlich stur."
     },
     "number_scale": {
       "title": "Tonleiter",
-      "desc": "Ziffern sauber aufsteigend von 1 bis zum Ende hintereinander gesetzt.",
-      "hint": "Setze die Zahlen der Reihe nach — von 1 aufsteigend bis ganz nach oben."
+      "desc": "Alle Ziffern in aufsteigender Reihenfolge korrekt eingesetzt.",
+      "hint": "Auch Zahlen können eine Melodie ergeben."
     },
     "final_spotlight": {
       "title": "Spannungsbogen",
@@ -868,19 +868,19 @@
       "hint": "Wenn nur noch ein einziges Feld frei ist: kurz durchatmen vor dem Finale."
     },
     "rewind_tape": {
-      "title": "Bandsalat",
-      "desc": "Zehnmal hintereinander Rückgängig — zurück in die Zukunft!",
-      "hint": "Manchmal spult man einfach zehn Schritte am Stück zurück."
+      "title": "Zurückgespult",
+      "desc": "Zehn Züge am Stück rückgängig gemacht.",
+      "hint": "Wie weit reicht deine Vergangenheit?"
     },
     "favorite_digit": {
       "title": "Lieblingszahl",
-      "desc": "Alle Vorkommen einer Zahl zuerst per Zahl-Vormerken vollendet.",
+      "desc": "Mithilfe einer fixierten Zahl zuerst alle ihre Vorkommen vervollständigt.",
       "hint": "Such dir eine Lieblingszahl per Vormerken aus und schließ sie als Erstes komplett ab."
     },
     "mirror_time": {
       "title": "Spiegelzeit",
-      "desc": "Bei einer Palindrom-Zeit wie 01:10 oder 02:20 gelöst.",
-      "hint": "Löse ein Rätsel, wenn sich die Spielzeit vorwärts wie rückwärts liest."
+      "desc": "Bei einer Spielzeit gelöst, die sich vorwärts und rückwärts gleich liest.",
+      "hint": "Manche Momente haben zwei Leserichtungen."
     },
     "sleepy_cell": {
       "title": "Kurz weggenickt",
@@ -890,7 +890,7 @@
     "full_circle": {
       "title": "Karussellfahrt",
       "desc": "Dieselbe Reihe oder Spalte einmal komplett im Kreis zurückgeschoben.",
-      "hint": "Schiebe dieselbe Linie so lange in eine Richtung, bis alles wieder am Ausgangspunkt steht."
+      "hint": "Eine Reise kann genau dort enden, wo sie begonnen hat."
     },
     "shift_quake": {
       "title": "Richterskala",
@@ -910,10 +910,10 @@
     "light_switch": {
       "title": "Lichtschalter",
       "desc": "Sechsmal schnell zwischen Hell und Dunkel hin- und hergeschaltet.",
-      "hint": "An, aus, an, aus… jemand spielt in den Einstellungen mit dem Licht."
+      "hint": "Wer spielt denn da mit dem Licht?"
     },
     "title_shift": {
-      "title": "Titel-Shift",
+      "title": "Verrückter Titel",
       "desc": "Sogar das Sudoku-Shift-Logo kann sich verschieben.",
       "hint": "Tippe auf der Startseite ein paarmal auf den Spieltitel."
     },
@@ -928,8 +928,8 @@
       "hint": "Manchmal ist völlige Stille der schönste Soundtrack."
     },
     "golden_assist": {
-      "title": "Goldene Flanke",
-      "desc": "Ein Zuschauer-Hinweis hat das allerletzte Feld des Bretts versiegelt.",
+      "title": "Die goldene Vorlage",
+      "desc": "Ein Zuschauer-Hinweis hat dir zur letzten fehlenden Zahl verholfen.",
       "hint": "Lass den Tipp eines Zuschauers den allerletzten Zug verwandeln."
     },
     "party_starter": {
@@ -939,7 +939,7 @@
     },
     "cursor_tag": {
       "title": "Gleichschritt",
-      "desc": "Im Co-op fünfmal mit beiden Cursorn auf demselben Feld gelandet.",
+      "desc": "Im Co-op auf fünf verschiedenen Feldern mit dem Partner zusammengetroffen.",
       "hint": "Trefft euch im Co-op immer wieder auf genau denselben Feldern."
     },
     "guardian_angel": {
@@ -953,14 +953,94 @@
       "hint": "Schau dir denselben Stempel immer wieder an, bis die Tinte knapp wird."
     },
     "fine_print": {
-      "title": "Kleingedrucktes",
-      "desc": "Alle Sektionen im Stempelbuch aufgeklappt und bis ganz nach unten gelesen.",
-      "hint": "Klappe jede Schublade in diesem Heft auf und lies ganz bis zum unteren Rand."
+      "title": "Das Kleingedruckte",
+      "desc": "Du hast selbst die letzte Ecke deines Stempelbuchs erkundet.",
+      "hint": "Die besten Geheimnisse stehen manchmal ganz unten."
     },
     "settings_cat": {
-      "title": "Die Zahlen-Katze",
-      "desc": "Über das Ende der Einstellungen hinausgezogen und die 9-umkippende Katze getroffen.",
-      "hint": "Ziehe in den Einstellungen noch ein kleines Stück über das untere Ende hinaus …"
+      "title": "Katzenjammer",
+      "desc": "Hinter den Einstellungen versteckte sich eine Katze mit erstaunlichem Zahlentalent.",
+      "hint": "Manchmal versteckt sich etwas hinter dem Ende."
+    },
+    "century_ink": {
+      "title": "Hundertfach gestempelt",
+      "desc": "Hundert Sudokus gelöst.",
+      "criteria": "Löse insgesamt 100 Sudokus."
+    },
+    "versatile_master": {
+      "title": "Alleskönner",
+      "desc": "Beide Rastergrößen auf allen vier Stufen gemeistert.",
+      "criteria": "Löse beide Rastergrößen auf allen vier Schwierigkeitsgraden."
+    },
+    "shift_artist": {
+      "title": "Schichtwechsel",
+      "desc": "Hundertmal das Brett verschoben.",
+      "criteria": "Führe insgesamt 100 Shifts aus."
+    },
+    "turning_point": {
+      "title": "Herumgedreht",
+      "desc": "Nach einem Shift eine Reihe, Spalte oder einen Block vervollständigt.",
+      "criteria": "Vervollständige nach einem Shift eine Reihe, Spalte oder einen Block."
+    },
+    "second_chance": {
+      "title": "Zweite Chance",
+      "desc": "Nach mindestens sieben Tagen zu einem Rätsel zurückgekehrt und es gelöst.",
+      "hint": "Manche Rätsel warten geduldig auf deine Rückkehr."
+    },
+    "hand_in_hand": {
+      "title": "Hand in Hand",
+      "desc": "Fünf Co-op-Partien gemeinsam gelöst.",
+      "criteria": "Löse fünf Co-op-Partien."
+    },
+    "guest_of_honor": {
+      "title": "Ehrengast",
+      "desc": "Einer laufenden Partie beigetreten und sie gemeinsam gelöst.",
+      "criteria": "Tritt einer laufenden Partie bei und löse sie gemeinsam."
+    },
+    "nine_by_nine": {
+      "title": "Neun mal neun",
+      "desc": "Am 9. September ein 9×9-Sudoku gelöst.",
+      "hint": "Zwei Neunen im Kalender, neun Ziffern auf dem Brett."
+    },
+    "upside_down": {
+      "title": "Verkehrte Welt",
+      "desc": "Die Sechs und die Neun haben einen Salto gemacht.",
+      "hint": "Manche Zahlen sehen die Welt aus einer anderen Perspektive."
+    },
+    "art_break": {
+      "title": "Kunstpause",
+      "desc": "Das enthüllte Kunstwerk zum Leben erweckt.",
+      "hint": "Hinter den Zahlen wartet manchmal noch mehr."
+    },
+    "ghost_buddy": {
+      "title": "Geisterfreund",
+      "desc": "Dem Nachtgeist Hallo gesagt.",
+      "hint": "Auch nachts muss man manchmal einfach Hallo sagen."
+    },
+    "sid_concert": {
+      "title": "SID-Konzert",
+      "desc": "Eine geheime Melodie im Retro-Modus entdeckt.",
+      "hint": "Die Achtziger hatten ihren ganz eigenen Sound."
+    },
+    "cat_tracks": {
+      "title": "Auf leisen Pfoten",
+      "desc": "Den Spuren der Zahlenkatze gefolgt.",
+      "hint": "Irgendjemand war wohl schon vor dir hier."
+    },
+    "double_act": {
+      "title": "Doppelpack",
+      "desc": "Zwei verschiedene Einheiten im Co-op fast gleichzeitig vervollständigt.",
+      "hint": "Zwei kleine Erfolge können einen großen ergeben."
+    },
+    "midnight_ink": {
+      "title": "Mitternachtstinte",
+      "desc": "Um Mitternacht ein Sudoku gelöst.",
+      "hint": "Wenn alle vier Ziffern von vorne beginnen."
+    },
+    "paw_print": {
+      "title": "Pfotenabdruck",
+      "desc": "Eine Tintenspur der Zahlenkatze im Stempelbuch entdeckt.",
+      "hint": "Wer ist denn durch das Stempelkissen gelaufen?"
     }
   },
   "settingsCatTitle": "Miau! Du hast mich gefunden.",
@@ -972,5 +1052,8 @@
   "eeFullCircle": "Einmal im Kreis — willkommen zurück!",
   "eeLightSwitch": "Licht an, Licht aus — Stromrechnung kommt!",
   "eeRewind": "REW ⏪",
-  "eeSleepyZzz": "Zzz"
+  "eeSleepyZzz": "Zzz",
+  "ghostTapLabel": "Nachtgeist begrüßen",
+  "catTracksLabel": "Katzenspuren",
+  "pawPrintLabel": "Tintenspur der Katze"
 }

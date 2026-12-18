@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import { useStampDialogFocus } from '../hooks/useStampDialogFocus.js';
 import { createPortal } from 'react-dom';
 import enMessages from '../locales/en.json';
 import { STAMP_BY_ID } from '../domain/stamps.js';
@@ -9,20 +10,7 @@ export function StampCelebration({
     onDismiss,
     messages = enMessages,
 }) {
-    const closeBtnRef = useRef(null);
-
-    useEffect(() => {
-        if (!celebration) return undefined;
-        closeBtnRef.current?.focus();
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                onDismiss();
-            }
-        };
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [celebration, onDismiss]);
+    const closeBtnRef = useStampDialogFocus(celebration, onDismiss);
 
     if (!celebration) return null;
     const def = STAMP_BY_ID[celebration.id];

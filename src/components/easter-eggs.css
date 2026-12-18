@@ -334,3 +334,20 @@
         animation: none;
     }
 }
+
+.ee-title-trigger { font: inherit; color: inherit; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.ee-paw-trigger { display: block; margin: .5rem auto; border: 0; background: transparent; color: var(--color-text-muted); font-size: 1.5rem; min-height: 44px; min-width: 44px; cursor: pointer; }
+.ee-paw-trigger--ink { align-self: flex-end; color: var(--color-primary); }
+.ee-new-effect { position: absolute; inset: 30% 0 auto; text-align: center; color: var(--color-primary-text); font-size: clamp(3rem, 12vw, 7rem); text-shadow: 0 2px 12px #fff; animation: ee-new-pop 1.8s ease both; }
+.ee-digit-flip { animation: ee-digit-flip 1.8s ease both; }
+.ee-paw-trail { position: absolute; inset: 35% 12%; display: flex; justify-content: space-around; color: var(--color-text); font-size: 2.5rem; }
+.ee-paw-trail span { animation: ee-new-pop 1.5s ease both; }
+.ee-paw-trail span:nth-child(2) { animation-delay: .2s; transform: translateY(3rem); }
+.ee-paw-trail span:nth-child(3) { animation-delay: .4s; }
+@keyframes ee-new-pop { 0% { opacity: 0; scale: .7; } 25%, 75% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
+@keyframes ee-digit-flip { 0% { opacity: 0; transform: rotate(0); } 25% { opacity: 1; } 70% { transform: rotate(180deg); opacity: 1; } 100% { opacity: 0; transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ee-new-effect, .ee-paw-trail span { animation: none; } }
+
+.ee-artwork-luminous .sudoku-board__artwork-img { animation: ee-artwork-luminous 1.8s ease-in-out both; }
+@keyframes ee-artwork-luminous { 0%, 100% { filter: none; } 45% { filter: brightness(1.35) saturate(1.25) contrast(.9); } }
+@media (prefers-reduced-motion: reduce) { .ee-artwork-luminous .sudoku-board__artwork-img { animation: none; filter: brightness(1.2) saturate(1.1); } }

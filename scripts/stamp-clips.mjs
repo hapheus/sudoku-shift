@@ -39,6 +39,9 @@ const ONLINE_ONLY_STAMPS = new Set([
     'party_starter',
     'cursor_tag',
     'guardian_angel',
+    'hand_in_hand',
+    'guest_of_honor',
+    'double_act',
 ]);
 
 // Valid 9x9 Sudoku solution whose main diagonal is 1, 2, 3, 4, 5, 6, 7, 8, 9 (for perfect_diagonal).
@@ -175,6 +178,8 @@ function buildPriorDates(endDateKey, count) {
 
 const DATE_BY_STAMP = {
     morning_coffee: '2026-06-15T06:30:00',
+    midnight_ink: '2026-06-15T00:00:00',
+    nine_by_nine: '2026-09-09T14:00:00',
     wish_time: '2026-06-15T11:11:00',
     leet_time: '2026-06-15T13:37:00',
     season_spring: '2026-04-12T14:00:00',
@@ -265,6 +270,21 @@ function prepareScenario(stampId) {
     } else if (stampId === 'collector') {
         state.stats.totalSolved = 49;
         puzzle = buildNearlySolvedSnapshot({ variant: '2x3', difficulty: 'easy' });
+    } else if (stampId === 'century_ink') {
+        state.stats.totalSolved = 99;
+        puzzle = buildNearlySolvedSnapshot();
+    } else if (stampId === 'versatile_master') {
+        state.stats.solvedCombinations = ['2x3', '3x3'].flatMap((v) => ['easy', 'medium', 'hard', 'expert'].map((d) => `${v}:${d}`)).filter((id) => id !== '3x3:expert');
+        puzzle = buildNearlySolvedSnapshot({variant: '3x3', difficulty: 'expert'});
+    } else if (stampId === 'shift_artist') {
+        state.stats.totalShifts = 99;
+        puzzle = buildNearlySolvedSnapshot();
+    } else if (stampId === 'second_chance') {
+        puzzle = buildNearlySolvedSnapshot();
+        const id = JSON.parse(puzzle.snapshotJson).gameState.puzzleId;
+        extraStorage[`sudoku_stamp_metrics:play:${id}`] = JSON.stringify({lastPlayedAt: new Date(clockIso).getTime() - 8 * 86400000});
+    } else if (['nine_by_nine', 'upside_down', 'sid_concert'].includes(stampId)) {
+        puzzle = buildNearlySolvedSnapshot({variant: '3x3'});
     } else if (stampId === 'quick_spark') {
         puzzle = buildNearlySolvedSnapshot({ variant: '2x3', difficulty: 'easy', elapsedSeconds: 45 });
     } else if (stampId === 'in_the_flow') {
@@ -288,13 +308,13 @@ function prepareScenario(stampId) {
     } else if (stampId === 'graduated') {
         extraStorage[TUTORIAL_COMPLETED_KEY] = JSON.stringify(['s6', 's9', 'shift']);
     } else if (stampId === 'gallery_lover') {
-        state.stats.seenBackgrounds = Array.from({ length: 8 }, (_, i) => `prior-bg-${i + 1}`);
+        state.stats.seenBackgrounds = Array.from({ length: 9 }, (_, i) => `prior-bg-${i + 1}`);
         puzzle = buildNearlySolvedSnapshot({ variant: '2x3', difficulty: 'easy' });
     } else if (STREAK_DAYS[stampId]) {
         const days = STREAK_DAYS[stampId];
         state.stats.solvedDates = buildPriorDates(clockIso.slice(0, 10), days - 1);
         puzzle = buildNearlySolvedSnapshot({ variant: '2x3', difficulty: 'easy' });
-    } else if (!['crooked_stamp', 'ink_refill', 'fine_print', 'title_shift', 'light_switch', 'indecisive_name', 'settings_cat'].includes(stampId)) {
+    } else if (!['crooked_stamp', 'ink_refill', 'fine_print', 'title_shift', 'light_switch', 'indecisive_name', 'settings_cat', 'cat_tracks', 'paw_print'].includes(stampId)) {
         puzzle = buildNearlySolvedSnapshot({ variant: '2x3', difficulty: 'easy' });
     }
 
@@ -311,6 +331,11 @@ async function placeCellDigit(page, index, digit) {
 }
 
 async function waitForStampDialog(page) {
+    if (await page.locator('.sudoku-board:not(.sudoku-board--solved)').isVisible()) {
+        await page.locator('#back-to-setup-btn').click();
+    }
+    const tutorial = page.locator('#tutorial-dialog');
+    if (await tutorial.isVisible()) await tutorial.locator('.dialog-card__close').click();
     await page.locator('[data-testid="stamp-celebration-dialog"]').waitFor({ state: 'visible', timeout: 15000 });
     await page.waitForTimeout(1600);
 }
@@ -452,7 +477,14 @@ async function runRealScenario(page, stampId, puzzle) {
     }
 
     if (stampId === 'gallery_lover') {
-        await page.locator('#start-game-btn').click();
+        await page.locator('#resume-game-btn').click();
+        await waitForStampDialog(page);
+        return;
+    }
+
+    if (stampId === 'cat_tracks' || stampId === 'paw_print') {
+        await page.locator(stampId === 'cat_tracks' ? '#nav-settings' : '#nav-stamps').click();
+        await page.locator('.ee-paw-trigger').click();
         await waitForStampDialog(page);
         return;
     }
@@ -533,7 +565,7 @@ async function runRealScenario(page, stampId, puzzle) {
 
     if (stampId === 'full_circle') {
         await page.locator(`[data-index="${puzzle.remainingCells[0].index}"]`).click();
-        for (let i = 0; i < 3; i += 1) {
+        for (let i = 0; i < 6; i += 1) {
             await page.locator('#shift-col-left-btn').click();
             await page.waitForTimeout(220);
         }
@@ -561,7 +593,7 @@ async function runRealScenario(page, stampId, puzzle) {
         return;
     }
 
-    if (stampId === 'old_school') {
+    if (stampId === 'old_school' || stampId === 'sid_concert') {
         await page.locator(`[data-index="${puzzle.remainingCells[0].index}"]`).click();
         const seq = [
             '#shift-row-up-btn', '#shift-row-up-btn',
@@ -576,11 +608,24 @@ async function runRealScenario(page, stampId, puzzle) {
         await page.locator('#konami-btn-b').click();
         await page.waitForTimeout(180);
         await page.locator('#konami-btn-a').click();
+        if (stampId === 'sid_concert') {
+            for (const digit of [1, 2, 3, 4]) {
+                const given = page.locator('.sudoku-cell--given').filter({ hasText: new RegExp(`^${digit}$`) }).first();
+                await given.click();
+            }
+        }
         await waitForStampDialog(page);
         return;
     }
 
-    if (stampId === 'new_perspective') {
+    if (stampId === 'shift_artist') {
+        await page.locator(`[data-index="${puzzle.remainingCells[0].index}"]`).click();
+        await page.locator('#shift-col-right-btn').click();
+        await waitForStampDialog(page);
+        return;
+    }
+
+    if (stampId === 'new_perspective' || stampId === 'turning_point') {
         const { index, digit } = puzzle.remainingCells[0];
         await page.locator(`[data-index="${index}"]`).click();
         await page.locator('#shift-col-right-btn').click();
@@ -615,11 +660,16 @@ async function runRealScenario(page, stampId, puzzle) {
         return;
     }
 
-    if (stampId === 'witching_hour') {
+    if (stampId === 'witching_hour' || stampId === 'ghost_buddy') {
         // Clock was paused at 00:59:59.200 -> resume so it crosses 01:00:00 live on camera!
         await page.clock.resume();
         await page.locator('.night-ghost').waitFor({ state: 'visible', timeout: 8000 });
         await page.waitForTimeout(1600);
+        if (stampId === 'ghost_buddy') {
+            await page.locator('.night-ghost__flight').click();
+            await waitForStampDialog(page);
+            return;
+        }
         // Find whichever cell is currently empty after the Night Ghost swapped bands/stacks
         const emptyIdx = await page.evaluate(() => {
             const cells = [...document.querySelectorAll('[data-index]')];
@@ -636,6 +686,12 @@ async function runRealScenario(page, stampId, puzzle) {
     // Standard real solve on the 1-cell-left board (milestones, precision, streaks, seasons, months, holidays, times!)
     const { index, digit } = puzzle.remainingCells[0];
     await placeCellDigit(page, index, digit);
+    if (stampId === 'upside_down' || stampId === 'art_break') {
+        await page.locator('.sudoku-board--solved').waitFor({state: 'visible'});
+        const board = JSON.parse(puzzle.snapshotJson).gameState.solution;
+        const digits = stampId === 'upside_down' ? [6, 9, 6, 9] : [1, 2, 3, 4, 5];
+        for (const value of digits) await page.locator(`[data-index="${board.indexOf(value)}"]`).click({ force: true });
+    }
     await waitForStampDialog(page);
 }
 
@@ -689,8 +745,8 @@ async function main() {
             });
             const page = await context.newPage();
 
-            const needsClockControl = ['final_spotlight', 'sleepy_cell', 'witching_hour'].includes(def.id);
-            if (def.id === 'witching_hour') {
+            const needsClockControl = ['final_spotlight', 'sleepy_cell', 'witching_hour', 'ghost_buddy'].includes(def.id);
+            if (['witching_hour', 'ghost_buddy'].includes(def.id)) {
                 await page.clock.install({ time: new Date('2026-06-15T00:59:59.200') });
                 await page.clock.pauseAt(new Date('2026-06-15T00:59:59.200'));
             } else if (needsClockControl) {

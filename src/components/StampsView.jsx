@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import enMessages from '../locales/en.json';
 import {
     STAMP_CATALOG,
@@ -101,13 +101,16 @@ export function StampsView({
     onDiscoverCrookedStamp,
     onInkRefill = null,
     onFinePrint = null,
+    onPawPrint = null,
     messages = enMessages,
 }) {
     const unlocked = useMemo(() => stampsState?.unlocked || {}, [stampsState?.unlocked]);
     const unlockedCount = countUnlockedStamps(stampsState);
     const [fadedStampId, setFadedStampId] = useState(null);
+    const fadeTimer = useRef(null);
+    useEffect(() => () => clearTimeout(fadeTimer.current), []);
     const [replayStreak, setReplayStreak] = useState({ id: null, count: 0 });
-    const [openSections, setOpenSections] = useState(() => new Set(['cat-0']));
+    const [openSections, setOpenSections] = useState(() => new Set([STAMP_CATEGORIES[0]]));
 
     const { unlockedByCategory, visibleLocked, hiddenLocked } = useMemo(() => {
         const byCat = [];
@@ -133,10 +136,8 @@ export function StampsView({
         return { unlockedByCategory: byCat, visibleLocked: open, hiddenLocked: hidden };
     }, [unlocked]);
 
-    const totalSectionCount = unlockedByCategory.length
-        + (visibleLocked.length > 0 ? 1 : 0)
-        + (hiddenLocked.length > 0 ? 1 : 0);
-    const allSectionsOpen = totalSectionCount > 0 && openSections.size >= totalSectionCount;
+    const sectionKeys = [...unlockedByCategory.map(({category}) => category), ...(visibleLocked.length ? ["open"] : []), ...(hiddenLocked.length ? ["hidden"] : [])];
+    const allSectionsOpen = sectionKeys.length > 0 && sectionKeys.every((key) => openSections.has(key));
 
     const handleSectionToggle = (key, isOpen) => {
         setOpenSections((prev) => {
@@ -152,7 +153,8 @@ export function StampsView({
         if (nextCount >= 5) {
             setReplayStreak({ id: null, count: 0 });
             setFadedStampId(stampId);
-            setTimeout(() => setFadedStampId((cur) => (cur === stampId ? null : cur)), 1400);
+            clearTimeout(fadeTimer.current);
+            fadeTimer.current = setTimeout(() => setFadedStampId((cur) => (cur === stampId ? null : cur)), 1400);
             onInkRefill?.();
         } else {
             setReplayStreak({ id: stampId, count: nextCount });
@@ -198,7 +200,7 @@ export function StampsView({
                         description={messages.stampsCategoryDescs?.[category] || enMessages.stampsCategoryDescs?.[category] || ''}
                         iconKey={category}
                         defaultOpen={idx === 0}
-                        onToggle={(isOpen) => handleSectionToggle(`cat-${idx}`, isOpen)}
+                        onToggle={(isOpen) => handleSectionToggle(category, isOpen)}
                         testId={`stamps-section-${category}`}
                     >
                         <div className="stamps-list">
@@ -211,30 +213,34 @@ export function StampsView({
                                     : '';
 
                                 return (
-                                    <button
-                                        key={def.id}
-                                        type="button"
-                                        className={`stamp-card stamp-card--unlocked${def.hero ? ' stamp-card--hero' : ''}${fadedStampId === def.id ? ' stamp-card--ink-faded' : ''}`}
-                                        data-testid={`stamp-card-${def.id}`}
-                                        onClick={() => handleReplayClick(def.id)}
-                                    >
-                                        <StampEmblem
-                                            icon={def.icon}
-                                            shape={def.shape}
-                                            inkTone={def.inkTone}
-                                            size="md"
-                                        />
-                                        <span className="stamp-card__body">
-                                            <span className="stamp-card__title">{copy.title || def.id}</span>
-                                            <span className="stamp-card__desc">{copy.desc || ''}</span>
-                                            <span className="stamp-card__meta">
-                                                {dateLabel && <span>{dateLabel}</span>}
-                                                <span className="stamp-card__replay">
-                                                    {messages.stampReplayHint || 'Replay'} <span aria-hidden="true">›</span>
+                                    <React.Fragment key={def.id}>
+                                        <button
+                                            type="button"
+                                            className={`stamp-card stamp-card--unlocked${def.hero ? ' stamp-card--hero' : ''}${fadedStampId === def.id ? ' stamp-card--ink-faded' : ''}`}
+                                            data-testid={`stamp-card-${def.id}`}
+                                            onClick={() => handleReplayClick(def.id)}
+                                        >
+                                            <StampEmblem
+                                                icon={def.icon}
+                                                shape={def.shape}
+                                                inkTone={def.inkTone}
+                                                size="md"
+                                            />
+                                            <span className="stamp-card__body">
+                                                <span className="stamp-card__title">{copy.title || def.id}</span>
+                                                <span className="stamp-card__desc">{copy.desc || ''}</span>
+                                                <span className="stamp-card__meta">
+                                                    {dateLabel && <span>{dateLabel}</span>}
+                                                    <span className="stamp-card__replay">
+                                                        {messages.stampReplayHint || 'Replay'} <span aria-hidden="true">›</span>
+                                                    </span>
                                                 </span>
                                             </span>
-                                        </span>
-                                    </button>
+                                        </button>
+                                        {def.hero && unlocked.settings_cat && !unlocked.paw_print && onPawPrint && (
+                                            <button type="button" className="ee-paw-trigger ee-paw-trigger--ink" aria-label={messages.pawPrintLabel} onClick={onPawPrint}>🐾</button>
+                                        )}
+                                    </React.Fragment>
                                 );
                             })}
                         </div>

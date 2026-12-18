@@ -59,6 +59,9 @@ export const SudokuBoard = React.memo(function SudokuBoard({
     floatingReactions,
     cellRefs,
     onCellSelect,
+    onArtworkTap = null,
+    artworkGlowing = false,
+    onGhostTap = null,
     myRole = null,
     playerCursorIndex = null,
     partnerCursorIndex = null,
@@ -137,12 +140,21 @@ export const SudokuBoard = React.memo(function SudokuBoard({
                             is6x6 ? 'sudoku-board--6x6' : '',
                             hasArtwork ? 'sudoku-board--has-artwork' : '',
                             isSolved ? 'sudoku-board--solved' : '',
+                            artworkGlowing ? 'ee-artwork-luminous' : '',
                         ].filter(Boolean).join(' ')}
                         data-night-ghost-phase={nightGhost?.phase}
+                        onClick={isSolved && hasArtwork && onArtworkTap ? (event) => {
+                            if (event.detail === 0 && !event.target.closest('.sudoku-cell')) return;
+                            const rect = event.currentTarget.getBoundingClientRect();
+                            const row = Math.min(gridSize - 1, Math.max(0, Math.floor((event.clientY - rect.top) / rect.height * gridSize)));
+                            const col = Math.min(gridSize - 1, Math.max(0, Math.floor((event.clientX - rect.left) / rect.width * gridSize)));
+                            if (event.detail > 0) onCellSelect(row * gridSize + col);
+                            onArtworkTap();
+                        } : undefined}
                         role="grid"
                         aria-label={(messages?.sudokuGridAria || '{gridSize} by {gridSize} Sudoku grid').replaceAll('{gridSize}', String(gridSize))}
                     >
-                        {nightGhost && <NightGhost appearance={nightGhost} spec={spec} />}
+                        {nightGhost && <NightGhost appearance={nightGhost} spec={spec} onTap={onGhostTap} label={messages?.ghostTapLabel} />}
                         {hasArtwork && (
                             <div className="sudoku-board__artwork" aria-hidden="true">
                                 <img
@@ -238,7 +250,7 @@ export const SudokuBoard = React.memo(function SudokuBoard({
                                                 isPlayerFocused,
                                                 messages,
                                             })}
-                                            onClick={() => onCellSelect(idx)}
+                                            onClick={(event) => { event.stopPropagation(); onCellSelect(idx); if (isSolved && hasArtwork) onArtworkTap?.(); }}
                                         >
                                             {isUnitCelebrating && (
                                                 <span

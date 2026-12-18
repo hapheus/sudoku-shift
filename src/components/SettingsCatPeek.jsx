@@ -1,23 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import { useStampDialogFocus } from '../hooks/useStampDialogFocus.js';
 import { createPortal } from 'react-dom';
 import './easter-eggs.css';
 import enMessages from '../locales/en.json';
 
 export function SettingsCatPeek({ isOpen, onClose, messages = enMessages }) {
-    const closeRef = useRef(null);
-
-    useEffect(() => {
-        if (!isOpen) return undefined;
-        closeRef.current?.focus();
-        const handleKey = (event) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                onClose();
-            }
-        };
-        document.addEventListener('keydown', handleKey);
-        return () => document.removeEventListener('keydown', handleKey);
-    }, [isOpen, onClose]);
+    const closeRef = useStampDialogFocus(isOpen, onClose);
 
     if (!isOpen) return null;
 

@@ -15,7 +15,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 function buildAllUnlockedStampsState() {
     const state = createDefaultStampsState();
     state.tabUnlocked = true;
-    state.stats.totalSolved = 50;
+    state.stats.totalSolved = 100;
+    state.stats.totalShifts = 100;
+    state.stats.solvedCombinations = ['2x3', '3x3'].flatMap((v) => ['easy', 'medium', 'hard', 'expert'].map((d) => `${v}:${d}`));
     state.stats.solvedVariants = ['2x3', '3x3'];
     state.stats.solvedDifficulties = ['easy', 'medium', 'hard', 'expert'];
     state.stats.coopSolved = 5;

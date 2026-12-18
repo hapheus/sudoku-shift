@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ghostSwapGroups, NIGHT_GHOST_DURATION } from '../domain/night-ghost.js';
 import './night-ghost.css';
 
@@ -28,7 +28,7 @@ function GhostSlab({ game, spec, axis, source, destination, size, color }) {
     };
 
     return (
-        <div className={`night-ghost-slab night-ghost-slab--${color}`} style={style}>
+        <div className={`night-ghost-slab night-ghost-slab--${color}`} style={style} aria-hidden="true">
             {Array.from({ length: rows * cols }, (_, cell) => {
                 const row = Math.floor(cell / cols) + (band ? destination * size : 0);
                 const col = cell % cols + (band ? 0 : destination * size);
@@ -51,20 +51,23 @@ function GhostSlab({ game, spec, axis, source, destination, size, color }) {
     );
 }
 
-export function NightGhost({ appearance, spec }) {
+export function NightGhost({ appearance, spec, onTap = null, label = "Say hello to the ghost" }) {
+    const [greeted, setGreeted] = useState(false);
+    const greet = () => { setGreeted(true); onTap?.(); };
     const { swap, game, phase } = appearance;
     const { size, from, to } = ghostSwapGroups(swap, spec);
     return (
-        <div className="night-ghost" data-phase={phase} style={animationStyle} aria-hidden="true">
+        <div className="night-ghost" data-phase={phase} style={animationStyle} aria-hidden={onTap ? undefined : true}>
             <GhostSlab game={game} spec={spec} axis={swap.axis} source={from} destination={to} size={size} color="mint" />
             <GhostSlab game={game} spec={spec} axis={swap.axis} source={to} destination={from} size={size} color="lilac" />
-            <div className="night-ghost__flight">
-                <div className="night-ghost__spirit">
+            <div className={`night-ghost__flight${greeted ? " night-ghost__flight--greeted" : ""}`} role={onTap ? "button" : undefined} tabIndex={onTap ? 0 : undefined} aria-label={onTap ? label : undefined} onClick={onTap ? greet : undefined} onKeyDown={onTap ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); greet(); } } : undefined}>
+                <div className="night-ghost__spirit" aria-hidden="true">
                     <i className="night-ghost__spark night-ghost__spark--first" />
                     <i className="night-ghost__spark night-ghost__spark--second" />
                     <div className="night-ghost__body">
                         <span className="night-ghost__eyes" />
                         <span className="night-ghost__mouth" />
+                        {greeted && <span className="night-ghost__wave" aria-hidden="true" />}
                     </div>
                 </div>
             </div>

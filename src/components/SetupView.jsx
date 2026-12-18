@@ -34,9 +34,8 @@ export function SetupView({
                 <header className="play-setup__header f7-large-header">
                     <h1
                         className={`play-setup__title${isTitleShifted ? ' play-setup__title--shifted' : ''}`}
-                        onClick={onTitleTap || undefined}
                     >
-                        {messages.gameTitle}
+                        {onTitleTap ? <button type="button" className="ee-title-trigger" onClick={onTitleTap}>{messages.gameTitle}</button> : messages.gameTitle}
                     </h1>
                     {messages.splashTagline && (
                         <p className="play-setup__tagline">{messages.splashTagline}</p>

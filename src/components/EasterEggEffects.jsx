@@ -16,7 +16,13 @@ export function EasterEggEffects({ effect }) {
             data-testid={`ee-fx-${effect.kind}`}
             aria-hidden="true"
         >
-            {effect.kind === 'shooting-star' && <div className="ee-shooting-star" />}
+            {effect.kind === 'digit-flip' && <div className="ee-new-effect ee-digit-flip">6 9</div>}
+            {effect.kind === 'ghost-wave' && <div className="ee-new-effect">👻</div>}
+            {effect.kind === 'sid-concert' && <div className="ee-new-effect">♫</div>}
+            {effect.kind === 'paw-trail' && <div className="ee-paw-trail"><span>🐾</span><span>🐾</span><span>🐾</span></div>}
+            {effect.kind === 'double-act' && <div className="ee-new-effect">✦ ✦</div>}
+            {effect.kind === 'midnight-moon' && <div className="ee-new-effect">☾</div>}
+            {effect.kind === 'shooting-star'  && <div className="ee-shooting-star" />}
             {effect.kind === 'black-cat' && (
                 <div className="ee-black-cat">
                     <svg viewBox="0 0 64 40" fill="currentColor">

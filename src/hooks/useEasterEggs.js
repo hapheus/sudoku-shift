@@ -17,6 +17,7 @@ function getShiftDirKey(axis, direction) {
 
 function pickSolveFxKind(newlyUnlocked) {
     if (!Array.isArray(newlyUnlocked) || newlyUnlocked.length === 0) return null;
+    if (newlyUnlocked.includes('midnight_ink')) return 'midnight-moon';
     if (newlyUnlocked.includes('friday_13th')) return 'black-cat';
     if (newlyUnlocked.includes('wish_time')) return 'shooting-star';
     if (newlyUnlocked.includes('perfect_diagonal')) return 'diagonal-ray';
@@ -35,6 +36,7 @@ export function useEasterEggs({
     selectedIndex,
     isPlayingGame,
     isSpectating,
+    isRetroMode = false,
     boardBackgroundId,
     playPartnerCursorIndices,
     isCoopSession,
@@ -77,14 +79,14 @@ export function useEasterEggs({
         clearTimeout(titleTimerRef.current);
     }, []);
 
-    const { recordBackgroundSeen, recordConflict, recordHint, recordNote, recordShift, recordSpectatorHintSent, recordUndo, recordWatchInteraction, triggerEvent } = stamps;
+    const { recordBackgroundSeen, recordCompletedUnit, recordConflict, recordHint, recordNote, recordShift, recordSpectatorHintSent, recordUndo, recordWatchInteraction, triggerEvent } = stamps;
 
     // #16 Vernissage: track unique board artworks seen
     useEffect(() => {
-        if (boardBackgroundId) {
+        if (boardBackgroundId && isPlayingGame && !isSpectating) {
             recordBackgroundSeen(boardBackgroundId);
         }
-    }, [boardBackgroundId, recordBackgroundSeen]);
+    }, [boardBackgroundId, isPlayingGame, isSpectating, recordBackgroundSeen]);
 
     // #9 Sleepy cell: 60s idle while playing with a cell selected -> Zzz
     useEffect(() => {
@@ -129,13 +131,13 @@ export function useEasterEggs({
         }
     }, [isCoopSession, isSpectating, playFx, playPartnerCursorIndices, selectedIndex, triggerEvent]);
 
-    const handleShiftEgg = useCallback(({ axis, direction, groupSize = 3 }) => {
+    const handleShiftEgg = useCallback(({ axis, direction, groupSize = 3, groupIndex = 0, beforeLayout, afterLayout }) => {
         const s = stateRefs.current;
         s.undoStreak = 0;
 
         // #10 Full circle
-        const circle = advanceShiftCircle(s.shiftCircle, { axis, direction, groupSize });
-        s.shiftCircle = { key: circle.key, count: circle.count };
+        const circle = advanceShiftCircle(s.shiftCircle, { axis, direction, groupSize, groupIndex, beforeLayout, afterLayout });
+        s.shiftCircle = circle;
         if (circle.completed) {
             triggerEvent('full_circle');
             showFeedback?.(messagesRef?.current?.eeFullCircle || 'Full circle — welcome back!');
@@ -160,10 +162,47 @@ export function useEasterEggs({
         }
     }, [messagesRef, playFx, showFeedback, triggerEvent]);
 
-    const handleCorrectDigitEgg = useCallback(({ digit, maxDigit, usedDigitLock, isFirstCompletedDigit, fixedPartnerMistake }) => {
+    useEffect(() => {
+        const s = stateRefs.current;
+        Object.assign(s, { undoStreak: 0, givenTapCell: null, givenTapCount: 0, digitScaleProgress: 0,
+            shiftCircle: null, shiftQuakeTimes: [], rubikHistory: [], cursorTagCells: new Set(),
+            sleepyFired: false, spotlightFired: false, tapSequence: [], artworkTaps: 0, lastUnit: null });
+    }, [gameState?.puzzleId]);
+
+    const discover = useCallback((stampId, kind = 'sparkle') => {
+        const unlocked = triggerEvent(stampId);
+        if (unlocked.length) playFx(kind, {durationMs: 1800});
+        return unlocked.length > 0;
+    }, [playFx, triggerEvent]);
+
+    const handleCompletedUnits = useCallback((units, player) => {
+        if (!units?.hasAny) return;
+        if (player === 'local') recordCompletedUnit();
+        if (!isCoopSession) return;
+        const keys = ['rows', 'cols', 'boxes'].flatMap((key) => (units[key] || []).map((id) => `${key}:${id}`));
+        const now = Date.now();
+        const previous = stateRefs.current.lastUnit;
+        if (previous && previous.player !== player && now - previous.time <= 2500 && keys.some((key) => !previous.keys.includes(key))) {
+            discover('double_act', 'double-act');
+        }
+        stateRefs.current.lastUnit = {player, time: now, keys};
+    }, [discover, isCoopSession, recordCompletedUnit]);
+
+    const handleArtworkTap = useCallback(() => {
+        const s = stateRefs.current;
+        s.artworkTaps = (s.artworkTaps || 0) + 1;
+        if (s.artworkTaps >= 5) { s.artworkTaps = 0; discover('art_break', 'art-glow'); }
+    }, [discover]);
+
+    const handleGhostTap = useCallback(() => discover('ghost_buddy', 'ghost-wave'), [discover]);
+    const handleCatTracks = useCallback(() => discover('cat_tracks', 'paw-trail'), [discover]);
+    const handlePawPrint = useCallback(() => discover('paw_print', 'paw-trail'), [discover]);
+
+    const handleCorrectDigitEgg = useCallback(({ digit, maxDigit, usedDigitLock, isFirstCompletedDigit, fixedPartnerMistake, units }) => {
         const s = stateRefs.current;
         s.undoStreak = 0;
 
+        handleCompletedUnits(units, 'local');
         // #4 Musical scale (1..maxDigit in ascending order)
         const scale = advanceDigitSequence(s.digitScaleProgress, digit, maxDigit);
         s.digitScaleProgress = scale.progress;
@@ -184,22 +223,48 @@ export function useEasterEggs({
             triggerEvent('guardian_angel');
             playFx('sparkle', { durationMs: 1000 });
         }
-    }, [playFx, soundEffectsRef, triggerEvent]);
+    }, [handleCompletedUnits, playFx, soundEffectsRef, triggerEvent]);
+
+    const handleCellTap = useCallback((payload) => {
+        const s = stateRefs.current;
+        if (!payload.given) {
+            s.givenTapCell = null;
+            s.givenTapCount = 0;
+        }
+        if ((!payload.solved && !(isRetroMode && payload.given)) || payload.digit <= 0) return;
+        s.tapSequence = [...(s.tapSequence || []), payload.digit].slice(-4);
+        if (payload.solved && s.tapSequence.join('') === '6969') discover('upside_down', 'digit-flip');
+        if (isRetroMode && payload.given && s.tapSequence.join('') === '1234' && discover('sid_concert', 'sid-concert')) {
+            soundEffectsRef.current?.playSidConcert?.();
+        }
+    }, [discover, isRetroMode, soundEffectsRef]);
 
     const handleBoardStampAction = useCallback((action, payload = {}) => {
         const s = stateRefs.current;
-        if (action === 'shift') {
+        if (action === 'remote_units') {
+            handleCompletedUnits(payload.units, 'remote');
+            return;
+        }
+        if (action === 'cell_tap') {
+            handleCellTap(payload);
+            return;
+        }
+        if (action !== 'shift') s.shiftCircle = null;
+        if (action !== 'undo') s.undoStreak = 0;
+        if (action !== 'correct_digit') s.digitScaleProgress = 0;
+        switch (action) {
+        case 'shift': {
             recordShift(payload.axis, payload.direction);
             handleShiftEgg(payload);
             return;
         }
-        if (action === 'conflict') {
+        case 'conflict': {
             s.undoStreak = 0;
             s.digitScaleProgress = 0;
             recordConflict();
             return;
         }
-        if (action === 'undo') {
+        case 'undo': {
             recordUndo();
             s.undoStreak += 1;
             if (s.undoStreak >= 10) {
@@ -209,7 +274,7 @@ export function useEasterEggs({
             }
             return;
         }
-        if (action === 'note') {
+        case 'note': {
             recordNote();
             if (payload.notesForCell && hasFullNotesInCell(payload.notesForCell, payload.variant)) {
                 triggerEvent('pencil_snap');
@@ -217,16 +282,16 @@ export function useEasterEggs({
             }
             return;
         }
-        if (action === 'hint') {
+        case 'hint': {
             recordHint();
             return;
         }
-        if (action === 'spectator_hint') {
+        case 'spectator_hint': {
             recordWatchInteraction();
             recordSpectatorHintSent();
             return;
         }
-        if (action === 'given_tap') {
+        case 'given_tap': {
             if (s.givenTapCell === payload.index) {
                 s.givenTapCount += 1;
             } else {
@@ -240,15 +305,18 @@ export function useEasterEggs({
             }
             return;
         }
-        if (action === 'correct_digit') {
+        case 'correct_digit': {
             handleCorrectDigitEgg(payload);
             return;
         }
-        if (action === 'golden_assist') {
+        case 'golden_assist': {
             triggerEvent('golden_assist');
             playFx('sparkle', { durationMs: 1200 });
+            return;
         }
-    }, [handleCorrectDigitEgg, handleShiftEgg, messagesRef, playFx, recordConflict, recordHint, recordNote, recordShift, recordSpectatorHintSent, recordUndo, recordWatchInteraction, showFeedback, triggerEvent]);
+        default: break;
+        }
+    }, [handleCellTap, handleCompletedUnits, handleCorrectDigitEgg, handleShiftEgg, messagesRef, playFx, recordConflict, recordHint, recordNote, recordShift, recordSpectatorHintSent, recordUndo, recordWatchInteraction, showFeedback, triggerEvent]);
 
     const handleReactionSent = useCallback((emoji) => {
         recordWatchInteraction();
@@ -270,7 +338,11 @@ export function useEasterEggs({
         }
     }, [playFx, triggerEvent]);
 
-    const handleThemeFlip = useCallback(() => {
+    const handleThemeFlip = useCallback((previous, next) => {
+        if (previous === next || ![previous, next].every((theme) => theme === "light" || theme === "dark")) {
+            stateRefs.current.themeFlipTimes = [];
+            return;
+        }
         const now = Date.now();
         const recent = [...stateRefs.current.themeFlipTimes, now].filter((ts) => now - ts <= 6000);
         if (recent.length >= 6) {
@@ -324,6 +396,11 @@ export function useEasterEggs({
         handleThemeFlip,
         handleTitleTap,
         triggerSolveFx,
+        handleCompletedUnits,
+        handleArtworkTap,
+        handleGhostTap,
+        handleCatTracks,
+        handlePawPrint,
     }), [
         effect,
         isQuaking,
@@ -337,5 +414,10 @@ export function useEasterEggs({
         handleThemeFlip,
         handleTitleTap,
         triggerSolveFx,
+        handleCompletedUnits,
+        handleArtworkTap,
+        handleGhostTap,
+        handleCatTracks,
+        handlePawPrint,
     ]);
 }

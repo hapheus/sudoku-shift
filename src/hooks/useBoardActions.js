@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { HINT_USED_EVENT, isContributionName, nextHintCount, recordPlayerContribution } from '../domain/game-contributions.js';
 import {
     clearAllNotes,
+    detectNewlyCompletedUnits,
     fillCandidateNotes,
     findLogicalHint,
     setCellValue,
@@ -51,6 +52,7 @@ function notifyPlacedDigitStamp({ nextState, prevGameState, targetIndex, digit, 
                 usedDigitLock: cur.activeDigit === digit,
                 isFirstCompletedDigit: isFirstCompletedDigit(prevGameState.board, nextState.board, digit, specInfo.gridSize),
                 fixedPartnerMistake: isFixingPartnerMistake(prevGameState, targetIndex, digit, authorId),
+                units: detectNewlyCompletedUnits(prevGameState.board, nextState.board, specInfo.id, targetIndex),
             });
         }
     } else if (nextState !== prevGameState) {
@@ -197,6 +199,7 @@ export function useBoardActions({
         if (clearPending && nextState !== prevGameState) {
             clearPendingHint();
         }
+        if (digit === 0 && nextState !== prevGameState) onStampAction?.('erase');
         if (digit !== 0) {
             clearHintsForCell(targetIndex);
             const unitCompleted = triggerUnitCelebration(prevBoard, nextState, targetIndex);
@@ -267,9 +270,10 @@ export function useBoardActions({
 
         try {
             if (notesMode && digit !== 0) {
-                const nextState = toggleCellNote(cur.gameState, targetIndex, digit);
+                const previous = cur.gameState;
+                const nextState = toggleCellNote(previous, targetIndex, digit);
                 setGameState(nextState);
-                onStampAction?.('note', { notesForCell: nextState.notes[targetIndex], variant: specInfo.id });
+                if (nextState !== previous) onStampAction?.('note', { notesForCell: nextState.notes[targetIndex], variant: specInfo.id });
                 if (isOnlineBroadcaster(cur)) {
                     onlineClientRef.current?.broadcastGameEvent(cur.onlineGameId, CELL_UPDATE_EVENT, {
                         index: targetIndex,
@@ -356,6 +360,9 @@ export function useBoardActions({
         broadcastCursor(idx);
 
         const cur = stateRef.current;
+        if (!cur.isSpectating && cur.mode !== 'watch') {
+            onStampAction?.('cell_tap', { digit: cur.gameState.board[idx], given: cur.gameState.givens[idx], solved: cur.gameState.status === 'solved' });
+        }
         if (!cur.isSpectating && cur.mode !== 'watch' && cur.gameState.status !== 'solved' && cur.gameState.givens[idx]) {
             onStampAction?.('given_tap', { index: idx });
         }
@@ -494,11 +501,15 @@ export function useBoardActions({
             nextSelectedIndex = row * specInfo.gridSize + targetCol;
         }
 
+        const beforeLayout = cur.gameState.solution.join("");
         setGameState(nextState);
         onStampAction?.('shift', {
             axis,
             direction: dir,
             groupSize: axis === 'row' ? specInfo.boxRows : specInfo.boxCols,
+            groupIndex: axis === "row" ? Math.floor(row / specInfo.boxRows) : Math.floor(col / specInfo.boxCols),
+            beforeLayout,
+            afterLayout: nextState.solution.join(""),
         });
         clearPendingHint();
         focusCell(nextSelectedIndex);

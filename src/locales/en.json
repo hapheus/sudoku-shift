@@ -467,17 +467,17 @@
   "stampReplayHint": "Replay",
   "stampUnlockedEyebrow": "New Stamp Pressed",
   "stampReplayEyebrow": "From Your Stamp Book",
-  "stampBookUnlockedNote": "Your Stamp Book is now open in the bottom bar.",
+  "stampBookUnlockedNote": "You can now find your Stamp Book in the navigation bar.",
   "stampOpenBookCta": "Wonderful",
   "stampContinueCta": "Continue",
-  "stampsOpenSectionTitle": "Open Stamps",
+  "stampsOpenSectionTitle": "Stamps to Earn",
   "stampsOpenSectionDesc": "Goals waiting for your next impression.",
   "stampsHiddenSectionTitle": "Hidden Stamps",
   "stampsHiddenSectionDesc": "Secret impressions waiting to be stumbled upon.",
   "stampHiddenTitle": "???",
   "stampHiddenAria": "Hidden stamp",
   "stampHiddenSubtitle": "A quiet secret waiting in the grid.",
-  "stampCrookedHint0": "A hidden stamp waits here — though it looks a little crooked.",
+  "stampCrookedHint0": "Something here is not quite right.",
   "stampCrookedHint1": "Almost straight… give it one more nudge.",
   "stampCrookedHint2": "Just a tiny bit more!",
   "stampCrookedAria": "Crooked mystery stamp — tap to straighten",
@@ -553,12 +553,12 @@
       "criteria": "Shift in all 4 directions (up, down, left, right) in a single solved puzzle."
     },
     "grand_rearrangement": {
-      "title": "Grand Rearrangement",
+      "title": "The Great Shuffle",
       "desc": "At least ten shifts along the way, and every digit still found its home.",
       "criteria": "Solve a puzzle after at least 10 shifts."
     },
     "all_on_your_own": {
-      "title": "All On Your Own",
+      "title": "All on Your Own",
       "desc": "Not a single hint needed on Medium or higher.",
       "criteria": "Solve a Medium, Hard, or Expert puzzle without hints."
     },
@@ -568,7 +568,7 @@
       "criteria": "Solve a 9×9 puzzle without conflicts or hints."
     },
     "pure_memory": {
-      "title": "Pure Memory",
+      "title": "All in Your Head",
       "desc": "No pencil marks, no hints — solved purely in your head.",
       "criteria": "Solve a puzzle without pencil notes or hints."
     },
@@ -589,8 +589,8 @@
     },
     "in_sync": {
       "title": "In Sync",
-      "desc": "A true partnership — both players solved at least 40% of the board.",
-      "criteria": "Solve a Co-op puzzle with balanced contributions (at least 40% each)."
+      "desc": "Both players contributed at least 40% of the cells filled together.",
+      "criteria": "Solve a co-op puzzle with each player contributing at least 40% of the cells filled together."
     },
     "from_the_sidelines": {
       "title": "From the Sidelines",
@@ -635,11 +635,11 @@
     "no_safety_net": {
       "title": "No Safety Net",
       "desc": "A 9×9 puzzle solved without Undo and without a single hint.",
-      "hint": "Every move lands right on the very first try."
+      "hint": "Trust yourself to reach the finish without undo or hints."
     },
     "morning_coffee": {
       "title": "Morning Coffee",
-      "desc": "An early-morning puzzle solved before 8 AM.",
+      "desc": "Solved a puzzle between 5 and 8 AM.",
       "hint": "Best enjoyed while the kettle is still whistling at dawn."
     },
     "whispered_hint": {
@@ -660,7 +660,7 @@
     "streak_7": {
       "title": "Full Week",
       "desc": "Seven consecutive days of Sudoku — one for every day of the week.",
-      "hint": "Monday through Sunday, without skipping a single day."
+      "hint": "Seven days in a row, whenever you start."
     },
     "streak_14": {
       "title": "Fortnight Flow",
@@ -668,14 +668,14 @@
       "hint": "Two calm weeks in a row at the board."
     },
     "streak_30": {
-      "title": "Full Moon Cycle",
+      "title": "Moon Cycle",
       "desc": "Thirty consecutive days of puzzles — a whole month of quiet focus.",
-      "hint": "From one full moon to the next, a puzzle every day."
+      "hint": "Thirty days, a solved puzzle each day."
     },
     "streak_100": {
-      "title": "Hundred Days of Ink",
+      "title": "100 Days of Ink",
       "desc": "One hundred days in a row — an extraordinary dedication to the grid.",
-      "hint": "A century of consecutive days — patience turned into ritual."
+      "hint": "A hundred days in a row — patience turned into ritual."
     },
     "season_spring": {
       "title": "Spring Breeze",
@@ -819,12 +819,12 @@
     },
     "summer_solstice": {
       "title": "Longest Day",
-      "desc": "Solved on the Summer Solstice (June 21).",
+      "desc": "Solved a summer puzzle on June 21.",
       "hint": "When the sun climbs highest and stays longest in the sky."
     },
     "winter_solstice": {
       "title": "Longest Night",
-      "desc": "Solved on the Winter Solstice (December 21).",
+      "desc": "Solved a winter puzzle on December 21.",
       "hint": "The longest night of the year, just before the light returns."
     },
     "friday_13th": {
@@ -835,15 +835,15 @@
     "wish_time": {
       "title": "Make a Wish",
       "desc": "Solved right at 11:11 or 22:22.",
-      "hint": "Finish when all four digits on your clock match."
+      "hint": "Two matching pairs on the clock, once in the morning and once at night."
     },
     "leet_time": {
       "title": "5UD0KU 3L173",
       "desc": "Solved right at 13:37 — welcome to the 1337 league.",
-      "hint": "Wh3n numb3r5 turn 1nt0 l3tt3r5 — right on the dot in the early afternoon."
+      "hint": "7H3 71M3 15 R1GH7."
     },
     "pencil_snap": {
-      "title": "Snapped Tip",
+      "title": "Broken Pencil",
       "desc": "Every single candidate note packed into one cell at once.",
       "hint": "What happens when you pencil every possible digit into a single cell?"
     },
@@ -855,12 +855,12 @@
     "stubborn_clue": {
       "title": "Carved in Stone",
       "desc": "You tapped the same fixed clue seven times — it still refused to budge.",
-      "hint": "Keep knocking on a starting clue — maybe it will answer back."
+      "hint": "Some digits are remarkably stubborn."
     },
     "number_scale": {
       "title": "Musical Scale",
       "desc": "Placed digits in perfect ascending order from 1 all the way up.",
-      "hint": "Place the digits in order, climbing smoothly from 1 to the top."
+      "hint": "Even numbers can make a melody."
     },
     "final_spotlight": {
       "title": "Suspense",
@@ -870,17 +870,17 @@
     "rewind_tape": {
       "title": "Rewind",
       "desc": "Ten undos in a row — back to the future!",
-      "hint": "Sometimes you have to step backward ten times in a row."
+      "hint": "How far back does your history go?"
     },
     "favorite_digit": {
       "title": "Favorite Number",
-      "desc": "Finished every copy of one digit first while using Digit Lock.",
+      "desc": "Completed all occurrences of one digit before any other using Digit Lock.",
       "hint": "Lock onto a favorite digit and finish all of its spots first."
     },
     "mirror_time": {
       "title": "Mirror Time",
-      "desc": "Solved on a palindrome clock time like 01:10 or 02:20.",
-      "hint": "Finish a puzzle when the timer reads the same forward and backward."
+      "desc": "Finished with a palindromic solve time.",
+      "hint": "Some moments can be read both ways."
     },
     "sleepy_cell": {
       "title": "Power Nap",
@@ -890,7 +890,7 @@
     "full_circle": {
       "title": "Carousel",
       "desc": "Shifted the same line all the way around back to where it started.",
-      "hint": "Keep shifting the same line in one direction until you're right back where you began."
+      "hint": "A journey can end exactly where it began."
     },
     "shift_quake": {
       "title": "Richter Scale",
@@ -898,7 +898,7 @@
       "hint": "Shift as fast as your fingers allow — the board might start to tremble."
     },
     "rubik_square": {
-      "title": "In the Square",
+      "title": "Full Square",
       "desc": "Shifted in a crisp four-direction square loop.",
       "hint": "Trace a tiny four-step square with the shift arrows."
     },
@@ -910,15 +910,15 @@
     "light_switch": {
       "title": "Light Switch",
       "desc": "Flipped between Light and Dark mode six times in a row.",
-      "hint": "On, off, on, off… someone is playing with the light switch in Settings."
+      "hint": "Who is playing with the light switch?"
     },
     "title_shift": {
-      "title": "Title Shift",
+      "title": "Shifty Title",
       "desc": "Even the Sudoku Shift logo knows how to shuffle.",
       "hint": "Try tapping the game's title on the home screen a few times."
     },
     "gallery_lover": {
-      "title": "Vernissage",
+      "title": "Art Lover",
       "desc": "Played across ten different board artworks.",
       "hint": "Admire enough different board artworks across your puzzles."
     },
@@ -939,7 +939,7 @@
     },
     "cursor_tag": {
       "title": "Shadow Tag",
-      "desc": "Both co-op cursors landed on the exact same cell five times.",
+      "desc": "Both co-op cursors met on five different cells.",
       "hint": "In Co-op, keep landing on the exact same squares as your partner."
     },
     "guardian_angel": {
@@ -955,12 +955,92 @@
     "fine_print": {
       "title": "Fine Print",
       "desc": "You opened every section in your Stamp Book and read all the way to the bottom.",
-      "hint": "Open every drawer in this book and look closely at the very bottom."
+      "hint": "The best secrets are sometimes at the very bottom."
     },
     "settings_cat": {
       "title": "The Number Cat",
       "desc": "Pulled past the bottom of Settings and met the resident 9-flipping cat.",
-      "hint": "Pull a little further past the very bottom of Settings…"
+      "hint": "Sometimes something hides beyond the end."
+    },
+    "century_ink": {
+      "title": "Century of Ink",
+      "desc": "Solved one hundred Sudoku puzzles.",
+      "criteria": "Solve 100 puzzles in total."
+    },
+    "versatile_master": {
+      "title": "Versatile Master",
+      "desc": "Mastered both grid sizes on all four difficulties.",
+      "criteria": "Solve both grid sizes on all four difficulties."
+    },
+    "shift_artist": {
+      "title": "Shift Artist",
+      "desc": "Shifted the board one hundred times.",
+      "criteria": "Perform 100 shifts in total."
+    },
+    "turning_point": {
+      "title": "Turning Point",
+      "desc": "Completed a row, column, or box after shifting.",
+      "criteria": "Complete a row, column, or box after a shift."
+    },
+    "second_chance": {
+      "title": "Second Chance",
+      "desc": "Returned to a puzzle after at least seven days and solved it.",
+      "hint": "Some puzzles wait patiently for your return."
+    },
+    "hand_in_hand": {
+      "title": "Hand in Hand",
+      "desc": "Solved five co-op puzzles together.",
+      "criteria": "Solve five co-op puzzles."
+    },
+    "guest_of_honor": {
+      "title": "Guest of Honor",
+      "desc": "Joined a live puzzle and solved it together.",
+      "criteria": "Join a live puzzle and solve it together."
+    },
+    "nine_by_nine": {
+      "title": "Nine by Nine",
+      "desc": "Solved a 9×9 puzzle on September 9.",
+      "hint": "Two nines on the calendar, nine digits on the board."
+    },
+    "upside_down": {
+      "title": "Upside Down",
+      "desc": "Six and nine flipped upside down.",
+      "hint": "Some digits see the world from another perspective."
+    },
+    "art_break": {
+      "title": "Art Break",
+      "desc": "Brought the revealed artwork to life.",
+      "hint": "Sometimes more is waiting behind the numbers."
+    },
+    "ghost_buddy": {
+      "title": "Ghost Buddy",
+      "desc": "Said hello to the Night Ghost.",
+      "hint": "Sometimes even at night you just need to say hello."
+    },
+    "sid_concert": {
+      "title": "SID Concert",
+      "desc": "Discovered a secret melody in retro mode.",
+      "hint": "The eighties had a sound all their own."
+    },
+    "cat_tracks": {
+      "title": "Cat Tracks",
+      "desc": "Followed the Number Cat’s tracks.",
+      "hint": "Someone seems to have been here before you."
+    },
+    "double_act": {
+      "title": "Double Act",
+      "desc": "Completed two different units almost simultaneously in co-op.",
+      "hint": "Two little successes can add up to a big one."
+    },
+    "midnight_ink": {
+      "title": "Midnight Ink",
+      "desc": "Solved a puzzle at midnight.",
+      "hint": "When all four digits start over."
+    },
+    "paw_print": {
+      "title": "Paw Print",
+      "desc": "Discovered an inky trail from the Number Cat in your Stamp Book.",
+      "hint": "Who walked through the ink pad?"
     }
   },
   "settingsCatTitle": "Meow! You found me.",
@@ -972,5 +1052,8 @@
   "eeFullCircle": "Full circle — welcome back!",
   "eeLightSwitch": "Lights on, lights off — mind the power bill!",
   "eeRewind": "REW ⏪",
-  "eeSleepyZzz": "Zzz"
+  "eeSleepyZzz": "Zzz",
+  "ghostTapLabel": "Say hello to the Night Ghost",
+  "catTracksLabel": "Cat tracks",
+  "pawPrintLabel": "Cat ink trail"
 }
