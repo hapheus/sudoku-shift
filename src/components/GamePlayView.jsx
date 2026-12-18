@@ -5,6 +5,7 @@ import { NightGhostArtwork } from './LandscapeArtwork.jsx';
 import { SolveSummary } from './SolveSummary.jsx';
 import { SpectatorHintsFeed } from './SpectatorHintsFeed.jsx';
 import { StatusBanner } from './StatusBanner.jsx';
+import { PlayerNameBadge } from './PlayerNameBadge.jsx';
 import { SudokuBoard } from './SudokuBoard.jsx';
 import { TicTacToeView } from './TicTacToeView.jsx';
 
@@ -81,14 +82,48 @@ export function GamePlayView({
             elapsedSeconds={displayElapsedSeconds}
             onReconnect={onReconnect}
             onContinueSolo={onContinueSolo}
-            joinPolicy={joinPolicy}
-            onCycleJoinPolicy={onCycleJoinPolicy}
-            playerName={playerName}
-            onChangePlayerName={onChangePlayerName}
-            onRandomizePlayerName={onRandomizePlayerName}
             messages={messages}
         />
     );
+    const joinPolicyLabels = {
+        confirm: messages.boardJoinsAllow || 'Joins: Allow',
+        auto: messages.boardJoinsAuto || 'Joins: Auto',
+        disabled: messages.boardJoinsOff || 'Joins: Off',
+    };
+    const showHostStrip = Boolean(
+        !isSpectating
+        && myRole === 'host'
+        && gameState.status !== 'solved'
+        && (joinPolicy || playerName),
+    );
+    const joinPolicyLabel = joinPolicyLabels[joinPolicy] || joinPolicyLabels.confirm;
+    const hostStrip = showHostStrip ? (
+        <div className="board-host-strip" data-testid="board-host-strip">
+            {playerName && onChangePlayerName && (
+                <PlayerNameBadge
+                    playerName={playerName}
+                    onChangePlayerName={onChangePlayerName}
+                    onRandomizePlayerName={onRandomizePlayerName}
+                    variant="board"
+                    messages={messages}
+                />
+            )}
+            {joinPolicy && (
+                <button
+                    type="button"
+                    id="board-join-policy-btn"
+                    data-testid="board-join-policy-btn"
+                    className={`telemetry-pill telemetry-pill--action telemetry-pill--joins-${joinPolicy}`}
+                    aria-label={`${joinPolicyLabel}. ${messages.boardJoinsToggleHint || 'Tap to change who can join'}`}
+                    title={messages.boardJoinsToggleHint || 'Tap to change who can join'}
+                    onClick={onCycleJoinPolicy || undefined}
+                    disabled={!onCycleJoinPolicy}
+                >
+                    {joinPolicyLabel}
+                </button>
+            )}
+        </div>
+    ) : null;
     const info = showGameInfo && (
         <DialogCard
             id="game-info-dialog"
@@ -107,6 +142,7 @@ export function GamePlayView({
     const toolbar = (
         <div className="gameplay-stage__toolbar">
             {topBar}
+            {hostStrip}
         </div>
     );
     return (

@@ -924,6 +924,14 @@ textarea {
     font-weight: 700;
 }
 
+.board-host-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.2rem 0.25rem 0;
+}
+
 .invite-dialog {
     max-width: 25rem;
 }
