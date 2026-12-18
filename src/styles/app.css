@@ -1008,6 +1008,16 @@ textarea {
 
 .invite-dialog__btn {
     width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+.invite-dialog__btn-icon {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
 }
 
 .connection-badge {

@@ -109,7 +109,21 @@ export function InviteDialog({
                             className="button button-fill invite-dialog__btn"
                             onClick={handleNativeShare}
                         >
-                            {messages.inviteShareBtn || 'Share Link'}
+                            <svg
+                                className="invite-dialog__btn-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M12 3v12" />
+                                <path d="m7 8 5-5 5 5" />
+                                <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+                            </svg>
+                            <span>{messages.inviteShareBtn || 'Share Link'}</span>
                         </button>
                     )}
                     <button
@@ -118,9 +132,39 @@ export function InviteDialog({
                         className={`button ${nativeShareAvailable ? 'button-tonal' : 'button-fill'} invite-dialog__btn`}
                         onClick={handleCopy}
                     >
-                        {copied
-                            ? (messages.inviteLinkCopied || 'Invite link copied!')
-                            : (messages.inviteCopyBtn || 'Copy Link')}
+                        {copied ? (
+                            <svg
+                                className="invite-dialog__btn-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M20 6 9 17l-5-5" />
+                            </svg>
+                        ) : (
+                            <svg
+                                className="invite-dialog__btn-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <rect x="9" y="9" width="13" height="13" rx="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                        )}
+                        <span>
+                            {copied
+                                ? (messages.inviteLinkCopied || 'Invite link copied!')
+                                : (messages.inviteCopyBtn || 'Copy Link')}
+                        </span>
                     </button>
                     <button
                         ref={closeBtnRef}
