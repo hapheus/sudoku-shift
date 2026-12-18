@@ -2,6 +2,7 @@ import React from 'react';
 import { getVariantSpec, inferVariantFromBoardLength } from '../domain/sudoku-generator.js';
 import { formatGameDuration } from '../utils/format-duration.js';
 import enMessages from '../locales/en.json';
+import { PlayerNameBadge } from './PlayerNameBadge.jsx';
 
 function formatPartnerStatusLabel(partnerCount, partnerOnline, partnerMembers, messages) {
     if (partnerCount > 1) {
@@ -125,6 +126,9 @@ export function StatusBanner({
     onContinueSolo = null,
     joinPolicy = null,
     onCycleJoinPolicy = null,
+    playerName = null,
+    onChangePlayerName = null,
+    onRandomizePlayerName = null,
     messages = enMessages,
 }) {
     const variant = gameState.variant || inferVariantFromBoardLength(gameState.board?.length);
@@ -241,6 +245,15 @@ export function StatusBanner({
                     {statusText}
                 </div>
                 <div className="telemetry-pills">
+                    {!isSpectating && myRole === 'host' && playerName && onChangePlayerName && (
+                        <PlayerNameBadge
+                            playerName={playerName}
+                            onChangePlayerName={onChangePlayerName}
+                            onRandomizePlayerName={onRandomizePlayerName}
+                            variant="board"
+                            messages={messages}
+                        />
+                    )}
                     {showJoinPolicyToggle && (
                         <button
                             type="button"

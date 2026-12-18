@@ -876,6 +876,20 @@ export function App() {
         announce(announcementMsg);
     }, [announce, joinPolicy, messages.boardJoinsAllow, messages.boardJoinsAuto, messages.boardJoinsChanged, messages.boardJoinsOff, setJoinsAllowed, setJoinsAutoAccept]);
 
+    const handleChangePlayerName = useCallback((nextName) => {
+        const saved = setPlayerName(nextName);
+        if (saved && saved !== playerName) {
+            stamps.triggerEvent('name_tag');
+        }
+        return saved;
+    }, [playerName, setPlayerName, stamps]);
+
+    const handleRandomizePlayerName = useCallback(() => {
+        const next = randomizePlayerName();
+        easterEggs.handleRandomizeName();
+        return next;
+    }, [easterEggs, randomizePlayerName]);
+
     const gameViewProps = {
         landscapeLayout,
         notices: sessionNotices,
@@ -899,6 +913,9 @@ export function App() {
         },
         joinPolicy,
         onCycleJoinPolicy: handleCycleJoinPolicy,
+        playerName,
+        onChangePlayerName: handleChangePlayerName,
+        onRandomizePlayerName: handleRandomizePlayerName,
         selectedIndex: selectedIndex,
         hintsByCell: hintsByCell,
         floatingReactions: floatingReactions,
@@ -1020,6 +1037,9 @@ export function App() {
                                     onOpenLegalPage={openLegalPage}
                                     isTitleShifted={easterEggs.isTitleShifted}
                                     onTitleTap={easterEggs.handleTitleTap}
+                                    playerName={playerName}
+                                    onChangePlayerName={handleChangePlayerName}
+                                    onRandomizePlayerName={handleRandomizePlayerName}
                                     messages={messages}
                                 />
                                 {setupTutorial && (
@@ -1086,11 +1106,8 @@ export function App() {
                                         easterEggs.handleThemeFlip(theme, nextTheme);
                                     }}
                                     onChangeLanguage={setLanguage}
-                                    onChangePlayerName={setPlayerName}
-                                    onRandomizePlayerName={() => {
-                                        randomizePlayerName();
-                                        easterEggs.handleRandomizeName();
-                                    }}
+                                    onChangePlayerName={handleChangePlayerName}
+                                    onRandomizePlayerName={handleRandomizePlayerName}
                                     onChangeJoinsAllowed={setJoinsAllowed}
                                     onChangeJoinsAutoAccept={setJoinsAutoAccept}
                                     onChangeMusicEnabled={handleMusicEnabledChange}

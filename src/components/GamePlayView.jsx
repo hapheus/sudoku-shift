@@ -32,6 +32,9 @@ export function GamePlayView({
     onContinueSolo = null,
     joinPolicy = null,
     onCycleJoinPolicy = null,
+    playerName = null,
+    onChangePlayerName = null,
+    onRandomizePlayerName = null,
     selectedIndex,
     activeDigit,
     hintsByCell,
@@ -80,6 +83,9 @@ export function GamePlayView({
             onContinueSolo={onContinueSolo}
             joinPolicy={joinPolicy}
             onCycleJoinPolicy={onCycleJoinPolicy}
+            playerName={playerName}
+            onChangePlayerName={onChangePlayerName}
+            onRandomizePlayerName={onRandomizePlayerName}
             messages={messages}
         />
     );

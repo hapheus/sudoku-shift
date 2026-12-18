@@ -28,9 +28,9 @@ function createMemoryStorage() {
 
 describe('stamps catalog and localization', () => {
     it('defines 108 unique stamps with complete EN and DE copy', () => {
-        expect(STAMP_CATALOG).toHaveLength(108);
+        expect(STAMP_CATALOG).toHaveLength(109);
         const ids = new Set(STAMP_CATALOG.map((item) => item.id));
-        expect(ids.size).toBe(108);
+        expect(ids.size).toBe(109);
 
         for (const cat of STAMP_CATEGORIES) {
             expect(enMessages.stampsCategories[cat]).toBeTruthy();

@@ -46,6 +46,11 @@
   "confirmOverwriteSoloMessage": "Dein aktuelles {variant}-{difficulty}-Rätsel geht dabei verloren.",
   "confirmOverwriteSoloConfirm": "Neues Rätsel starten",
   "confirmOverwriteSoloCancel": "Aktuelles behalten",
+  "playingAsLabel": "Spielst als",
+  "editPlayerNameAria": "Spielernamen bearbeiten",
+  "savePlayerName": "Speichern",
+  "cancelEditPlayerName": "Abbrechen",
+  "playerNameUpdated": "Spielername geändert zu {name}.",
   "watchJoin": "Beitreten",
   "watchFull": "Voll",
   "watchJoinsDisabled": "Gesperrt",
@@ -559,6 +564,11 @@
       "title": "Sammelfieber",
       "desc": "Fünfzig gelöste Sudokus. Da kommt einiges an Tinte zusammen!",
       "criteria": "Löse 50 Sudokus insgesamt."
+    },
+    "name_tag": {
+      "title": "Namensschild",
+      "desc": "Mit einem eigenen Spielernamen bist du im Handumdrehen zu finden.",
+      "criteria": "Lege einen eigenen Spielernamen fest."
     },
     "new_perspective": {
       "title": "Perspektivwechsel",

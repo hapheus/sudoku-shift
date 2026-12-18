@@ -46,6 +46,11 @@
   "confirmOverwriteSoloMessage": "Your current {variant} {difficulty} puzzle will be lost.",
   "confirmOverwriteSoloConfirm": "Start New Puzzle",
   "confirmOverwriteSoloCancel": "Keep Current",
+  "playingAsLabel": "Playing as",
+  "editPlayerNameAria": "Edit player name",
+  "savePlayerName": "Save",
+  "cancelEditPlayerName": "Cancel",
+  "playerNameUpdated": "Player name updated to {name}.",
   "watchJoin": "Join",
   "watchFull": "Full",
   "watchJoinsDisabled": "Closed",
@@ -559,6 +564,11 @@
       "title": "Collector",
       "desc": "Fifty puzzles solved — a true connoisseur of the grid.",
       "criteria": "Solve 50 puzzles in total."
+    },
+    "name_tag": {
+      "title": "Name Tag",
+      "desc": "Made your mark with a custom player name.",
+      "criteria": "Set a custom player name."
     },
     "new_perspective": {
       "title": "New Perspective",

@@ -56,6 +56,7 @@ export const STAMP_CATALOG = [
     { id: 'masterpiece', category: 'milestones', visibility: 'visible', hasHint: false, hero: false, inkTone: 'crimson', shape: 'round', icon: 'crown' },
     { id: 'regular', category: 'milestones', visibility: 'visible', hasHint: false, hero: false, inkTone: 'emerald', shape: 'oval', icon: 'ten' },
     { id: 'collector', category: 'milestones', visibility: 'visible', hasHint: false, hero: false, inkTone: 'amber', shape: 'round', icon: 'star' },
+    { id: 'name_tag', category: 'milestones', visibility: 'visible', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'oval', icon: 'nametag' },
 
     // Shift-Kunst (visible)
     { id: 'new_perspective', category: 'shifts', visibility: 'visible', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'diamond', icon: 'arrows' },
@@ -530,6 +531,7 @@ const EVENT_STAMP_MAP = {
     cat_tracks: { stampId: 'cat_tracks' },
     double_act: { stampId: 'double_act' },
     paw_print: { stampId: 'paw_print' },
+    name_tag: { stampId: 'name_tag' },
 
 };
 

@@ -1055,8 +1055,9 @@ export function useOnlineSession({
     useEffect(() => {
         if (playerName) {
             onlineClientRef.current?.updatePlayerName?.(playerName);
+            syncLobbyProgress();
         }
-    }, [onlineClientRef, playerName]);
+    }, [onlineClientRef, playerName, syncLobbyProgress]);
 
     useEffect(() => {
         const client = new OnlineGameClient({
