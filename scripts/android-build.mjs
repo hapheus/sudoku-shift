@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reportAndroidArtifact } from './android-dex-report.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -72,6 +73,7 @@ function main() {
     const artifactPath = isRelease
         ? 'android/app/build/outputs/bundle/release/app-release.aab'
         : 'android/app/build/outputs/apk/debug/app-debug.apk';
+    reportAndroidArtifact(path.join(REPO_ROOT, artifactPath), { release: isRelease, env });
     console.log(`\nAndroid build ready: ${artifactPath}`);
 }
 

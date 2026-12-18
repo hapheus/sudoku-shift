@@ -7,6 +7,7 @@ APP_GRADLE_PATH = File.join(ANDROID_ROOT, "app", "build.gradle")
 KEYSTORE_PROPS_PATH = File.join(ANDROID_ROOT, "keystore.properties")
 APP_IDENTIFIER = ENV.fetch("APP_IDENTIFIER", "dev.fraha.sudoku")
 AAB_PATH = File.join(ANDROID_ROOT, "app", "build", "outputs", "bundle", "release", "app-release.aab")
+DEBUG_APK_PATH = File.join(ANDROID_ROOT, "app", "build", "outputs", "apk", "debug", "app-debug.apk")
 
 def resolve_android_home
   candidates = [
@@ -138,6 +139,7 @@ platform :android do
     configure_android_env!
     sync_web unless options[:skip_web]
     gradle(project_dir: ANDROID_ROOT, task: "assembleDebug")
+    sh("node", File.join(REPO_ROOT, "scripts", "android-dex-report.mjs"), DEBUG_APK_PATH)
   end
 
   desc "Build signed Release AAB locally (without uploading)"
@@ -147,6 +149,7 @@ platform :android do
     sync_mobile_version! unless options[:skip_version_sync]
     sync_web unless options[:skip_web]
     gradle(project_dir: ANDROID_ROOT, task: "bundleRelease")
+    sh("node", File.join(REPO_ROOT, "scripts", "android-dex-report.mjs"), AAB_PATH, "--release")
     UI.success("Release bundle ready: #{AAB_PATH}")
   end
 
@@ -161,6 +164,7 @@ platform :android do
     sync_web unless options[:skip_web]
     bump_version_code!(track: "internal", json_key: json_key) unless options[:skip_bump]
     gradle(project_dir: ANDROID_ROOT, task: "bundleRelease")
+    sh("node", File.join(REPO_ROOT, "scripts", "android-dex-report.mjs"), AAB_PATH, "--release")
 
     upload_to_play_store(
       package_name: APP_IDENTIFIER,
@@ -186,6 +190,7 @@ platform :android do
     sync_web unless options[:skip_web]
     bump_version_code!(track: track, json_key: json_key) unless options[:skip_bump]
     gradle(project_dir: ANDROID_ROOT, task: "bundleRelease")
+    sh("node", File.join(REPO_ROOT, "scripts", "android-dex-report.mjs"), AAB_PATH, "--release")
 
     upload_to_play_store(
       package_name: APP_IDENTIFIER,

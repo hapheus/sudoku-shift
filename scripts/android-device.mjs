@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reportAndroidArtifact } from './android-dex-report.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -191,6 +192,7 @@ function main() {
         process.exit(1);
     }
 
+    if (noBuild) reportAndroidArtifact(DEBUG_APK, { env });
     console.log(`\nInstalling on ${target.model} (${target.serial})...`);
     installApk(adbBin, target.serial, DEBUG_APK, { reinstall, env });
 
