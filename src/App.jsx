@@ -6,6 +6,7 @@ import { selectLandscapeArtwork } from './services/landscape-artwork.js';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createCoopFistBumpTracker } from './domain/coop-fist-bump.js';
 import { COMPLETED_COOP_GRACE_MS, hasRematchPartner } from './domain/coop-rematch.js';
+import { getPlayerResults } from './domain/game-contributions.js';
 import { advanceKonamiState, createKonamiState } from './domain/konami-code.js';
 import {
     formatCellCoord,
@@ -33,11 +34,14 @@ import { useKeyboardNavigation } from './hooks/useKeyboardNavigation.js';
 import { useNavigationAndSetup } from './hooks/useNavigationAndSetup.js';
 import { canScheduleNightGhost, isNightGhostScene, useNightGhost, useScheduledNightGhost } from './hooks/useNightGhost.js';
 import { useOnlineSession } from './hooks/useOnlineSession.js';
+import { useStamps } from './hooks/useStamps.js';
 import { useTicTacToe } from './hooks/useTicTacToe.js';
 import { SessionNotices } from './components/SessionNotices.jsx';
 import { GamePlayView } from './components/GamePlayView.jsx';
 import { GameToolbar } from './components/GameToolbar.jsx';
 import { SetupView } from './components/SetupView.jsx';
+import { StampsView } from './components/StampsView.jsx';
+import { StampCelebration, StampTabRevealEffect } from './components/StampCelebration.jsx';
 import { WatchDirectory } from './components/WatchDirectory.jsx';
 import { PlayerControls } from './components/PlayerControls.jsx';
 import { WatcherInteractions } from './components/WatcherInteractions.jsx';
@@ -64,12 +68,13 @@ function getRestartState(messages, partnerOnline, rematchRequestedBy, myRole) {
 
 function getScreenVisibility({
     isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
-    landscapeLayout, isHelpOpen, isTutorialOpen,
+    landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked,
 }) {
     const showLegalPage = !isNativeApp && Boolean(legalPage);
     const showGame = !showLegalPage && ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating));
     const showBottomNav = !showGame;
     const showGlobalRetroBar = isRetroMode && (showLegalPage || navTab !== 'play' || !isPlayingGame);
+    const showStampsView = navTab === 'stamps' && stampsTabUnlocked;
 
     const inlineGuide = landscapeLayout && !showBottomNav && isHelpOpen;
     const settingsGuide = landscapeLayout && navTab === 'settings' && !showLegalPage && isHelpOpen;
@@ -77,7 +82,7 @@ function getScreenVisibility({
     const settingsTutorial = landscapeLayout && navTab === 'settings' && !showLegalPage && isTutorialOpen;
 
     return {
-        showLegalPage, showGame, showBottomNav, showGlobalRetroBar,
+        showLegalPage, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
         inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
     };
 }
@@ -94,6 +99,40 @@ function getCoopStatus({ session, currentMembers, gameState, clientId }) {
     const completedCoopWithoutPartner = completedCoop && currentMembers.length > 0 && !rematchPartnerOnline;
 
     return { isCoopSession, rematchPartnerOnline, completedCoop, completedCoopWithoutPartner };
+}
+
+function canShowNavStamps({ isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, openPanel }) {
+    if (!isNativeApp && legalPage) return false;
+    if ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating)) return false;
+    return openPanel === null;
+}
+
+function dispatchStampAction(stamps, action, payload) {
+    if (action === 'shift') stamps.recordShift(payload.axis, payload.direction);
+    else if (action === 'conflict') stamps.recordConflict();
+    else if (action === 'undo') stamps.recordUndo();
+    else if (action === 'note') stamps.recordNote();
+    else if (action === 'hint') stamps.recordHint();
+    else if (action === 'spectator_hint') {
+        stamps.recordWatchInteraction();
+        stamps.recordSpectatorHintSent();
+    }
+}
+
+function buildSolveStampPayload({ gameState, currentMembers, isCoopMatch, onlineGameId, myId }) {
+    const playerResults = isCoopMatch ? getPlayerResults(gameState, currentMembers) : [];
+    const myContrib = gameState.playerContributions?.find(({ id }) => id === myId);
+    const totalHints = (gameState.playerContributions || []).reduce((sum, p) => sum + (p.hintsUsed || 0), 0);
+    const keySource = Array.isArray(gameState.solution) ? gameState.solution : gameState.board;
+    return {
+        puzzleKey: `${onlineGameId || 'solo'}:${keySource.join('')}`,
+        variant: gameState.variant || inferVariantFromBoardLength(gameState.board?.length),
+        difficulty: gameState.difficulty,
+        elapsedSeconds: gameState.elapsedSeconds || 0,
+        hintsUsed: isCoopMatch ? totalHints : (myContrib?.hintsUsed || totalHints),
+        isCoop: isCoopMatch,
+        playerResults,
+    };
 }
 
 export function App() {
@@ -177,6 +216,32 @@ export function App() {
         handleSoundVolumeChange,
     } = useAudioPlayers();
 
+    const [openPanel, setOpenPanel] = useState(null);
+    const isNavVisibleForStamps = canShowNavStamps({
+        isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, openPanel,
+    });
+    const isOnSetupWithNav = isNavVisibleForStamps && navTab === 'play';
+    const handleNavigateToStamps = useCallback(() => {
+        setOpenPanel(null);
+        updateSession({ navTab: 'stamps' });
+    }, [updateSession]);
+
+    const stamps = useStamps({
+        soundEffectsRef,
+        isNavVisible: isNavVisibleForStamps,
+        isOnSetupWithNav,
+        onNavigateToStamps: handleNavigateToStamps,
+    });
+
+    useEffect(() => {
+        stamps.recordTutorialLessons(completedTutorialLessons);
+    }, [completedTutorialLessons, stamps]);
+
+    const handleStampAction = useCallback(
+        (action, payload) => dispatchStampAction(stamps, action, payload),
+        [stamps],
+    );
+
     const [difficulty, setDifficulty] = useState(() => getStorageItem('sudoku_difficulty', 'medium') || 'medium');
     const [variant, setVariant] = useState(() => normalizeVariant(getStorageItem('sudoku_variant', '3x3') || '3x3'));
     const [spectatedGameMode, setSpectatedGameMode] = useState(null);
@@ -205,7 +270,6 @@ export function App() {
     const [elapsedSeconds, setElapsedSeconds] = useState(() => gameState.elapsedSeconds || 0);
     const [activeLobbyRooms, setActiveLobbyRooms] = useState([]);
     const [connectionStatus, setConnectionStatus] = useState('disconnected');
-    const [openPanel, setOpenPanel] = useState(null);
     const isHelpOpen = openPanel === 'guide';
     const isGameInfoOpen = openPanel === 'info';
     const isTutorialOpen = openPanel === 'tutorial';
@@ -345,6 +409,7 @@ export function App() {
             return;
         }
         soundEffectsRef.current?.playFistBump?.();
+        stamps.recordFistBump();
         triggerFistBump({ index, phraseKey });
         const cur = stateRef.current;
         const activeVariant = cur.gameState.variant || inferVariantFromBoardLength(cur.gameState.board?.length);
@@ -352,7 +417,7 @@ export function App() {
         const phrase = cur.messages?.[phraseKey] || 'Awesome!';
         const template = cur.messages?.fistBumpAnnouncement || 'Fist bump! Both players solved {cell} at the same time — {phrase}';
         announce(template.replace('{cell}', cellCoord).replace('{phrase}', phrase));
-    }, [announce, soundEffectsRef, triggerFistBump]);
+    }, [announce, soundEffectsRef, stamps, triggerFistBump]);
 
     const broadcastAndTriggerFistBump = useCallback((index, value) => {
         const cur = stateRef.current;
@@ -546,6 +611,7 @@ export function App() {
         showFeedback,
         onLocalCellSolveForFistBump: handleLocalCellSolveForFistBump,
         onTicTacToeShift: ticTacToe.onShift,
+        onStampAction: handleStampAction,
         isRetroMode,
     });
 
@@ -555,6 +621,7 @@ export function App() {
             const next = advanceKonamiState(prev, input);
             if (next.completed) {
                 setIsRetroMode(true);
+                stamps.recordKonami();
                 soundEffectsRef.current?.setRetroMode?.(true);
                 soundEffectsRef.current?.playRetroActivate?.();
                 const cur = stateRef.current;
@@ -569,7 +636,7 @@ export function App() {
             }
             return { phase: next.phase, progress: next.progress };
         });
-    }, [isRetroMode, showFeedback, soundEffectsRef]);
+    }, [isRetroMode, showFeedback, soundEffectsRef, stamps]);
 
     const handleShiftWithKonami = useCallback((axis, dir) => {
         if (isRetroMode) return;
@@ -687,6 +754,77 @@ export function App() {
         session, currentMembers, gameState, clientId: onlineClientRef.current?.clientId,
     });
 
+    const prevGameMetaRef = useRef({
+        status: gameState.status,
+        wasCoopSolved: false,
+        roomId: onlineGameId,
+    });
+
+    useEffect(() => {
+        if (nightGhost && !isSpectating) {
+            stamps.recordNightGhost();
+        }
+    }, [isSpectating, nightGhost, stamps]);
+
+    useEffect(() => {
+        const ttt = ticTacToe.challenge.game;
+        if (!ttt || isSpectating) return;
+        stamps.recordTicTacToeTriggered();
+        const myId = onlineClientRef.current?.clientId;
+        if (ttt.winner && myId && ttt.players?.[ttt.winner] === myId) {
+            stamps.recordTicTacToeWon();
+        }
+    }, [isSpectating, stamps, ticTacToe.challenge.game]);
+
+    useEffect(() => {
+        const prev = prevGameMetaRef.current;
+        const status = gameState.status;
+        const isCoopMatch = isCoopSession || Boolean(gameState.wasMultiplayer);
+
+        if (prev.status !== 'solved' && status === 'solved') {
+            if (isSpectating) {
+                stamps.recordSpectatedGameSolved();
+            } else if (isPlayingGame) {
+                stamps.recordPuzzleSolved(buildSolveStampPayload({
+                    gameState,
+                    currentMembers,
+                    isCoopMatch,
+                    onlineGameId,
+                    myId: onlineClientRef.current?.clientId,
+                }));
+            }
+            prevGameMetaRef.current = { status, wasCoopSolved: isCoopMatch && !isSpectating, roomId: onlineGameId };
+            return;
+        }
+
+        if (prev.status === 'solved' && status === 'in_progress') {
+            const isRematch = prev.wasCoopSolved && isCoopMatch && Boolean(onlineGameId) && prev.roomId === onlineGameId;
+            stamps.resetGameMetrics({ isCoopRematch: isRematch });
+        } else if (
+            status === 'in_progress'
+            && gameState.history?.length === 0
+            && (gameState.elapsedSeconds || 0) === 0
+            && prev.roomId !== onlineGameId
+        ) {
+            stamps.resetGameMetrics();
+        }
+        prevGameMetaRef.current = { status, wasCoopSolved: prev.wasCoopSolved, roomId: onlineGameId };
+    }, [
+        currentMembers,
+        gameState,
+        isCoopSession,
+        isPlayingGame,
+        isSpectating,
+        onlineGameId,
+        stamps,
+    ]);
+
+    useEffect(() => {
+        if (navTab === 'stamps' && !stamps.tabUnlocked) {
+            updateSession({ navTab: 'play' });
+        }
+    }, [navTab, stamps.tabUnlocked, updateSession]);
+
     useEffect(() => {
         if (!completedCoop) return undefined;
         const timeout = setTimeout(closeCompletedCoop, COMPLETED_COOP_GRACE_MS);
@@ -718,11 +856,11 @@ export function App() {
     );
 
     const {
-        showLegalPage, showGame, showBottomNav, showGlobalRetroBar,
+        showLegalPage, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
         inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
     } = getScreenVisibility({
         isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
-        landscapeLayout, isHelpOpen, isTutorialOpen,
+        landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked: stamps.tabUnlocked,
     });
     const sessionNotices = (
         <SessionNotices
@@ -789,6 +927,8 @@ export function App() {
         <BottomNav
             activeTab={showLegalPage ? null : navTab}
             isWatchActive={mode === 'watch' || isSpectating}
+            showStampsTab={stamps.tabUnlocked}
+            stampsJustUnlocked={stamps.tabJustUnlocked}
             onSelectTab={(tab) => {
                 closePanel();
                 handleSelectNavTab(tab);
@@ -885,6 +1025,16 @@ export function App() {
                                 onJoinGame={joinWatchGame}
                                 pendingJoinGameId={pendingJoinRequest?.gameId || null}
                                 onCancelJoinRequest={cancelPendingJoinRequest}
+                                messages={messages}
+                            />
+                        )}
+
+                        {showStampsView && (
+                            <StampsView
+                                stampsState={stamps.stampsState}
+                                language={language}
+                                onReplayStamp={stamps.replayCelebration}
+                                onDiscoverCrookedStamp={stamps.discoverCrookedStamp}
                                 messages={messages}
                             />
                         )}
@@ -996,6 +1146,7 @@ export function App() {
                                 onSendReaction={(emoji) => {
                                     if (!onlineGameId) return;
                                     triggerFloatingReaction(emoji);
+                                    stamps.recordWatchInteraction();
                                     onlineClientRef.current?.sendWhisperEvent('reaction', {
                                         emoji,
                                         senderId: onlineClientRef.current?.clientId,
@@ -1052,6 +1203,12 @@ export function App() {
                     onClose={closePanel}
                     messages={messages}
                 />
+                <StampCelebration
+                    celebration={stamps.activeCelebration}
+                    onDismiss={stamps.dismissCelebration}
+                    messages={messages}
+                />
+                <StampTabRevealEffect active={stamps.tabJustUnlocked} />
             </div>
 
             {!showBottomNav && landscapeLayout && <NightGhostArtwork nightGhost={nightGhost} />}

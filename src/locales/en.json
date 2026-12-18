@@ -457,5 +457,305 @@
   "strat_wWing_example": "A2 and E6 both hold {6, 8}. Row 8 has only two 6s (A8, E8) directly underneath, so at least one of A2 or E6 cannot be 6 and must be 8 — eliminating 8 from A6 and E2.",
   "strat_chains_example": "A 4-cell XY-Chain: B2 {1, 4} → E2 {4, 7} → E6 {7, 9} → H6 {9, 1}. If B2 is not 1, the chain forces 4 → 7 → 9 → H6 = 1. Either B2 or H6 is 1, eliminating 1 from B6 and H2.",
   "strat_finnedSwordfish_example": "Digit 3 forms a Swordfish across Rows 2, 5, 8 and Columns B, E, H, plus an extra amber fin at G8 in Box 9. Whether G8 = 3 or not, 3 is eliminated from H7 and H9 (Column H ∩ Box 9).",
-  "strat_emptyRectForcing_example": "Column F has two 8s (F2, F4). In Box 4, all 8s lie on Row 4 or Column B (leaving A5/C5/A6/C6 empty). If F4 = 8, Box 4 forces 8 into Column B — so either F2 = 8 or F4 = 8 eliminates 8 from B2."
+  "strat_emptyRectForcing_example": "Column F has two 8s (F2, F4). In Box 4, all 8s lie on Row 4 or Column B (leaving A5/C5/A6/C6 empty). If F4 = 8, Box 4 forces 8 into Column B — so either F2 = 8 or F4 = 8 eliminates 8 from B2.",
+  "navStamps": "Stamps",
+  "stampsTitle": "Stamp Book",
+  "stampsSummarySingle": "1 Stamp Collected",
+  "stampsSummaryPlural": "{count} Stamps Collected",
+  "stampsSummarySubtitle": "Every special puzzle leaves a lasting impression in your book.",
+  "stampUnlockedOn": "Pressed on {date}",
+  "stampReplayHint": "Replay",
+  "stampUnlockedEyebrow": "New Stamp Pressed",
+  "stampReplayEyebrow": "From Your Stamp Book",
+  "stampBookUnlockedNote": "Your Stamp Book is now open in the bottom bar.",
+  "stampOpenBookCta": "Wonderful",
+  "stampContinueCta": "Continue",
+  "stampsOpenSectionTitle": "Open Stamps",
+  "stampsOpenSectionDesc": "Goals waiting for your next impression.",
+  "stampsHiddenSectionTitle": "Hidden Stamps",
+  "stampsHiddenSectionDesc": "Secret impressions waiting to be stumbled upon.",
+  "stampHiddenTitle": "???",
+  "stampHiddenAria": "Hidden stamp",
+  "stampHiddenSubtitle": "A quiet secret waiting in the grid.",
+  "stampCrookedHint0": "A hidden stamp waits here — though it looks a little crooked.",
+  "stampCrookedHint1": "Almost straight… give it one more nudge.",
+  "stampCrookedHint2": "Just a tiny bit more!",
+  "stampCrookedAria": "Crooked mystery stamp — tap to straighten",
+  "stampsCategories": {
+    "milestones": "Milestones",
+    "shifts": "The Art of Shifting",
+    "precision": "Precision & Pace",
+    "coop": "Better Together",
+    "watch": "From the Sidelines",
+    "streaks": "Quiet Rhythm",
+    "calendar": "Through the Year",
+    "secrets": "Secrets & Curiosities"
+  },
+  "stampsCategoryDescs": {
+    "milestones": "Your journey across boards, sizes, and difficulties.",
+    "shifts": "Bending the grid without ever breaking the rules.",
+    "precision": "Quiet focus, clean ink, and effortless rhythm.",
+    "coop": "Shared boards, balanced hands, and friendly rematches.",
+    "watch": "Cheering players on and whispering the right clue.",
+    "streaks": "Returning to the board day after day — discovered quietly along the way.",
+    "calendar": "Seasons and months, each leaving its own distinct mark.",
+    "secrets": "Surprises tucked away for the curious and observant."
+  },
+  "stampsItems": {
+    "first_impression": {
+      "title": "First Impression",
+      "desc": "You solved your very first Sudoku and opened your Stamp Book.",
+      "criteria": "Solve your first Sudoku."
+    },
+    "graduated": {
+      "title": "Graduated",
+      "desc": "All four tutorial lessons completed — you know the board inside out.",
+      "criteria": "Complete all 4 tutorial lessons."
+    },
+    "two_worlds": {
+      "title": "Two Worlds",
+      "desc": "At home on both the nimble 6×6 and the classic 9×9 grid.",
+      "criteria": "Solve at least one 6×6 and one 9×9 Sudoku."
+    },
+    "full_spectrum": {
+      "title": "Full Spectrum",
+      "desc": "Every difficulty conquered, from Easy all the way to Expert.",
+      "criteria": "Solve a puzzle on Easy, Medium, Hard, and Expert."
+    },
+    "compact_master": {
+      "title": "Compact Master",
+      "desc": "Small board, sharp logic — a 6×6 Expert puzzle solved.",
+      "criteria": "Solve a 6×6 puzzle on Expert."
+    },
+    "masterpiece": {
+      "title": "Masterpiece",
+      "desc": "A full 9×9 Expert board solved from start to finish.",
+      "criteria": "Solve a 9×9 puzzle on Expert."
+    },
+    "regular": {
+      "title": "Regular",
+      "desc": "Ten puzzles solved — your ink pad is nicely warmed up.",
+      "criteria": "Solve 10 puzzles in total."
+    },
+    "collector": {
+      "title": "Collector",
+      "desc": "Fifty puzzles solved — a true connoisseur of the grid.",
+      "criteria": "Solve 50 puzzles in total."
+    },
+    "new_perspective": {
+      "title": "New Perspective",
+      "desc": "Sometimes one shift is all it takes to see the whole board anew.",
+      "criteria": "Use Shift at least once and solve the puzzle."
+    },
+    "full_motion": {
+      "title": "Full Motion",
+      "desc": "Up, down, left, and right — you shifted in every direction in one game.",
+      "criteria": "Shift in all 4 directions (up, down, left, right) in a single solved puzzle."
+    },
+    "grand_rearrangement": {
+      "title": "Grand Rearrangement",
+      "desc": "At least ten shifts along the way, and every digit still found its home.",
+      "criteria": "Solve a puzzle after at least 10 shifts."
+    },
+    "all_on_your_own": {
+      "title": "All On Your Own",
+      "desc": "Not a single hint needed on Medium or higher.",
+      "criteria": "Solve a Medium, Hard, or Expert puzzle without hints."
+    },
+    "clean_ink": {
+      "title": "Clean Ink",
+      "desc": "A 9×9 puzzle finished with zero conflicts and zero hints.",
+      "criteria": "Solve a 9×9 puzzle without conflicts or hints."
+    },
+    "pure_memory": {
+      "title": "Pure Memory",
+      "desc": "No pencil marks, no hints — solved purely in your head.",
+      "criteria": "Solve a puzzle without pencil notes or hints."
+    },
+    "quick_spark": {
+      "title": "Quick Spark",
+      "desc": "A 6×6 board wrapped up in under 1:30.",
+      "criteria": "Solve a 6×6 puzzle in under 1:30."
+    },
+    "in_the_flow": {
+      "title": "In the Flow",
+      "desc": "A 9×9 puzzle on Medium or higher finished in under 5 minutes.",
+      "criteria": "Solve a 9×9 puzzle (Medium or higher) in under 5:00."
+    },
+    "better_together": {
+      "title": "Better Together",
+      "desc": "Your first Online Co-op puzzle solved side by side.",
+      "criteria": "Solve an Online Co-op puzzle."
+    },
+    "in_sync": {
+      "title": "In Sync",
+      "desc": "A true partnership — both players solved at least 40% of the board.",
+      "criteria": "Solve a Co-op puzzle with balanced contributions (at least 40% each)."
+    },
+    "from_the_sidelines": {
+      "title": "From the Sidelines",
+      "desc": "You watched a live board and cheered or offered a clue.",
+      "criteria": "Send a reaction or suggest a hint while watching a live game."
+    },
+    "witching_hour": {
+      "title": "Witching Hour",
+      "desc": "The Night Ghost shuffled your board after midnight — and you solved it anyway.",
+      "hint": "Some boards shift on their own after midnight…"
+    },
+    "old_school": {
+      "title": "Old School",
+      "desc": "You entered the classic code on the shift controls and stepped back into 1981.",
+      "hint": "Up, up, down, down… the rest is legend."
+    },
+    "great_minds": {
+      "title": "Great Minds",
+      "desc": "Two hands placed the exact same digit in the exact same moment.",
+      "hint": "When two co-op players solve the very same cell at once."
+    },
+    "shift_showdown": {
+      "title": "Shift Showdown",
+      "desc": "Stubborn back-and-forth shifting turned Sudoku into a secret duel.",
+      "hint": "Keep undoing each other's shifts in Co-op and see what happens."
+    },
+    "three_in_a_row": {
+      "title": "Three in a Row",
+      "desc": "Victory in the secret Tic-Tac-Toe showdown!",
+      "hint": "Not only nine digits count — sometimes three marks in a line decide it."
+    },
+    "one_more_round": {
+      "title": "One More Round",
+      "desc": "One co-op puzzle wasn't enough — you won the rematch together too.",
+      "hint": "When a single shared board just isn't enough."
+    },
+    "unmoved": {
+      "title": "Unmoved",
+      "desc": "A Hard or Expert 9×9 board solved without shifting a single row or column.",
+      "hint": "Sometimes the boldest move on a tough 9×9 is not to shift at all."
+    },
+    "no_safety_net": {
+      "title": "No Safety Net",
+      "desc": "A 9×9 puzzle solved without Undo and without a single hint.",
+      "hint": "Every move lands right on the very first try."
+    },
+    "morning_coffee": {
+      "title": "Morning Coffee",
+      "desc": "An early-morning puzzle solved before 8 AM.",
+      "hint": ""
+    },
+    "whispered_hint": {
+      "title": "Whispered Hint",
+      "desc": "Your spectator clue helped carry a live board across the finish line.",
+      "hint": ""
+    },
+    "crooked_stamp": {
+      "title": "The Crooked Stamp",
+      "desc": "You couldn't resist straightening a crooked card in your Stamp Book.",
+      "hint": ""
+    },
+    "streak_3": {
+      "title": "Three-Day Spark",
+      "desc": "Three days in a row with a solved puzzle — a gentle rhythm begins.",
+      "hint": ""
+    },
+    "streak_7": {
+      "title": "Full Week",
+      "desc": "Seven consecutive days of Sudoku — one for every day of the week.",
+      "hint": ""
+    },
+    "streak_14": {
+      "title": "Fortnight Flow",
+      "desc": "Fourteen days in a row without skipping a beat.",
+      "hint": ""
+    },
+    "streak_30": {
+      "title": "Full Moon Cycle",
+      "desc": "Thirty consecutive days of puzzles — a whole month of quiet focus.",
+      "hint": ""
+    },
+    "streak_100": {
+      "title": "Hundred Days of Ink",
+      "desc": "One hundred days in a row — an extraordinary dedication to the grid.",
+      "hint": ""
+    },
+    "season_spring": {
+      "title": "Spring Breeze",
+      "desc": "A puzzle solved while the days grow brighter in spring.",
+      "hint": ""
+    },
+    "season_summer": {
+      "title": "Summer Sun",
+      "desc": "A sunny summer puzzle pressed into your book.",
+      "hint": ""
+    },
+    "season_autumn": {
+      "title": "Autumn Leaf",
+      "desc": "Crisp air, golden leaves, and a cozy autumn Sudoku.",
+      "hint": ""
+    },
+    "season_winter": {
+      "title": "Winter Frost",
+      "desc": "A calm winter puzzle solved during the quietest season.",
+      "hint": ""
+    },
+    "month_01": {
+      "title": "January Stamp",
+      "desc": "Fresh ink for a brand-new year — solved in January.",
+      "hint": ""
+    },
+    "month_02": {
+      "title": "February Stamp",
+      "desc": "A warm little puzzle in the shortest month of the year.",
+      "hint": ""
+    },
+    "month_03": {
+      "title": "March Stamp",
+      "desc": "First winds of spring — a puzzle solved in March.",
+      "hint": ""
+    },
+    "month_04": {
+      "title": "April Stamp",
+      "desc": "Rain or shine, you solved a board in April.",
+      "hint": ""
+    },
+    "month_05": {
+      "title": "May Stamp",
+      "desc": "In full bloom — a puzzle solved in May.",
+      "hint": ""
+    },
+    "month_06": {
+      "title": "June Stamp",
+      "desc": "Long days and clear grids — solved in June.",
+      "hint": ""
+    },
+    "month_07": {
+      "title": "July Stamp",
+      "desc": "Midsummer focus — a puzzle solved in July.",
+      "hint": ""
+    },
+    "month_08": {
+      "title": "August Stamp",
+      "desc": "Golden late-summer light — solved in August.",
+      "hint": ""
+    },
+    "month_09": {
+      "title": "September Stamp",
+      "desc": "A fresh rhythm as autumn approaches — solved in September.",
+      "hint": ""
+    },
+    "month_10": {
+      "title": "October Stamp",
+      "desc": "Lantern light and crisp logic — solved in October.",
+      "hint": ""
+    },
+    "month_11": {
+      "title": "November Stamp",
+      "desc": "Candlelight and calm concentration — solved in November.",
+      "hint": ""
+    },
+    "month_12": {
+      "title": "December Stamp",
+      "desc": "Year-end stillness — a puzzle solved in December.",
+      "hint": ""
+    }
+  }
 }
