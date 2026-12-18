@@ -156,7 +156,7 @@ it('briefly highlights a completed row as a reward when the player fills its las
     saveSoloGameSnapshot(savedState, 'roomcelebrate1');
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
 
     const cells = screen.getAllByRole('gridcell');
     fireEvent.click(cells[0]);
@@ -309,7 +309,7 @@ it('triggers distinct sound effects for wrong/correct digits, unit completion, p
         saveSoloGameSnapshot(savedState, 'roomsfx1');
 
         render(<App />);
-        fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+        fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
         const cells = screen.getAllByRole('gridcell');
 
         // 1. Wrong digit on cell 0 (enter 3, solution is 1; digit 3 is still available) -> 220 Hz, 174.61 Hz
@@ -397,7 +397,7 @@ it('enforces join approval settings defaults, persists changes, and handles host
         openSettingsFromGame();
         fireEvent.change(joinSettings(), { target: { value: policy } });
         fireEvent.click(screen.getByRole('tab', { name: 'Play' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+        fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
         expect(joinLobby).toHaveBeenLastCalledWith(expect.objectContaining({ joinPolicy: policy }));
         return getHostEvent();
     };
@@ -683,7 +683,7 @@ it('first Hint click highlights the logically deduced cell without filling it, a
     saveSoloGameSnapshot(savedState, 'roomhint1');
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
 
     // Select a different empty cell (R4C5 idx 22) to prove Hint prioritizes logical Full House at R1C1 (idx 0)
     const initialCells = screen.getAllByRole('gridcell');
@@ -781,7 +781,7 @@ it('broadcasts cursor, activeDigit lock, Escape clear, and hint-highlight events
     saveSoloGameSnapshot(savedState, 'roomsolowatch1');
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
 
     // Initial resume focuses and broadcasts cell 0
     expect(broadcastGameSpy).toHaveBeenCalledWith('roomsolowatch1', 'cursor', expect.objectContaining({
@@ -1210,9 +1210,11 @@ it('allocates a fresh room and does not carry over notes or digits when starting
     saveSoloGameSnapshot(unfinishedState, 'unfinished-room-old');
 
     render(<App />);
-    expect(screen.getByRole('button', { name: 'Resume Current Game' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Resume / })).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('button', { name: 'Start New Puzzle' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Start New Puzzle' }));
     expect(joinedRooms).toHaveLength(1);
     expect(joinedRooms[0]).not.toBe('unfinished-room-old');
 
@@ -1234,6 +1236,7 @@ it('allocates a fresh room and does not carry over notes or digits when starting
 
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start New Puzzle' }));
     expect(secondJoined).toHaveLength(1);
     expect(secondJoined[0]).not.toBe(joinedRooms[0]);
 });
@@ -1261,7 +1264,7 @@ it('clears selected cell highlight as soon as the final digit solves the puzzle'
     saveSoloGameSnapshot(saved, 'almost-solved-room');
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
 
     const cells = screen.getAllByRole('gridcell');
     fireEvent.click(cells[35]);

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from 'framework7-react';
 import { APP_STORE_URL, getPlayStoreUrl } from '../utils/app-routing.js';
+import { getVariantSpec, normalizeVariant } from '../domain/sudoku-variants.js';
 import { IconCompass, IconX } from './AppIcons.jsx';
 import { DifficultySelector } from './DifficultySelector.jsx';
 import { VariantSelector } from './VariantSelector.jsx';
@@ -13,6 +14,7 @@ export function SetupView({
     variant,
     difficulty,
     canResumeGame,
+    resumableGame = null,
     isNativeApp,
     landscapeArtwork = null,
     showTutorialHint = false,
@@ -28,6 +30,20 @@ export function SetupView({
     messages,
 }) {
     const playStoreUrl = getPlayStoreUrl();
+    let resumeLabel = messages.resumePuzzle;
+    if (resumableGame) {
+        const resumeSpec = getVariantSpec(normalizeVariant(resumableGame.variant));
+        const diffLabels = {
+            easy: messages.diffEasy || 'Easy',
+            medium: messages.diffMedium || 'Medium',
+            hard: messages.diffHard || 'Hard',
+            expert: messages.diffExpert || 'Expert',
+        };
+        const resumeDiff = diffLabels[resumableGame.difficulty] || diffLabels.medium;
+        resumeLabel = (messages.resumePuzzleWithDetails || 'Resume {variant} {difficulty}')
+            .replace('{variant}', resumeSpec.shortLabel)
+            .replace('{difficulty}', resumeDiff);
+    }
     return (
         <section hidden={hidden} id="play-setup" className="play-setup split-layout" aria-label={messages.setupTitle}>
             <div className="split-region split-region--primary">
@@ -122,7 +138,7 @@ export function SetupView({
                             className="btn-secondary play-setup__resume"
                             onClick={onResume}
                         >
-                            {messages.resumePuzzle}
+                            {resumeLabel}
                         </Button>
                     )}
                     {onOpenTutorial && !showTutorialHint && (

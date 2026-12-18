@@ -449,6 +449,32 @@ export function useNavigationAndSetup({
             return;
         }
 
+        if (hasUnsavedProgress(cur.gameState) && cur.gameState?.status !== 'solved') {
+            const curVar = normalizeVariant(
+                cur.gameState.variant || inferVariantFromBoardLength(cur.gameState.board?.length),
+            );
+            const curSpec = getVariantSpec(curVar);
+            const diffKey = cur.gameState.requestedDifficulty || cur.gameState.difficulty || 'medium';
+            const m = cur.messages || {};
+            const diffLabels = {
+                easy: m.diffEasy || 'Easy',
+                medium: m.diffMedium || 'Medium',
+                hard: m.diffHard || 'Hard',
+                expert: m.diffExpert || 'Expert',
+            };
+            const activeDiffLabel = diffLabels[diffKey] || diffLabels.medium;
+            setPendingConfirm({
+                title: m.confirmOverwriteSoloTitle || 'Start a new puzzle?',
+                message: (m.confirmOverwriteSoloMessage || 'Your current {variant} {difficulty} puzzle will be lost.')
+                    .replace('{variant}', curSpec.shortLabel)
+                    .replace('{difficulty}', activeDiffLabel),
+                confirmLabel: m.confirmOverwriteSoloConfirm || 'Start New Puzzle',
+                cancelLabel: m.confirmOverwriteSoloCancel || 'Keep Current',
+                onConfirm: launchGame,
+            });
+            return;
+        }
+
         launchGame();
     }, [
         broadcastActiveDigit,

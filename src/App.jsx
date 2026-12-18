@@ -73,6 +73,14 @@ function getRestartState(messages, partnerOnline, rematchRequestedBy, myRole) {
     return { restartLabel, restartDisabled: isWaitingForRematch, isWaitingForRematch };
 }
 
+function buildResumableGame(canResumeGame, gameState, fallbackDifficulty) {
+    if (!canResumeGame) return null;
+    return {
+        variant: gameState.variant || inferVariantFromBoardLength(gameState.board?.length),
+        difficulty: gameState.requestedDifficulty || gameState.difficulty || fallbackDifficulty,
+    };
+}
+
 function getScreenVisibility({
     isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
     landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked, gameLinkStatus = 'idle',
@@ -999,6 +1007,7 @@ export function App() {
                                     variant={variant}
                                     difficulty={difficulty}
                                     canResumeGame={canResumeGame}
+                                    resumableGame={buildResumableGame(canResumeGame, gameState, difficulty)}
                                     isNativeApp={isNativeApp}
                                     landscapeArtwork={landscapeArtwork}
                                     showTutorialHint={!tutorialHintDismissed}

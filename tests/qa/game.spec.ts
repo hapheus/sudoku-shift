@@ -178,7 +178,7 @@ test('completion offers another game and reload restores actual progress', async
     const board = await page.getByRole('gridcell').allTextContents();
     expect(board).not.toEqual(boardBeforeHint);
     await page.reload();
-    await page.getByRole('button', { name: 'Resume Current Game', exact: true }).click();
+    await page.getByRole('button', { name: /^Resume / }).click();
     expect(await page.getByRole('gridcell').allTextContents()).toEqual(board);
 });
 
