@@ -230,3 +230,11 @@
         opacity: 0;
     }
 }
+
+.night-ghost__flight[role="button"] { pointer-events: auto; cursor: pointer; }
+.night-ghost__flight[role="button"]:focus-visible { outline: 2px solid currentColor; border-radius: 50%; }
+
+.night-ghost__flight--greeted .night-ghost__mouth { border-radius: 0 0 50% 50%; }
+.night-ghost__wave { position: absolute; width: 25%; height: 28%; right: 2%; top: 26%; border-radius: 50%; background: var(--ghost-body-mid); transform-origin: bottom left; animation: night-ghost-wave .35s ease-in-out 4 alternate; }
+@keyframes night-ghost-wave { from { transform: rotate(12deg); } to { transform: rotate(-35deg); } }
+@media (prefers-reduced-motion: reduce) { .night-ghost__wave { animation: none; } }

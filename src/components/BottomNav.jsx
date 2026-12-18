@@ -1,10 +1,13 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import './stamps.css';
 import enMessages from '../locales/en.json';
 
 export function BottomNav({
     activeTab,
     onSelectTab,
     isWatchActive = false,
+    showStampsTab = false,
+    stampsJustUnlocked = false,
     messages = enMessages,
 }) {
     const tabList = useRef(null);
@@ -26,7 +29,7 @@ export function BottomNav({
         [...tabs, ...labels].forEach(element => observer.observe(element));
         update();
         return () => observer.disconnect();
-    }, []);
+    }, [showStampsTab]);
 
     const items = [
         {
@@ -50,6 +53,18 @@ export function BottomNav({
                 </svg>
             ),
         },
+        ...(showStampsTab ? [{
+            id: 'stamps',
+            label: messages.navStamps || 'Stamps',
+            reveal: stampsJustUnlocked,
+            icon: (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 4h6a2 2 0 0 1 2 2c0 1.4-.9 2.3-1.4 3.2-.3.5-.3 1.3.1 1.8H8.3c.4-.5.4-1.3.1-1.8C7.9 8.3 7 7.4 7 6a2 2 0 0 1 2-2Z" />
+                    <path d="M5 11h14a1.5 1.5 0 0 1 1.5 1.5V15h-17v-2.5A1.5 1.5 0 0 1 5 11Z" />
+                    <path d="M4 18h16" />
+                </svg>
+            ),
+        }] : []),
         {
             id: 'settings',
             label: messages.navSettings,
@@ -97,13 +112,23 @@ export function BottomNav({
                             aria-label={item.label}
                             aria-selected={isActive}
                             tabIndex={isActive || (activeTab == null && idx === 0) ? 0 : -1}
-                            className={`tab-link bottom-nav__item ${isActive ? 'tab-link-active bottom-nav__item--active' : ''}`}
+                            className={`tab-link bottom-nav__item ${isActive ? 'tab-link-active bottom-nav__item--active' : ''}${item.reveal ? ' bottom-nav__item--reveal' : ''}`}
                             onClick={() => onSelectTab(item.id)}
                             onKeyDown={(e) => handleKeyDown(e, idx)}
                         >
                             <span className="bottom-nav__icon-wrap">
                                 {item.icon}
                                 {item.badge && <span className="bottom-nav__dot" aria-hidden="true" />}
+                                {item.reveal && (
+                                    <span className="stamp-tab-sparkles" aria-hidden="true">
+                                        <span className="stamp-tab-spark is-1" />
+                                        <span className="stamp-tab-spark is-2" />
+                                        <span className="stamp-tab-spark is-3" />
+                                        <span className="stamp-tab-spark is-4" />
+                                        <span className="stamp-tab-spark is-5" />
+                                        <span className="stamp-tab-spark is-6" />
+                                    </span>
+                                )}
                             </span>
                             <span className="tabbar-label bottom-nav__label" aria-hidden="true">{item.label}</span>
                         </button>

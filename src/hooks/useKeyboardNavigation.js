@@ -25,7 +25,7 @@ function resolveNavigationTarget(key, row, col, specInfo) {
 
 function keyboardBlocked(e, { isHelpOpen, pendingConfirm, navTab, isPlayingGame, isSpectating }) {
             if (isHelpOpen || pendingConfirm) return true;
-            if (navTab === 'settings') return true;
+            if (navTab !== 'play' && navTab !== 'watch') return true;
             if (navTab === 'play' && !isPlayingGame) return true;
             if (navTab === 'watch' && !isSpectating) return true;
             if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return true;

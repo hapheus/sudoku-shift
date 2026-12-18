@@ -176,6 +176,10 @@ export function useNavigationAndSetup({
             updateSession({ navTab: 'settings' });
             return;
         }
+        if (targetTab === 'stamps') {
+            updateSession({ navTab: 'stamps' });
+            return;
+        }
         if (targetTab === 'watch') {
             if (stateRef.current.mode === 'watch') {
                 updateSession({ navTab: 'watch' });

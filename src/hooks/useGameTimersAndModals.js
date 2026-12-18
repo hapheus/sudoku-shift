@@ -38,7 +38,7 @@ export function useGameTimersAndModals({
             if (navTab !== 'play' || !isPlayingGame || (typeof document !== 'undefined' && document.hidden)) {
                 return;
             }
-            if (stateRef.current.isHelpOpen || stateRef.current.pendingConfirm || stateRef.current.ticTacToeActive) {
+            if (stateRef.current.isHelpOpen || stateRef.current.pendingConfirm || stateRef.current.stampCelebrationActive || stateRef.current.ticTacToeActive) {
                 return;
             }
             if (onTickElapsed) {

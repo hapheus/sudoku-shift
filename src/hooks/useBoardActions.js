@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { HINT_USED_EVENT, isContributionName, nextHintCount, recordPlayerContribution } from '../domain/game-contributions.js';
 import {
     clearAllNotes,
+    detectNewlyCompletedUnits,
     fillCandidateNotes,
     findLogicalHint,
     setCellValue,
@@ -18,6 +19,46 @@ import {
 } from '../domain/sudoku-variants.js';
 
 const CELL_UPDATE_EVENT = 'cell-update';
+
+function isPlacedDigitCorrect(state, index, digit) {
+    const expected = state.solution?.[index];
+    return expected > 0 ? digit === expected : !state.conflicts?.includes(index);
+}
+
+function isFirstCompletedDigit(prevBoard, nextBoard, digit, gridSize) {
+    if (nextBoard.filter((v) => v === digit).length < gridSize) return false;
+    for (let d = 1; d <= gridSize; d += 1) {
+        if (prevBoard.filter((v) => v === d).length >= gridSize) return false;
+    }
+    return true;
+}
+
+function isFixingPartnerMistake(prevState, targetIndex, digit, myAuthorId) {
+    const prevVal = prevState.board[targetIndex];
+    const prevAuthor = prevState.cellAuthors?.[targetIndex];
+    if (!prevVal || !prevAuthor || !myAuthorId || prevAuthor === myAuthorId) return false;
+    const expected = prevState.solution?.[targetIndex];
+    return expected > 0 && prevVal !== expected && digit === expected;
+}
+
+function notifyPlacedDigitStamp({ nextState, prevGameState, targetIndex, digit, specInfo, cur, authorId, onLocalCellSolveForFistBump, onStampAction }) {
+    const isCorrect = isPlacedDigitCorrect(nextState, targetIndex, digit);
+    if (isCorrect) {
+        onLocalCellSolveForFistBump?.(targetIndex, digit);
+        if (nextState !== prevGameState) {
+            onStampAction?.('correct_digit', {
+                digit,
+                maxDigit: specInfo.maxDigit,
+                usedDigitLock: cur.activeDigit === digit,
+                isFirstCompletedDigit: isFirstCompletedDigit(prevGameState.board, nextState.board, digit, specInfo.gridSize),
+                fixedPartnerMistake: isFixingPartnerMistake(prevGameState, targetIndex, digit, authorId),
+                units: detectNewlyCompletedUnits(prevGameState.board, nextState.board, specInfo.id, targetIndex),
+            });
+        }
+    } else if (nextState !== prevGameState) {
+        onStampAction?.('conflict');
+    }
+}
 
 function formatLogicalHintMessage(hint, activeVariant, messages, isPreview) {
     const { row, col } = getCellCoords(hint.index, activeVariant);
@@ -75,6 +116,7 @@ export function useBoardActions({
     showFeedback,
     onLocalCellSolveForFistBump = null,
     onTicTacToeShift = null,
+    onStampAction = null,
     isRetroMode = false,
 }) {
     const isOnlineBroadcaster = (cur) => (
@@ -157,17 +199,17 @@ export function useBoardActions({
         if (clearPending && nextState !== prevGameState) {
             clearPendingHint();
         }
+        if (digit === 0 && nextState !== prevGameState) onStampAction?.('erase');
         if (digit !== 0) {
             clearHintsForCell(targetIndex);
             const unitCompleted = triggerUnitCelebration(prevBoard, nextState, targetIndex);
             if (nextState !== prevGameState) {
                 playMoveSoundFeedback(nextState, targetIndex, digit, unitCompleted);
             }
-            const expected = nextState.solution?.[targetIndex];
-            const isCorrect = expected > 0 ? digit === expected : !nextState.conflicts?.includes(targetIndex);
-            if (isCorrect) {
-                onLocalCellSolveForFistBump?.(targetIndex, digit);
-            }
+            notifyPlacedDigitStamp({
+                nextState, prevGameState, targetIndex, digit, specInfo, cur, authorId,
+                onLocalCellSolveForFistBump, onStampAction,
+            });
             const totalPlaced = nextState.board.filter((v) => v === digit).length;
             if (totalPlaced >= specInfo.gridSize && cur.activeDigit === digit) {
                 setActiveDigit(null);
@@ -207,6 +249,7 @@ export function useBoardActions({
         syncLobbyProgress,
         triggerUnitCelebration,
         onLocalCellSolveForFistBump,
+        onStampAction,
     ]);
 
     const writeDigitToCell = useCallback((targetIndex, digit) => {
@@ -215,6 +258,7 @@ export function useBoardActions({
             return;
         }
         if (cur.gameState.givens[targetIndex]) {
+            onStampAction?.('given_tap', { index: targetIndex });
             showFeedback('Fixed starting clue — choose an empty cell.');
             return;
         }
@@ -226,8 +270,10 @@ export function useBoardActions({
 
         try {
             if (notesMode && digit !== 0) {
-                const nextState = toggleCellNote(cur.gameState, targetIndex, digit);
+                const previous = cur.gameState;
+                const nextState = toggleCellNote(previous, targetIndex, digit);
                 setGameState(nextState);
+                if (nextState !== previous) onStampAction?.('note', { notesForCell: nextState.notes[targetIndex], variant: specInfo.id });
                 if (isOnlineBroadcaster(cur)) {
                     onlineClientRef.current?.broadcastGameEvent(cur.onlineGameId, CELL_UPDATE_EVENT, {
                         index: targetIndex,
@@ -242,7 +288,7 @@ export function useBoardActions({
         } catch (err) {
             showFeedback(err.message);
         }
-    }, [commitCellDigit, notesMode, onlineClientRef, persistSnapshotIfNeeded, setGameState, showFeedback, stateRef]);
+    }, [commitCellDigit, notesMode, onStampAction, onlineClientRef, persistSnapshotIfNeeded, setGameState, showFeedback, stateRef]);
 
     const applyPlayerDigit = useCallback((digit) => {
         const cur = stateRef.current;
@@ -259,6 +305,7 @@ export function useBoardActions({
         if (selectedIndex === null || (digit !== 0 && isGivenSelected)) {
             if (digit === 0) {
                 if (isGivenSelected) {
+                    onStampAction?.('given_tap', { index: selectedIndex });
                     showFeedback('Fixed starting clue — choose an empty cell.');
                 } else if (cur.activeDigit !== null) {
                     setActiveDigit(null);
@@ -294,6 +341,7 @@ export function useBoardActions({
     }, [
         broadcastActiveDigit,
         broadcastCursor,
+        onStampAction,
         selectedIndex,
         setActiveDigit,
         setSelectedIndex,
@@ -312,6 +360,12 @@ export function useBoardActions({
         broadcastCursor(idx);
 
         const cur = stateRef.current;
+        if (!cur.isSpectating && cur.mode !== 'watch') {
+            onStampAction?.('cell_tap', { digit: cur.gameState.board[idx], given: cur.gameState.givens[idx], solved: cur.gameState.status === 'solved' });
+        }
+        if (!cur.isSpectating && cur.mode !== 'watch' && cur.gameState.status !== 'solved' && cur.gameState.givens[idx]) {
+            onStampAction?.('given_tap', { index: idx });
+        }
         if (!cur.isSpectating && cur.mode !== 'watch' && cur.gameState.status !== 'solved' && cur.activeDigit !== null) {
             if (cur.gameState.board[idx] === 0) {
                 writeDigitToCell(idx, cur.activeDigit);
@@ -320,7 +374,7 @@ export function useBoardActions({
                 broadcastActiveDigit(null);
             }
         }
-    }, [broadcastActiveDigit, broadcastCursor, setActiveDigit, setSelectedIndex, stateRef, writeDigitToCell]);
+    }, [broadcastActiveDigit, broadcastCursor, onStampAction, setActiveDigit, setSelectedIndex, stateRef, writeDigitToCell]);
 
     const broadcastNoteChanges = useCallback((prevNotes, nextState) => {
         const cur = stateRef.current;
@@ -347,10 +401,11 @@ export function useBoardActions({
             return;
         }
         setGameState(nextState);
+        onStampAction?.('note');
         broadcastNoteChanges(prevNotes, nextState);
         persistSnapshotIfNeeded(nextState);
         showFeedback('Filled candidate notes for empty cells.');
-    }, [broadcastNoteChanges, persistSnapshotIfNeeded, setGameState, showFeedback, stateRef]);
+    }, [broadcastNoteChanges, onStampAction, persistSnapshotIfNeeded, setGameState, showFeedback, stateRef]);
 
     const handleClearNotes = useCallback(() => {
         const cur = stateRef.current;
@@ -377,6 +432,7 @@ export function useBoardActions({
         const prevNotes = cur.gameState.notes.map((n) => [...n]);
         const nextState = undoLastMove(cur.gameState);
         setGameState(nextState);
+        onStampAction?.('undo');
         clearPendingHint();
 
         if (isOnlineBroadcaster(cur)) {
@@ -407,6 +463,7 @@ export function useBoardActions({
     }, [
         buildSyncPayload,
         clearPendingHint,
+        onStampAction,
         onlineClientRef,
         persistSnapshotIfNeeded,
         setGameState,
@@ -444,7 +501,16 @@ export function useBoardActions({
             nextSelectedIndex = row * specInfo.gridSize + targetCol;
         }
 
+        const beforeLayout = cur.gameState.solution.join("");
         setGameState(nextState);
+        onStampAction?.('shift', {
+            axis,
+            direction: dir,
+            groupSize: axis === 'row' ? specInfo.boxRows : specInfo.boxCols,
+            groupIndex: axis === "row" ? Math.floor(row / specInfo.boxRows) : Math.floor(col / specInfo.boxCols),
+            beforeLayout,
+            afterLayout: nextState.solution.join(""),
+        });
         clearPendingHint();
         focusCell(nextSelectedIndex);
         soundEffectsRef.current?.playShift();
@@ -461,6 +527,7 @@ export function useBoardActions({
     }, [
         buildSyncPayload,
         onTicTacToeShift,
+        onStampAction,
         clearPendingHint,
         focusCell,
         isRetroMode,
@@ -493,6 +560,7 @@ export function useBoardActions({
 
             const nextState = recordHintUsage(cur.gameState);
             setGameState(nextState);
+            onStampAction?.('hint');
             persistSnapshotIfNeeded(nextState);
             setPendingHint(hint);
             setSelectedIndex(hint.index);
@@ -515,6 +583,7 @@ export function useBoardActions({
         broadcastCursor,
         broadcastHintHighlight,
         commitCellDigit,
+        onStampAction,
         persistSnapshotIfNeeded,
         recordHintUsage,
         selectedIndex,
@@ -531,8 +600,12 @@ export function useBoardActions({
         if (cur.isSpectating || cur.mode === 'watch' || cur.gameState.status === 'solved') return;
         setSelectedIndex(idx);
         broadcastCursor(idx);
-        commitCellDigit(idx, digit, { usedHint: true });
-    }, [broadcastCursor, commitCellDigit, setSelectedIndex, stateRef]);
+        onStampAction?.('hint');
+        const nextState = commitCellDigit(idx, digit, { usedHint: true });
+        if (nextState?.status === 'solved') {
+            onStampAction?.('golden_assist');
+        }
+    }, [broadcastCursor, commitCellDigit, onStampAction, setSelectedIndex, stateRef]);
 
     const sendSpectatorHint = useCallback((value) => {
         const cur = stateRef.current;
@@ -571,12 +644,13 @@ export function useBoardActions({
                 return next;
             });
             client.sendWhisperEvent('hint', { senderId, index: selectedIndex, value });
+            onStampAction?.('spectator_hint');
             const { row, col } = getCellCoords(selectedIndex, activeVariant);
             announce(value
                 ? `Suggested ${value} at Row ${row + 1}, Column ${col + 1}.`
                 : `Nudged players to check Row ${row + 1}, Column ${col + 1}.`);
         }
-    }, [announce, onlineClientRef, selectedIndex, setHintsMap, showFeedback, stateRef]);
+    }, [announce, onStampAction, onlineClientRef, selectedIndex, setHintsMap, showFeedback, stateRef]);
 
     return {
         broadcastCursor,

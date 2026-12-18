@@ -36,6 +36,9 @@ export function GamePlayView({
     floatingReactions,
     cellRefs,
     onCellSelect,
+    onArtworkTap,
+    artworkGlowing = false,
+    onGhostTap,
     playerCursorIndex,
     partnerCursorIndices,
     unitCelebration,
@@ -100,8 +103,8 @@ export function GamePlayView({
         <main
             className="game-screen"
             aria-label={mainAriaLabel}
-            onPointerDownCapture={nightGhost ? dismissNightGhost : undefined}
-            onKeyDownCapture={nightGhost ? dismissNightGhost : undefined}
+            onPointerDownCapture={nightGhost ? (event) => { if (!event.target.closest(".night-ghost__flight")) dismissNightGhost(); } : undefined}
+            onKeyDownCapture={nightGhost ? (event) => { if (!event.target.closest(".night-ghost__flight") && event.key !== "Tab") dismissNightGhost(); } : undefined}
         >
             <h1 className="sr-only">{mainAriaLabel}</h1>
             {landscapeLayout && toolbar}
@@ -127,6 +130,9 @@ export function GamePlayView({
                                     floatingReactions={floatingReactions}
                                     cellRefs={cellRefs}
                                     onCellSelect={onCellSelect}
+                                    onArtworkTap={onArtworkTap}
+                                    artworkGlowing={artworkGlowing}
+                                    onGhostTap={onGhostTap}
                                     myRole={myRole}
                                     playerCursorIndex={playerCursorIndex}
                                     partnerCursorIndices={partnerCursorIndices}

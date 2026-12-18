@@ -12,7 +12,7 @@ import {
     inferVariantFromBoardLength,
     normalizeVariant,
 } from './domain/sudoku-variants.js';
-import { createSudokuGame } from './domain/sudoku-engine.js';
+import { createSudokuGame, detectNewlyCompletedUnits } from './domain/sudoku-engine.js';
 import { formatPlayerTag } from './services/player-name.js';
 import { getOrCreateClientId } from './services/ws-config.js';
 import { ALLOWED_REACTIONS, aggregateHintsByCell } from './utils/watcher-helpers.js';
@@ -33,11 +33,18 @@ import { useKeyboardNavigation } from './hooks/useKeyboardNavigation.js';
 import { useNavigationAndSetup } from './hooks/useNavigationAndSetup.js';
 import { canScheduleNightGhost, isNightGhostScene, useNightGhost, useScheduledNightGhost } from './hooks/useNightGhost.js';
 import { useOnlineSession } from './hooks/useOnlineSession.js';
+import { useStamps } from './hooks/useStamps.js';
+import { useStampGameTracking } from './hooks/useStampGameTracking.js';
+import { useEasterEggs } from './hooks/useEasterEggs.js';
 import { useTicTacToe } from './hooks/useTicTacToe.js';
 import { SessionNotices } from './components/SessionNotices.jsx';
 import { GamePlayView } from './components/GamePlayView.jsx';
 import { GameToolbar } from './components/GameToolbar.jsx';
 import { SetupView } from './components/SetupView.jsx';
+import { StampsView } from './components/StampsView.jsx';
+import { StampCelebration, StampTabRevealEffect } from './components/StampCelebration.jsx';
+import { EasterEggEffects } from './components/EasterEggEffects.jsx';
+import { SettingsCatPeek } from './components/SettingsCatPeek.jsx';
 import { WatchDirectory } from './components/WatchDirectory.jsx';
 import { PlayerControls } from './components/PlayerControls.jsx';
 import { WatcherInteractions } from './components/WatcherInteractions.jsx';
@@ -64,12 +71,13 @@ function getRestartState(messages, partnerOnline, rematchRequestedBy, myRole) {
 
 function getScreenVisibility({
     isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
-    landscapeLayout, isHelpOpen, isTutorialOpen,
+    landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked,
 }) {
     const showLegalPage = !isNativeApp && Boolean(legalPage);
     const showGame = !showLegalPage && ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating));
     const showBottomNav = !showGame;
     const showGlobalRetroBar = isRetroMode && (showLegalPage || navTab !== 'play' || !isPlayingGame);
+    const showStampsView = navTab === 'stamps' && stampsTabUnlocked;
 
     const inlineGuide = landscapeLayout && !showBottomNav && isHelpOpen;
     const settingsGuide = landscapeLayout && navTab === 'settings' && !showLegalPage && isHelpOpen;
@@ -77,7 +85,7 @@ function getScreenVisibility({
     const settingsTutorial = landscapeLayout && navTab === 'settings' && !showLegalPage && isTutorialOpen;
 
     return {
-        showLegalPage, showGame, showBottomNav, showGlobalRetroBar,
+        showLegalPage, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
         inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
     };
 }
@@ -94,6 +102,37 @@ function getCoopStatus({ session, currentMembers, gameState, clientId }) {
     const completedCoopWithoutPartner = completedCoop && currentMembers.length > 0 && !rematchPartnerOnline;
 
     return { isCoopSession, rematchPartnerOnline, completedCoop, completedCoopWithoutPartner };
+}
+
+function canShowNavStamps({ isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, openPanel }) {
+    if (!isNativeApp && legalPage) return false;
+    if ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating)) return false;
+    return openPanel === null;
+}
+
+function isSetupStampScene(isNavVisible, navTab) {
+    return isNavVisible && navTab === 'play';
+}
+
+function getStampCelebrationAvailability({ pendingConfirm, openPanel, settingsCatOpen, isNativeApp, legalPage, isNavVisibleForStamps, gameState }) {
+    return !pendingConfirm && !settingsCatOpen && openPanel === null && (isNativeApp || !legalPage)
+        && (isNavVisibleForStamps || gameState.status === 'solved');
+}
+
+function getGameActionsVisibility({ mode, isSpectating, selectedIndex, activeDigit, gameState, hostOnline, hostJoinPolicy, ticTacToeActive, onlineGameId, isCoopSession }) {
+    return {
+        showHints: mode === 'solo' || mode === 'online' || isSpectating,
+        highlightedDigit: selectedIndex !== null && gameState.board[selectedIndex] > 0 ? gameState.board[selectedIndex] : activeDigit,
+        canShift: selectedIndex !== null && !isSpectating,
+        canUndo: Boolean(gameState.history?.length) && gameState.status !== "solved",
+        canJoinSpectated: isSpectating && hostOnline && hostJoinPolicy !== 'disabled' && gameState.status !== 'solved' && !ticTacToeActive && Boolean(onlineGameId),
+        canResumeGame: !isSpectating && mode !== 'watch' && (hasUnsavedProgress(gameState) || isCoopSession),
+    };
+}
+
+function getPlayerEasterEggHandlers(isSpectating, easterEggs) {
+    if (isSpectating) return {};
+    return { onArtworkTap: easterEggs.handleArtworkTap, onGhostTap: easterEggs.handleGhostTap };
 }
 
 export function App() {
@@ -177,6 +216,19 @@ export function App() {
         handleSoundVolumeChange,
     } = useAudioPlayers();
 
+    const [openPanel, setOpenPanel] = useState(null);
+    const [settingsCatOpen, setSettingsCatOpen] = useState(false);
+    const [pendingConfirm, setPendingConfirm] = useState(null);
+    const isNavVisibleForStamps = canShowNavStamps({
+        isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, openPanel,
+    });
+    const isOnSetupWithNav = isSetupStampScene(isNavVisibleForStamps, navTab);
+    const handleNavigateToStamps = useCallback(() => {
+        if (stateRef.current.navTab !== "play" || stateRef.current.isPlayingGame || stateRef.current.isSpectating) return;
+        setOpenPanel(null);
+        updateSession({ navTab: 'stamps' });
+    }, [updateSession]);
+
     const [difficulty, setDifficulty] = useState(() => getStorageItem('sudoku_difficulty', 'medium') || 'medium');
     const [variant, setVariant] = useState(() => normalizeVariant(getStorageItem('sudoku_variant', '3x3') || '3x3'));
     const [spectatedGameMode, setSpectatedGameMode] = useState(null);
@@ -202,10 +254,21 @@ export function App() {
             variant: normalizeVariant(getStorageItem('sudoku_variant', '3x3') || '3x3'),
         }),
     });
+    const stamps = useStamps({
+        soundEffectsRef,
+        isOnSetupWithNav,
+        canCelebrate: getStampCelebrationAvailability({pendingConfirm, openPanel, settingsCatOpen, isNativeApp, legalPage, isNavVisibleForStamps, gameState}),
+        onNavigateToStamps: handleNavigateToStamps,
+    });
+
+    const recordTutorialLessons = stamps.recordTutorialLessons;
+    useEffect(() => {
+        recordTutorialLessons(completedTutorialLessons);
+    }, [completedTutorialLessons, recordTutorialLessons]);
+
     const [elapsedSeconds, setElapsedSeconds] = useState(() => gameState.elapsedSeconds || 0);
     const [activeLobbyRooms, setActiveLobbyRooms] = useState([]);
     const [connectionStatus, setConnectionStatus] = useState('disconnected');
-    const [openPanel, setOpenPanel] = useState(null);
     const isHelpOpen = openPanel === 'guide';
     const isGameInfoOpen = openPanel === 'info';
     const isTutorialOpen = openPanel === 'tutorial';
@@ -217,7 +280,6 @@ export function App() {
             setElapsedSeconds(nextElapsed);
         }
     }, []);
-    const [pendingConfirm, setPendingConfirm] = useState(null);
     const [incomingJoinRequests, setIncomingJoinRequests] = useState([]);
     const incomingJoinRequest = incomingJoinRequests[0] || null;
     const [pendingJoinRequest, setPendingJoinRequest] = useState(null);
@@ -288,6 +350,7 @@ export function App() {
             activeLobbyRooms,
             messages,
             ticTacToeActive,
+            stampCelebrationActive: Boolean(stamps.activeCelebration),
             ticTacToeChallenge: ticTacToe.challenge,
             isRetroMode,
         };
@@ -345,6 +408,7 @@ export function App() {
             return;
         }
         soundEffectsRef.current?.playFistBump?.();
+        stamps.recordFistBump();
         triggerFistBump({ index, phraseKey });
         const cur = stateRef.current;
         const activeVariant = cur.gameState.variant || inferVariantFromBoardLength(cur.gameState.board?.length);
@@ -352,7 +416,7 @@ export function App() {
         const phrase = cur.messages?.[phraseKey] || 'Awesome!';
         const template = cur.messages?.fistBumpAnnouncement || 'Fist bump! Both players solved {cell} at the same time — {phrase}';
         announce(template.replace('{cell}', cellCoord).replace('{phrase}', phrase));
-    }, [announce, soundEffectsRef, triggerFistBump]);
+    }, [announce, soundEffectsRef, stamps, triggerFistBump]);
 
     const broadcastAndTriggerFistBump = useCallback((index, value) => {
         const cur = stateRef.current;
@@ -380,7 +444,7 @@ export function App() {
         }
     }, [broadcastAndTriggerFistBump]);
 
-    const handleRemoteCellSolveForFistBump = useCallback((data, patchedState) => {
+    const handleRemoteCellSolveForFistBump = useCallback((data, patchedState, previousBoard) => {
         const cur = stateRef.current;
         if (!cur.onlineGameId || cur.isSpectating || (cur.myRole !== 'host' && cur.myRole !== 'guest')) {
             return;
@@ -391,6 +455,7 @@ export function App() {
         const expected = patchedState?.solution?.[data.index];
         const isCorrect = expected > 0 ? data.value === expected : !patchedState?.conflicts?.includes(data.index);
         if (!isCorrect) return;
+        easterEggActionRef.current?.('remote_units', { units: detectNewlyCompletedUnits(previousBoard, patchedState.board, patchedState.variant, data.index) });
         const match = coopFistBumpTrackerRef.current.recordRemoteSolve(data.index, data.value);
         if (match.matched) {
             broadcastAndTriggerFistBump(data.index, data.value);
@@ -510,6 +575,12 @@ export function App() {
         syncLobbyProgress,
     });
 
+    const easterEggActionRef = useRef(null);
+    const handleStampActionStable = useCallback(
+        (action, payload) => easterEggActionRef.current?.(action, payload),
+        [],
+    );
+
     const {
         broadcastCursor,
         broadcastActiveDigit,
@@ -546,6 +617,7 @@ export function App() {
         showFeedback,
         onLocalCellSolveForFistBump: handleLocalCellSolveForFistBump,
         onTicTacToeShift: ticTacToe.onShift,
+        onStampAction: handleStampActionStable,
         isRetroMode,
     });
 
@@ -555,6 +627,7 @@ export function App() {
             const next = advanceKonamiState(prev, input);
             if (next.completed) {
                 setIsRetroMode(true);
+                stamps.recordKonami();
                 soundEffectsRef.current?.setRetroMode?.(true);
                 soundEffectsRef.current?.playRetroActivate?.();
                 const cur = stateRef.current;
@@ -569,7 +642,7 @@ export function App() {
             }
             return { phase: next.phase, progress: next.progress };
         });
-    }, [isRetroMode, showFeedback, soundEffectsRef]);
+    }, [isRetroMode, showFeedback, soundEffectsRef, stamps]);
 
     const handleShiftWithKonami = useCallback((axis, dir) => {
         if (isRetroMode) return;
@@ -653,7 +726,7 @@ export function App() {
     });
 
     useKeyboardNavigation({
-        isHelpOpen: isHelpOpen || isGameInfoOpen || isTutorialOpen,
+        isHelpOpen: isHelpOpen || isGameInfoOpen || isTutorialOpen || Boolean(stamps.activeCelebration),
         pendingConfirm,
         navTab,
         isPlayingGame: isPlayingGame && !ticTacToe.challenge.game,
@@ -674,18 +747,56 @@ export function App() {
         focusCell,
     });
 
-    const showHints = mode === 'solo' || mode === 'online' || isSpectating;
+    const { isCoopSession, rematchPartnerOnline, completedCoop, completedCoopWithoutPartner } = getCoopStatus({
+        session, currentMembers, gameState, clientId: onlineClientRef.current?.clientId,
+    });
+    const hostOnline = currentMembers.some((m) => m.role === 'host');
+    const { showHints, highlightedDigit, canJoinSpectated, canResumeGame, canShift, canUndo } = getGameActionsVisibility({
+        mode, isSpectating, selectedIndex, activeDigit, gameState, hostOnline, hostJoinPolicy, ticTacToeActive, onlineGameId, isCoopSession,
+    });
     const hintsByCell = useMemo(
         () => (showHints ? aggregateHintsByCell(hintsMap) : new Map()),
         [hintsMap, showHints],
     );
-    const highlightedDigit = selectedIndex !== null && gameState.board[selectedIndex] > 0
-        ? gameState.board[selectedIndex]
-        : activeDigit;
 
-    const { isCoopSession, rematchPartnerOnline, completedCoop, completedCoopWithoutPartner } = getCoopStatus({
-        session, currentMembers, gameState, clientId: onlineClientRef.current?.clientId,
+    const playPartnerCursorIndices = useMemo(() => {
+        const indices = Array.from(guestCursors.values());
+        if (myRole !== 'host' && hostCursorIndex !== null) {
+            indices.push(hostCursorIndex);
+        }
+        return indices;
+    }, [guestCursors, hostCursorIndex, myRole]);
+
+    const easterEggs = useEasterEggs({
+        stamps,
+        soundEffectsRef,
+        showFeedback,
+        messagesRef,
+        gameState,
+        selectedIndex,
+        isPlayingGame: isPlayingGame && navTab === "play",
+        isSpectating,
+        isRetroMode,
+        settingsCatOpen,
+        onSettingsCatOpenChange: setSettingsCatOpen,
+        boardBackgroundId: boardBackground?.id || null,
+        playPartnerCursorIndices,
+        isCoopSession,
     });
+
+    useLayoutEffect(() => {
+        easterEggActionRef.current = easterEggs.handleBoardStampAction;
+    }, [easterEggs.handleBoardStampAction]);
+
+    useStampGameTracking({ gameState, navTab, isPlayingGame, isSpectating, isCoopSession, onlineGameId,
+        currentMembers, onlineClientRef, myRole, musicEnabled, soundEnabled, stamps, easterEggs,
+        nightGhost, ticTacToeGame: ticTacToe.challenge.game });
+
+    useEffect(() => {
+        if (navTab === 'stamps' && !stamps.tabUnlocked) {
+            updateSession({ navTab: 'play' });
+        }
+    }, [navTab, stamps.tabUnlocked, updateSession]);
 
     useEffect(() => {
         if (!completedCoop) return undefined;
@@ -695,21 +806,11 @@ export function App() {
     useEffect(() => {
         if (completedCoopWithoutPartner) closeCompletedCoop();
     }, [closeCompletedCoop, completedCoopWithoutPartner]);
-    const hostOnline = currentMembers.some((m) => m.role === 'host');
-    const canJoinSpectated = isSpectating && hostOnline && hostJoinPolicy !== 'disabled' && gameState.status !== 'solved' && !ticTacToe.challenge.game && Boolean(onlineGameId);
-    const canResumeGame = !isSpectating && mode !== 'watch' && (hasUnsavedProgress(gameState) || isCoopSession);
 
     const watchPartnerCursorIndices = useMemo(
         () => Array.from(guestCursors.values()),
         [guestCursors],
     );
-    const playPartnerCursorIndices = useMemo(() => {
-        const indices = Array.from(guestCursors.values());
-        if (myRole !== 'host' && hostCursorIndex !== null) {
-            indices.push(hostCursorIndex);
-        }
-        return indices;
-    }, [guestCursors, hostCursorIndex, myRole]);
 
     const activeBoardVariant = gameState.variant || inferVariantFromBoardLength(gameState.board?.length);
 
@@ -718,11 +819,11 @@ export function App() {
     );
 
     const {
-        showLegalPage, showGame, showBottomNav, showGlobalRetroBar,
+        showLegalPage, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
         inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
     } = getScreenVisibility({
         isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
-        landscapeLayout, isHelpOpen, isTutorialOpen,
+        landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked: stamps.tabUnlocked,
     });
     const sessionNotices = (
         <SessionNotices
@@ -762,6 +863,8 @@ export function App() {
         floatingReactions: floatingReactions,
         cellRefs: cellRefs,
         onCellSelect: handleCellSelect,
+        ...getPlayerEasterEggHandlers(isSpectating, easterEggs),
+        artworkGlowing: easterEggs.effect?.kind === "art-glow",
         unitCelebration: unitCelebration,
         hintHighlight: hintHighlight,
         fistBump: fistBump,
@@ -789,6 +892,8 @@ export function App() {
         <BottomNav
             activeTab={showLegalPage ? null : navTab}
             isWatchActive={mode === 'watch' || isSpectating}
+            showStampsTab={stamps.tabUnlocked}
+            stampsJustUnlocked={stamps.tabJustUnlocked}
             onSelectTab={(tab) => {
                 closePanel();
                 handleSelectNavTab(tab);
@@ -798,11 +903,13 @@ export function App() {
     );
     const menuLayout = `app-container--with-nav landscape-screen${landscapeLayout ? ' split-panes' : ''}`;
 
+    const appShellClass = `app-container ${showBottomNav ? menuLayout : 'app-container--gameplay'}${easterEggs.isQuaking ? ' app-container--quake' : ''}`;
+
     return (
         <F7App name="Sudoku Shift" theme="auto" darkMode={false} className="f7-shell">
             <div
                 id="sudoku-app"
-                className={`app-container ${showBottomNav ? menuLayout : 'app-container--gameplay'}`}
+                className={appShellClass}
                 data-embedded={isEmbeddedSubpathApp()}
             >
                 {showBottomNav && landscapeLayout && <LandscapeArtwork artwork={landscapeArtwork} />}
@@ -860,6 +967,8 @@ export function App() {
                                     onOpenTutorial={openTutorial}
                                     onDismissTutorialHint={dismissTutorialHint}
                                     onOpenLegalPage={openLegalPage}
+                                    isTitleShifted={easterEggs.isTitleShifted}
+                                    onTitleTap={easterEggs.handleTitleTap}
                                     messages={messages}
                                 />
                                 {setupTutorial && (
@@ -889,6 +998,22 @@ export function App() {
                             />
                         )}
 
+                        {showStampsView && (
+                            <StampsView
+                                stampsState={stamps.stampsState}
+                                language={language}
+                                onReplayStamp={stamps.replayCelebration}
+                                onDiscoverCrookedStamp={stamps.discoverCrookedStamp}
+                                onInkRefill={() => {
+                                    stamps.triggerEvent('ink_refill');
+                                    showFeedback(messages.stampInkRefillNotice || 'Ink pad ran dry — refilled!');
+                                }}
+                                onFinePrint={() => stamps.triggerEvent('fine_print')}
+                                onPawPrint={easterEggs.handlePawPrint}
+                                messages={messages}
+                            />
+                        )}
+
                         {navTab === 'settings' && (
                             <>
                                 <SettingsPanel
@@ -903,10 +1028,16 @@ export function App() {
                                     musicVolume={musicVolume}
                                     soundEnabled={soundEnabled}
                                     soundVolume={soundVolume}
-                                    onChangeTheme={setTheme}
+                                    onChangeTheme={(nextTheme) => {
+                                        setTheme(nextTheme);
+                                        easterEggs.handleThemeFlip(theme, nextTheme);
+                                    }}
                                     onChangeLanguage={setLanguage}
                                     onChangePlayerName={setPlayerName}
-                                    onRandomizePlayerName={randomizePlayerName}
+                                    onRandomizePlayerName={() => {
+                                        randomizePlayerName();
+                                        easterEggs.handleRandomizeName();
+                                    }}
                                     onChangeJoinsAllowed={setJoinsAllowed}
                                     onChangeJoinsAutoAccept={setJoinsAutoAccept}
                                     onChangeMusicEnabled={handleMusicEnabledChange}
@@ -915,6 +1046,9 @@ export function App() {
                                     onChangeSoundVolume={handleSoundVolumeChange}
                                     onOpenGuide={openGuide}
                                     onOpenTutorial={openTutorial}
+                                    onOverscrollCat={easterEggs.openSettingsCat}
+                                    showCatTracks={Boolean(stamps.stampsState.unlocked.settings_cat && !stamps.stampsState.unlocked.cat_tracks)}
+                                    onCatTracks={easterEggs.handleCatTracks}
                                     messages={messages}
                                 />
                                 {settingsGuide && (
@@ -996,6 +1130,7 @@ export function App() {
                                 onSendReaction={(emoji) => {
                                     if (!onlineGameId) return;
                                     triggerFloatingReaction(emoji);
+                                    easterEggs.handleReactionSent(emoji);
                                     onlineClientRef.current?.sendWhisperEvent('reaction', {
                                         emoji,
                                         senderId: onlineClientRef.current?.clientId,
@@ -1009,12 +1144,12 @@ export function App() {
                                 board={gameState.board}
                                 variant={activeBoardVariant}
                                 notesMode={notesMode}
-                                canUndo={Boolean(gameState.history?.length) && gameState.status !== 'solved'}
+                                canUndo={canUndo}
                                 activeDigit={activeDigit}
                                 highlightedDigit={highlightedDigit}
                                 isSolved={gameState.status === 'solved'}
                                 isHintArmed={Boolean(pendingHint)}
-                                canShift={selectedIndex !== null && !isSpectating}
+                                canShift={canShift}
                                 konamiPhase={konamiState.phase}
                                 isRetroMode={isRetroMode}
                                 retroYear={retroYear}
@@ -1050,6 +1185,18 @@ export function App() {
                     onCompleteLesson={handleCompleteTutorialLesson}
                     returnFocusRef={tutorialOpenerRef}
                     onClose={closePanel}
+                    messages={messages}
+                />
+                <StampCelebration
+                    celebration={easterEggs.settingsCatOpen ? null : stamps.activeCelebration}
+                    onDismiss={stamps.dismissCelebration}
+                    messages={messages}
+                />
+                <StampTabRevealEffect active={stamps.tabJustUnlocked} />
+                <EasterEggEffects effect={easterEggs.effect} />
+                <SettingsCatPeek
+                    isOpen={easterEggs.settingsCatOpen}
+                    onClose={easterEggs.closeSettingsCat}
                     messages={messages}
                 />
             </div>

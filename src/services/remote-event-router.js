@@ -167,7 +167,7 @@ export function createRemoteEventRouter(ctx) {
             if (prevBoard[data.index] !== data.value) {
                 ctx.playMoveSoundFeedback(patched, data.index, data.value, unitCompleted);
             }
-            ctx.handleRemoteCellSolveForFistBump?.(data, patched);
+            ctx.handleRemoteCellSolveForFistBump?.(data, patched, prevBoard);
         }
         if (patched.status === 'solved') {
             ctx.setSelectedIndex(null);

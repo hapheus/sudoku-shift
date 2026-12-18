@@ -501,6 +501,45 @@ export function createSoundEffectsPlayer({
         });
     });
 
+    const playSidConcert = () => withReadyContext((activeCtx, dest) => {
+        scheduleChiptuneNotes(activeCtx, dest, [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 523.25], {
+            step: 0.1, duration: 0.14, type: 'square', volume: 0.12,
+        });
+    });
+
+    const playStampPress = () => withReadyContext((activeCtx, dest) => {
+        if (retroMode) {
+            scheduleChiptuneNotes(activeCtx, dest, [220.0, 523.25, 659.25, 1046.5], {
+                step: 0.055,
+                duration: 0.09,
+                type: 'square',
+                volume: 0.15,
+            });
+            return;
+        }
+        // Tactile rubber-stamp press thud followed by a warm celebratory chime
+        scheduleTone(activeCtx, dest, {
+            freq: 155.0,
+            endFreq: 72.0,
+            startOffset: 0,
+            duration: 0.12,
+            type: 'triangle',
+            volume: 0.42,
+            attack: 0.004,
+            filterFreq: 420,
+        });
+        [587.33, 880.0, 1174.66].forEach((freq, i) => {
+            scheduleTone(activeCtx, dest, {
+                freq,
+                startOffset: 0.09 + i * 0.065,
+                duration: i === 2 ? 0.42 : 0.22,
+                type: 'sine',
+                volume: 0.22,
+                attack: 0.008,
+            });
+        });
+    });
+
     const play = (effect) => {
         switch (effect) {
         case 'correct':
@@ -521,6 +560,8 @@ export function createSoundEffectsPlayer({
             return playRetroActivate();
         case 'retro-exit':
             return playRetroExit();
+        case 'stamp':
+            return playStampPress();
         default:
             return false;
         }
@@ -578,6 +619,8 @@ export function createSoundEffectsPlayer({
         playNightGhostSwap,
         playRetroActivate,
         playRetroExit,
+        playStampPress,
+        playSidConcert,
         setRetroMode: (nextRetro) => {
             retroMode = Boolean(nextRetro);
         },

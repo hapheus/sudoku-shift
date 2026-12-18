@@ -457,5 +457,603 @@
   "strat_wWing_example": "A2 und E6 tragen beide {6, 8}. In Zeile 8 gibt es nur zwei 6er (A8 und E8) direkt darunter: Mindestens eines der Enden A2/E6 kann keine 6 sein und wird daher 8. In A6 und E2 (sehen beide) entfällt die 8.",
   "strat_chains_example": "XY-Kette über vier Zweier-Felder: B2 {1, 4} → E2 {4, 7} → E6 {7, 9} → H6 {9, 1}. Ist B2 keine 1, erzwingt die Kette 4 → 7 → 9 → H6 = 1. Mindestens ein Ende (B2 oder H6) ist 1 — in B6 und H2 wird die 1 gestrichen.",
   "strat_finnedSwordfish_example": "Die 3 bildet in Zeilen 2, 5, 8 auf den Spalten B, E, H einen Schwertfisch — gestört durch die goldene Flosse G8 in Block 9. Sowohl bei Flosse G8 = 3 als auch ohne Flosse wird die 3 in H7 und H9 (Spalte H ∩ Block 9) gestrichen.",
-  "strat_emptyRectForcing_example": "Spalte F hat nur zwei 8er (F2, F4). In Block 4 liegen alle 8er nur auf Zeile 4 und Spalte B (das 2×2-Rechteck A5/C5/A6/C6 bleibt leer). Ist F4 = 8, muss 8 in Block 4 in Spalte B stehen — in beiden Fällen (F2 = 8 oder F4 = 8) entfällt 8 in B2."
+  "strat_emptyRectForcing_example": "Spalte F hat nur zwei 8er (F2, F4). In Block 4 liegen alle 8er nur auf Zeile 4 und Spalte B (das 2×2-Rechteck A5/C5/A6/C6 bleibt leer). Ist F4 = 8, muss 8 in Block 4 in Spalte B stehen — in beiden Fällen (F2 = 8 oder F4 = 8) entfällt 8 in B2.",
+  "navStamps": "Stempel",
+  "stampsTitle": "Stempelbuch",
+  "stampsSummarySingle": "1 Stempel gesammelt",
+  "stampsSummaryPlural": "{count} Stempel gesammelt",
+  "stampsSummarySubtitle": "Jede besondere Partie hinterlässt einen bleibenden Abdruck in deinem Heft.",
+  "stampUnlockedOn": "Gestempelt am {date}",
+  "stampReplayHint": "Nochmal ansehen",
+  "stampUnlockedEyebrow": "Neuer Stempel",
+  "stampReplayEyebrow": "Aus deinem Stempelbuch",
+  "stampBookUnlockedNote": "Dein Stempelbuch findest du jetzt in der Navigationsleiste.",
+  "stampOpenBookCta": "Wunderbar",
+  "stampContinueCta": "Weiter",
+  "stampsOpenSectionTitle": "Offene Stempel",
+  "stampsOpenSectionDesc": "Ziele, die auf deinen nächsten Abdruck warten.",
+  "stampsHiddenSectionTitle": "Versteckte Stempel",
+  "stampsHiddenSectionDesc": "Geheime Abdrücke, die entdeckt werden wollen.",
+  "stampHiddenTitle": "???",
+  "stampHiddenAria": "Versteckter Stempel",
+  "stampHiddenSubtitle": "Ein kleines Geheimnis wartet im Raster.",
+  "stampCrookedHint0": "Irgendetwas stimmt hier nicht ganz.",
+  "stampCrookedHint1": "Schon fast gerade… gib ihr noch einen kleinen Stups.",
+  "stampCrookedHint2": "Nur noch ein kleines Stück!",
+  "stampCrookedAria": "Schiefer geheimer Stempel — zum Geraderücken antippen",
+  "stampsCategories": {
+    "milestones": "Erste Schritte & Meilensteine",
+    "shifts": "Shift-Kunst",
+    "precision": "Präzision & Tempo",
+    "coop": "Zusammen stark",
+    "watch": "Am Spielfeldrand",
+    "streaks": "Im eigenen Takt",
+    "calendar": "Durchs Jahr",
+    "secrets": "Geheimnisse & Kuriositäten"
+  },
+  "stampsCategoryDescs": {
+    "milestones": "Dein Weg durch Bretter, Größen und Schwierigkeitsgrade.",
+    "shifts": "Das Brett bewegen, ohne je eine Regel zu brechen.",
+    "precision": "Ruhiger Fokus, reine Tinte und müheloser Flow.",
+    "coop": "Gemeinsame Bretter, eingespielte Hände und direkte Rematches.",
+    "watch": "Live mitfiebern, anfeuern und den entscheidenden Tipp flüstern.",
+    "streaks": "Tag für Tag ans Brett zurückkehren — ganz ohne Druck, einfach entdeckt.",
+    "calendar": "Jahreszeiten und Monate — jeder Abschnitt hinterlässt sein eigenes Zeichen.",
+    "secrets": "Kleine Überraschungen für Neugierige und Aufmerksame."
+  },
+  "stampsItems": {
+    "first_impression": {
+      "title": "Erster Abdruck",
+      "desc": "Du hast dein erstes Sudoku gelöst und dein Stempelbuch geöffnet.",
+      "criteria": "Löse dein erstes Sudoku."
+    },
+    "graduated": {
+      "title": "Gut gerüstet",
+      "desc": "Alle vier Tutorial-Lektionen abgeschlossen — du kennst das Brett in- und auswendig.",
+      "criteria": "Schließe alle 4 Tutorial-Lektionen ab."
+    },
+    "two_worlds": {
+      "title": "Zwei Welten",
+      "desc": "Zuhause auf dem flinken 6×6 genauso wie auf dem klassischen 9×9.",
+      "criteria": "Löse mindestens ein 6×6- und ein 9×9-Sudoku."
+    },
+    "full_spectrum": {
+      "title": "Das ganze Spektrum",
+      "desc": "Jeden Schwierigkeitsgrad gemeistert — von Leicht bis Experte.",
+      "criteria": "Löse je ein Puzzle auf Leicht, Mittel, Schwer und Experte."
+    },
+    "compact_master": {
+      "title": "Klein, aber fein",
+      "desc": "Kleines Brett, scharfe Logik — ein 6×6-Expertenrätsel gelöst.",
+      "criteria": "Löse ein 6×6-Puzzle auf Experte."
+    },
+    "masterpiece": {
+      "title": "Meisterstück",
+      "desc": "Ein komplettes 9×9-Brett auf Experte erfolgreich gelöst.",
+      "criteria": "Löse ein 9×9-Puzzle auf Experte."
+    },
+    "regular": {
+      "title": "Stammgast",
+      "desc": "Zehn Sudokus gelöst. Dein Stempelkissen ist schon gut in Gebrauch.",
+      "criteria": "Löse 10 Sudokus insgesamt."
+    },
+    "collector": {
+      "title": "Sammelfieber",
+      "desc": "Fünfzig gelöste Sudokus. Da kommt einiges an Tinte zusammen!",
+      "criteria": "Löse 50 Sudokus insgesamt."
+    },
+    "new_perspective": {
+      "title": "Perspektivwechsel",
+      "desc": "Manchmal reicht ein einziger Shift, um das ganze Brett neu zu sehen.",
+      "criteria": "Führe mindestens einen Shift aus und löse das Puzzle."
+    },
+    "full_motion": {
+      "title": "Alles in Bewegung",
+      "desc": "Hoch, runter, links und rechts — alle vier Shift-Richtungen in einer Partie genutzt.",
+      "criteria": "Nutze alle 4 Shift-Richtungen (hoch, runter, links, rechts) in einem gelösten Spiel."
+    },
+    "grand_rearrangement": {
+      "title": "Großer Umbau",
+      "desc": "Mindestens zehn Shifts unterwegs — und am Ende saß trotzdem jede Zahl.",
+      "criteria": "Löse ein Puzzle nach mindestens 10 Shifts."
+    },
+    "all_on_your_own": {
+      "title": "Aus eigener Kraft",
+      "desc": "Auf Mittel oder höher ganz ohne einen einzigen Hinweis gelöst.",
+      "criteria": "Löse ein Puzzle (Mittel oder höher) ohne Hinweise."
+    },
+    "clean_ink": {
+      "title": "Reine Tinte",
+      "desc": "Ein 9×9-Puzzle komplett ohne Konflikte und ohne Hinweise vollendet.",
+      "criteria": "Löse ein 9×9-Puzzle ohne Konflikte und ohne Hinweise."
+    },
+    "pure_memory": {
+      "title": "Kopfsache",
+      "desc": "Ganz ohne Notizen und Hinweise gelöst. Alles im Kopf behalten.",
+      "criteria": "Löse ein Puzzle ohne Bleistift-Notizen und ohne Hinweise."
+    },
+    "quick_spark": {
+      "title": "Blitzpartie",
+      "desc": "Ein 6×6-Brett in unter 1:30 Min. gelöst.",
+      "criteria": "Löse ein 6×6-Puzzle unter 1:30 Min."
+    },
+    "in_the_flow": {
+      "title": "Im Flow",
+      "desc": "Ein 9×9-Puzzle (Mittel oder höher) in unter 5 Minuten gemeistert.",
+      "criteria": "Löse ein 9×9-Puzzle (Mittel oder höher) unter 5:00 Min."
+    },
+    "better_together": {
+      "title": "Vier Augen sehen mehr",
+      "desc": "Dein erstes Online-Co-op-Puzzle gemeinsam gelöst.",
+      "criteria": "Löse ein Online-Co-op-Puzzle."
+    },
+    "in_sync": {
+      "title": "Gleichklang",
+      "desc": "Beide haben mindestens 40 % der gemeinsam ausgefüllten Felder beigetragen.",
+      "criteria": "Löse ein Co-op-Puzzle mit mindestens 40 % der gemeinsam ausgefüllten Felder pro Spieler."
+    },
+    "from_the_sidelines": {
+      "title": "Am Spielfeldrand",
+      "desc": "Du hast live zugeschaut und angefeuert oder einen Tipp gegeben.",
+      "criteria": "Sende beim Zuschauen eine Reaktion oder schlage einen Hinweis vor."
+    },
+    "witching_hour": {
+      "title": "Geisterstunde",
+      "desc": "Der Nachtgeist hat nach Mitternacht dein Brett verschoben — und du hast es trotzdem gelöst.",
+      "hint": "Manche Bretter verschieben sich nach Mitternacht von selbst …"
+    },
+    "old_school": {
+      "title": "Alte Schule",
+      "desc": "Du hast den legendären Code über die Shift-Tasten eingegeben und bist nach 1981 gereist.",
+      "hint": "Zwei hoch, zwei runter … der Rest ist Legende."
+    },
+    "great_minds": {
+      "title": "Zwei Köpfe, ein Gedanke",
+      "desc": "Zwei Hände haben im selben Augenblick exakt dieselbe Zahl gesetzt.",
+      "hint": "Wenn zwei Hände im Co-op genau im selben Augenblick dieselbe Zahl setzen."
+    },
+    "shift_showdown": {
+      "title": "Shift-Duell",
+      "desc": "Gegenseitiges Zurückschieben hat das Sudoku in ein geheimes Duell verwandelt.",
+      "hint": "Wer im Co-op stur zurückschiebt, landet in einem anderen Spiel."
+    },
+    "three_in_a_row": {
+      "title": "Drei in einer Reihe",
+      "desc": "Sieg im geheimen Tic-Tac-Toe-Duell!",
+      "hint": "Nicht nur neun Zahlen zählen — manchmal reichen drei Zeichen."
+    },
+    "one_more_round": {
+      "title": "Zugabe!",
+      "desc": "Eine gemeinsame Partie war nicht genug — auch das Rematch wurde gelöst.",
+      "hint": "Wenn ein gemeinsames Brett einfach nicht genug ist."
+    },
+    "unmoved": {
+      "title": "Unverrückt",
+      "desc": "Ein 9×9-Sudoku auf Schwer oder Experte gelöst, ohne eine Zeile oder Spalte zu verschieben.",
+      "hint": "Manchmal ist der kühnste Zug auf einem schweren 9×9, gar nichts zu verschieben."
+    },
+    "no_safety_net": {
+      "title": "Ohne Netz",
+      "desc": "Ein 9×9-Puzzle ganz ohne Rückgängig und ohne Hinweise gemeistert.",
+      "hint": "Trau dich, ohne Rückgängig oder Hinweise ins Ziel zu kommen."
+    },
+    "morning_coffee": {
+      "title": "Morgenkaffee",
+      "desc": "Ein Rätsel zwischen 5 und 8 Uhr morgens gelöst.",
+      "hint": "Am schönsten, wenn morgens gerade erst der Kaffee duftet."
+    },
+    "whispered_hint": {
+      "title": "Flüsterpost",
+      "desc": "Dein Zuschauer-Hinweis hat ein Live-Brett bis zur Lösung begleitet.",
+      "hint": "Ein leiser Tipp vom Spielfeldrand hilft manchmal bis ins Ziel."
+    },
+    "crooked_stamp": {
+      "title": "Der schiefe Stempel",
+      "desc": "Du konntest einfach nicht widerstehen, die schiefe Karte im Stempelbuch geradezurücken.",
+      "hint": ""
+    },
+    "streak_3": {
+      "title": "Aller guten Dinge",
+      "desc": "Drei Tage hintereinander ein Sudoku gelöst — ein schöner kleiner Rhythmus.",
+      "hint": "Aller guten Dinge sind drei — Tag für Tag."
+    },
+    "streak_7": {
+      "title": "Sieben Tage, sieben Bretter",
+      "desc": "Eine ganze Woche lang jeden Tag mindestens ein Puzzle gelöst.",
+      "hint": "Sieben Tage hintereinander, ganz gleich, wann du beginnst."
+    },
+    "streak_14": {
+      "title": "Zwei Wochen im Takt",
+      "desc": "Vierzehn Tage am Stück dabei geblieben — ganz entspannt im Flow.",
+      "hint": "Zwei ruhige Wochen hintereinander am Brett."
+    },
+    "streak_30": {
+      "title": "Mondzyklus",
+      "desc": "Dreißig Tage in Folge gerätselt — ein ganzer Monat voller Konzentration.",
+      "hint": "Dreißig Tage, jeden Tag ein gelöstes Rätsel."
+    },
+    "streak_100": {
+      "title": "Hundert Tage Tinte",
+      "desc": "Hundert Tage hintereinander am Brett — eine außergewöhnliche Serie.",
+      "hint": "Dreistellig viele Tage am Stück — wenn das Rätsel zum Ritual wird."
+    },
+    "season_spring": {
+      "title": "Frühlingsluft",
+      "desc": "Ein Rätsel gelöst, während die Tage im Frühling wieder länger werden.",
+      "hint": "Wenn die ersten Knospen aufgehen und die Tage länger werden."
+    },
+    "season_summer": {
+      "title": "Sommersonne",
+      "desc": "Ein sonniger Sommer-Abdruck in deinem Stempelbuch.",
+      "hint": "Warme Abende, langer Sonnenschein und ein Brett im Schatten."
+    },
+    "season_autumn": {
+      "title": "Herbstlaub",
+      "desc": "Klare Luft, bunte Blätter und ein gemütliches Herbst-Sudoku.",
+      "hint": "Wenn sich das Laub golden färbt und die Luft kühler wird."
+    },
+    "season_winter": {
+      "title": "Winterruhe",
+      "desc": "Ein ruhiges Winterrätsel in der stillsten Jahreszeit gelöst.",
+      "hint": "Draußen klirrende Kälte, drinnen ruhige Konzentration."
+    },
+    "month_01": {
+      "title": "Januar-Stempel",
+      "desc": "Frische Tinte für ein neues Jahr — im Januar gelöst.",
+      "hint": "Frische Tinte im allerersten Monat des Kalenders."
+    },
+    "month_02": {
+      "title": "Februar-Stempel",
+      "desc": "Ein warmes Rätsel im kürzesten Monat des Jahres.",
+      "hint": "Warte auf den kürzesten Monat des Jahres."
+    },
+    "month_03": {
+      "title": "März-Stempel",
+      "desc": "Erster Frühlingswind — im März gelöst.",
+      "hint": "Wenn der Winter im dritten Monat langsam seine Koffer packt."
+    },
+    "month_04": {
+      "title": "April-Stempel",
+      "desc": "Ob Regen oder Sonne — im April ein Brett vollendet.",
+      "hint": "Wechselhaftes Wetter, klare Logik — der vierte Monat."
+    },
+    "month_05": {
+      "title": "Mai-Stempel",
+      "desc": "In voller Blüte — im Mai gelöst.",
+      "hint": "Im fünften Monat steht alles in voller Blüte."
+    },
+    "month_06": {
+      "title": "Juni-Stempel",
+      "desc": "Lange Tage und klare Raster — im Juni gelöst.",
+      "hint": "Halbzeit im Jahr, wenn es abends kaum dunkel wird."
+    },
+    "month_07": {
+      "title": "Juli-Stempel",
+      "desc": "Hochsommer-Fokus — im Juli gelöst.",
+      "hint": "Hochsommer-Ruhe im siebten Monat."
+    },
+    "month_08": {
+      "title": "August-Stempel",
+      "desc": "Goldenes Spätsommerlicht — im August gelöst.",
+      "hint": "Spätsommerlicht im achten Monat."
+    },
+    "month_09": {
+      "title": "September-Stempel",
+      "desc": "Ein neuer Takt zum Herbstbeginn — im September gelöst.",
+      "hint": "Monat neun — wenn die Luft erstmals nach Herbst riecht."
+    },
+    "month_10": {
+      "title": "Oktober-Stempel",
+      "desc": "Laternenlicht und klare Logik — im Oktober gelöst.",
+      "hint": "Raschelndes Laub und frühe Dämmerung im zehnten Monat."
+    },
+    "month_11": {
+      "title": "November-Stempel",
+      "desc": "Kerzenschein und ruhige Konzentration — im November gelöst.",
+      "hint": "Nebelmorgen und ruhige Abende im elften Monat."
+    },
+    "month_12": {
+      "title": "Dezember-Stempel",
+      "desc": "Zwischen den Jahren – ein Sudoku im Dezember gelöst.",
+      "hint": "Das letzte Kapitel des Kalenderjahres."
+    },
+    "leap_day": {
+      "title": "Schalttag",
+      "desc": "Einmal alle vier Jahre — ein seltener Abdruck vom 29. Februar.",
+      "hint": "Ein geschenkter Tag, der nur alle vier Jahre im Kalender steht."
+    },
+    "advent_1": {
+      "title": "Erste Kerze",
+      "desc": "Am 1. Advent ein Sudoku gelöst.",
+      "hint": "Die allererste Kerze auf dem Kranz brennt."
+    },
+    "advent_2": {
+      "title": "Zweite Kerze",
+      "desc": "Zwei Kerzen leuchten — am 2. Advent gelöst.",
+      "hint": "Zwei ruhige Flammen an einem Adventssonntag."
+    },
+    "advent_3": {
+      "title": "Dritte Kerze",
+      "desc": "Drei Kerzen brennen — am 3. Advent gelöst.",
+      "hint": "Drei Lichter leuchten, das Fest rückt näher."
+    },
+    "advent_4": {
+      "title": "Vierte Kerze",
+      "desc": "Alle vier Kerzen leuchten — am 4. Advent gelöst.",
+      "hint": "Der letzte Sonntag vor Weihnachten — alle vier Flammen scheinen."
+    },
+    "christmas_eve": {
+      "title": "Stille Nacht",
+      "desc": "Ein friedliches Rätsel an Heiligabend gelöst.",
+      "hint": "Der besondere Abend kurz vor den Feiertagen."
+    },
+    "christmas_days": {
+      "title": "Weihnachtszauber",
+      "desc": "Festliche Ruhe an den Weihnachtsfeiertagen.",
+      "hint": "Ein gemütliches Brett an den Festtagen Ende Dezember."
+    },
+    "new_year": {
+      "title": "Guten Rutsch",
+      "desc": "Zum Jahreswechsel ein Sudoku vollendet.",
+      "hint": "Genau dann, wenn das alte Jahr dem neuen Platz macht."
+    },
+    "pi_day": {
+      "title": "3,14…",
+      "desc": "Am Pi-Tag (14. März) gelöst — ein Fest der Zahlen.",
+      "hint": "Eine berühmte Kreiszahl verbirgt sich in einem Frühlingsdatum."
+    },
+    "easter": {
+      "title": "Osterei",
+      "desc": "Ein echtes Osterrätsel an Ostersonntag oder Ostermontag gelöst.",
+      "hint": "Ein Frühlingsfest, dessen Datum dem Mond folgt."
+    },
+    "halloween": {
+      "title": "Kürbisgeist",
+      "desc": "Schaurig-schöne Logik am 31. Oktober.",
+      "hint": "Wenn Ende Oktober die Kürbisse leuchten."
+    },
+    "valentines": {
+      "title": "Herzenssache",
+      "desc": "Ein bisschen Zahlenliebe am 14. Februar.",
+      "hint": "Ein Tag im Februar, der ganz im Zeichen der Zuneigung steht."
+    },
+    "summer_solstice": {
+      "title": "Längster Tag",
+      "desc": "Am 21. Juni ein sommerliches Sudoku gelöst.",
+      "hint": "Wenn die Sonne am höchsten steht und der Tag nicht enden will."
+    },
+    "winter_solstice": {
+      "title": "Längste Nacht",
+      "desc": "Am 21. Dezember ein winterliches Sudoku gelöst.",
+      "hint": "Die längste Nacht des Jahres, kurz bevor das Licht zurückkehrt."
+    },
+    "friday_13th": {
+      "title": "Glückskatze",
+      "desc": "An einem Freitag, dem 13. gelöst — Aberglaube hat hier keine Chance.",
+      "hint": "Eine berühmt-berüchtigte Kombination aus Wochentag und Datum."
+    },
+    "wish_time": {
+      "title": "Wünsch dir was",
+      "desc": "Punkt 11:11 oder 22:22 Uhr ein Rätsel gelöst.",
+      "hint": "Zwei gleiche Paare auf der Uhr, einmal am Vormittag und einmal am Abend."
+    },
+    "leet_time": {
+      "title": "5UD0KU 3L173",
+      "desc": "Punkt 13:37 Uhr gelöst — willkommen in der 1337-Liga.",
+      "hint": "7H3 71M3 15 R1GH7."
+    },
+    "pencil_snap": {
+      "title": "Bleistiftbruch",
+      "desc": "Alle möglichen Kandidaten gleichzeitig in eine einzige Zelle gequetscht.",
+      "hint": "Was passiert, wenn du wirklich alle Kandidaten in ein einzelnes Feld schreibst?"
+    },
+    "perfect_diagonal": {
+      "title": "X-Faktor",
+      "desc": "Ein 9×9-Brett, dessen Diagonale alle Ziffern von 1 bis 9 enthielt.",
+      "hint": "Manchmal trägt sogar eine Diagonale im 9×9 alle neun Zahlen."
+    },
+    "stubborn_clue": {
+      "title": "In Stein gemeißelt",
+      "desc": "Siebenmal auf dieselbe Startzahl geklopft — sie rührt sich trotzdem nicht.",
+      "hint": "Manche Zahlen sind erstaunlich stur."
+    },
+    "number_scale": {
+      "title": "Tonleiter",
+      "desc": "Alle Ziffern in aufsteigender Reihenfolge korrekt eingesetzt.",
+      "hint": "Auch Zahlen können eine Melodie ergeben."
+    },
+    "final_spotlight": {
+      "title": "Spannungsbogen",
+      "desc": "Kurz innegehalten, um das allerletzte leere Feld gebührend zu genießen.",
+      "hint": "Wenn nur noch ein einziges Feld frei ist: kurz durchatmen vor dem Finale."
+    },
+    "rewind_tape": {
+      "title": "Zurückgespult",
+      "desc": "Zehn Züge am Stück rückgängig gemacht.",
+      "hint": "Wie weit reicht deine Vergangenheit?"
+    },
+    "favorite_digit": {
+      "title": "Lieblingszahl",
+      "desc": "Mithilfe einer fixierten Zahl zuerst alle ihre Vorkommen vervollständigt.",
+      "hint": "Such dir eine Lieblingszahl per Vormerken aus und schließ sie als Erstes komplett ab."
+    },
+    "mirror_time": {
+      "title": "Spiegelzeit",
+      "desc": "Bei einer Spielzeit gelöst, die sich vorwärts und rückwärts gleich liest.",
+      "hint": "Manche Momente haben zwei Leserichtungen."
+    },
+    "sleepy_cell": {
+      "title": "Kurz weggenickt",
+      "desc": "Deine ausgewählte Zelle ist beim Nachdenken kurz eingeschlafen.",
+      "hint": "Lass eine gewählte Zelle beim Nachdenken einfach mal eine ruhige Minute in Frieden."
+    },
+    "full_circle": {
+      "title": "Karussellfahrt",
+      "desc": "Dieselbe Reihe oder Spalte einmal komplett im Kreis zurückgeschoben.",
+      "hint": "Eine Reise kann genau dort enden, wo sie begonnen hat."
+    },
+    "shift_quake": {
+      "title": "Richterskala",
+      "desc": "Acht schnelle Shifts in unter drei Sekunden ließen das Brett beben.",
+      "hint": "Verschiebe so schnell du kannst — vielleicht beginnt das Brett zu beben."
+    },
+    "rubik_square": {
+      "title": "Im Quadrat",
+      "desc": "Mit vier Shifts einmal sauber im Quadrat gewandert.",
+      "hint": "Zeichne mit den Shift-Pfeilen ein kleines Quadrat aus vier Richtungen."
+    },
+    "indecisive_name": {
+      "title": "Qual der Wahl",
+      "desc": "Zehnmal hintereinander den Zufallsnamen neu gewürfelt.",
+      "hint": "Schwer, einen Namen zu wählen? Würfle in den Einstellungen einfach weiter."
+    },
+    "light_switch": {
+      "title": "Lichtschalter",
+      "desc": "Sechsmal schnell zwischen Hell und Dunkel hin- und hergeschaltet.",
+      "hint": "Wer spielt denn da mit dem Licht?"
+    },
+    "title_shift": {
+      "title": "Verrückter Titel",
+      "desc": "Sogar das Sudoku-Shift-Logo kann sich verschieben.",
+      "hint": "Tippe auf der Startseite ein paarmal auf den Spieltitel."
+    },
+    "gallery_lover": {
+      "title": "Vernissage",
+      "desc": "Auf zehn verschiedenen Brett-Hintergründen gespielt.",
+      "hint": "Entdecke über deine Partien hinweg genug verschiedene Brett-Kunstwerke."
+    },
+    "silent_solver": {
+      "title": "Leise Töne",
+      "desc": "Ein komplettes Rätsel in völliger Stille (Musik & Sound aus) gelöst.",
+      "hint": "Manchmal ist völlige Stille der schönste Soundtrack."
+    },
+    "golden_assist": {
+      "title": "Die goldene Vorlage",
+      "desc": "Ein Zuschauer-Hinweis hat dir zur letzten fehlenden Zahl verholfen.",
+      "hint": "Lass den Tipp eines Zuschauers den allerletzten Zug verwandeln."
+    },
+    "party_starter": {
+      "title": "Stimmungskanone",
+      "desc": "Fünf verschiedene Reaktionen beim Live-Zuschauen geschickt.",
+      "hint": "Feuere ein Live-Spiel mit möglichst vielen verschiedenen Reaktionen an."
+    },
+    "cursor_tag": {
+      "title": "Gleichschritt",
+      "desc": "Im Co-op auf fünf verschiedenen Feldern mit dem Partner zusammengetroffen.",
+      "hint": "Trefft euch im Co-op immer wieder auf genau denselben Feldern."
+    },
+    "guardian_angel": {
+      "title": "Schutzengel",
+      "desc": "Im Co-op eine fehlerhafte Zahl des Partners sanft korrigiert.",
+      "hint": "Rette im Co-op leise ein Feld, bei dem dein Partner danebenlag."
+    },
+    "ink_refill": {
+      "title": "Nachgetankt",
+      "desc": "Denselben Stempel fünfmal angesehen, bis das Stempelkissen nachfüllen musste.",
+      "hint": "Schau dir denselben Stempel immer wieder an, bis die Tinte knapp wird."
+    },
+    "fine_print": {
+      "title": "Das Kleingedruckte",
+      "desc": "Du hast selbst die letzte Ecke deines Stempelbuchs erkundet.",
+      "hint": "Die besten Geheimnisse stehen manchmal ganz unten."
+    },
+    "settings_cat": {
+      "title": "Katzenjammer",
+      "desc": "Hinter den Einstellungen versteckte sich eine Katze mit erstaunlichem Zahlentalent.",
+      "hint": "Manchmal versteckt sich etwas hinter dem Ende."
+    },
+    "century_ink": {
+      "title": "Hundertfach gestempelt",
+      "desc": "Hundert Sudokus gelöst.",
+      "criteria": "Löse insgesamt 100 Sudokus."
+    },
+    "versatile_master": {
+      "title": "Alleskönner",
+      "desc": "Beide Rastergrößen auf allen vier Stufen gemeistert.",
+      "criteria": "Löse beide Rastergrößen auf allen vier Schwierigkeitsgraden."
+    },
+    "shift_artist": {
+      "title": "Schichtwechsel",
+      "desc": "Hundertmal das Brett verschoben.",
+      "criteria": "Führe insgesamt 100 Shifts aus."
+    },
+    "turning_point": {
+      "title": "Herumgedreht",
+      "desc": "Nach einem Shift eine Reihe, Spalte oder einen Block vervollständigt.",
+      "criteria": "Vervollständige nach einem Shift eine Reihe, Spalte oder einen Block."
+    },
+    "second_chance": {
+      "title": "Zweite Chance",
+      "desc": "Nach mindestens sieben Tagen zu einem Rätsel zurückgekehrt und es gelöst.",
+      "hint": "Manche Rätsel warten geduldig auf deine Rückkehr."
+    },
+    "hand_in_hand": {
+      "title": "Hand in Hand",
+      "desc": "Fünf Co-op-Partien gemeinsam gelöst.",
+      "criteria": "Löse fünf Co-op-Partien."
+    },
+    "guest_of_honor": {
+      "title": "Ehrengast",
+      "desc": "Einer laufenden Partie beigetreten und sie gemeinsam gelöst.",
+      "criteria": "Tritt einer laufenden Partie bei und löse sie gemeinsam."
+    },
+    "nine_by_nine": {
+      "title": "Neun mal neun",
+      "desc": "Am 9. September ein 9×9-Sudoku gelöst.",
+      "hint": "Zwei Neunen im Kalender, neun Ziffern auf dem Brett."
+    },
+    "upside_down": {
+      "title": "Verkehrte Welt",
+      "desc": "Die Sechs und die Neun haben einen Salto gemacht.",
+      "hint": "Manche Zahlen sehen die Welt aus einer anderen Perspektive."
+    },
+    "art_break": {
+      "title": "Kunstpause",
+      "desc": "Das enthüllte Kunstwerk zum Leben erweckt.",
+      "hint": "Hinter den Zahlen wartet manchmal noch mehr."
+    },
+    "ghost_buddy": {
+      "title": "Geisterfreund",
+      "desc": "Dem Nachtgeist Hallo gesagt.",
+      "hint": "Auch nachts muss man manchmal einfach Hallo sagen."
+    },
+    "sid_concert": {
+      "title": "SID-Konzert",
+      "desc": "Eine geheime Melodie im Retro-Modus entdeckt.",
+      "hint": "Die Achtziger hatten ihren ganz eigenen Sound."
+    },
+    "cat_tracks": {
+      "title": "Auf leisen Pfoten",
+      "desc": "Den Spuren der Zahlenkatze gefolgt.",
+      "hint": "Irgendjemand war wohl schon vor dir hier."
+    },
+    "double_act": {
+      "title": "Doppelpack",
+      "desc": "Zwei verschiedene Einheiten im Co-op fast gleichzeitig vervollständigt.",
+      "hint": "Zwei kleine Erfolge können einen großen ergeben."
+    },
+    "midnight_ink": {
+      "title": "Mitternachtstinte",
+      "desc": "Um Mitternacht ein Sudoku gelöst.",
+      "hint": "Wenn alle vier Ziffern von vorne beginnen."
+    },
+    "paw_print": {
+      "title": "Pfotenabdruck",
+      "desc": "Eine Tintenspur der Zahlenkatze im Stempelbuch entdeckt.",
+      "hint": "Wer ist denn durch das Stempelkissen gelaufen?"
+    }
+  },
+  "settingsCatTitle": "Miau! Du hast mich gefunden.",
+  "settingsCatBody": "Hier unten gibt’s keine geheimen Einstellungen… nur mich, wie ich eine 9 zur 6 kippe.",
+  "settingsCatClose": "Streicheln & schließen",
+  "stampFinePrintText": "Du hast wirklich bis ganz nach unten geschaut.",
+  "stampInkRefillNotice": "Stempelkissen leer — kurz nachgetankt!",
+  "eeStubbornClue": "Ich rühr mich nicht vom Fleck!",
+  "eeFullCircle": "Einmal im Kreis — willkommen zurück!",
+  "eeLightSwitch": "Licht an, Licht aus — Stromrechnung kommt!",
+  "eeRewind": "REW ⏪",
+  "eeSleepyZzz": "Zzz",
+  "ghostTapLabel": "Nachtgeist begrüßen",
+  "catTracksLabel": "Katzenspuren",
+  "pawPrintLabel": "Tintenspur der Katze"
 }

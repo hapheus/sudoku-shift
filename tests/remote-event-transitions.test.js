@@ -142,7 +142,7 @@ describe('remote cell edits', () => {
         expect(h.clearPendingHint).toHaveBeenCalledWith(false);
         expect(h.clearHintsForCell).toHaveBeenCalledWith(h.emptyIndex);
         expect(h.playMoveSoundFeedback).toHaveBeenCalledWith(patched, h.emptyIndex, value, true);
-        expect(h.handleRemoteCellSolveForFistBump).toHaveBeenCalledWith(expect.objectContaining({ index: h.emptyIndex, value }), patched);
+        expect(h.handleRemoteCellSolveForFistBump).toHaveBeenCalledWith(expect.objectContaining({ index: h.emptyIndex, value }), patched, h.gameState.board);
         expect(h.persistSnapshotIfNeeded).toHaveBeenCalledWith(patched);
     });
 

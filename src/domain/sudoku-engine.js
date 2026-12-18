@@ -137,6 +137,7 @@ export function createSudokuGame({ difficulty = 'medium', variant = null, puzzle
     const cellOwners = Array(spec.totalCells).fill(null);
 
     return {
+        puzzleId: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
         variant: spec.id,
         gridSize: spec.gridSize,
         totalCells: spec.totalCells,
@@ -370,6 +371,7 @@ export function undoLastMove(state) {
 export function serializeGameState(state) {
     const spec = getVariantSpec(resolveVariantForState(state));
     return {
+        puzzleId: state.puzzleId,
         variant: spec.id,
         difficulty: state.difficulty,
         requestedDifficulty: state.requestedDifficulty || state.difficulty,
@@ -417,6 +419,7 @@ export function hydrateGameState(raw) {
     const solved = filledCount === spec.totalCells && conflicts.length === 0;
 
     return {
+        puzzleId: typeof raw.puzzleId === "string" && raw.puzzleId ? raw.puzzleId : `legacy:${board.map((v, i) => givens[i] ? v : 0).join("")}:${solution.join("")}`,
         variant: spec.id,
         gridSize: spec.gridSize,
         totalCells: spec.totalCells,
