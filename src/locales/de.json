@@ -28,6 +28,8 @@
   "watchRefresh": "Aktualisieren",
   "watchEmpty": "Aktuell sind keine Live-Spiele aktiv.",
   "watchEmptySub": "Starte ein Spiel unter Spielen – andere können live zusehen oder beitreten.",
+  "watchLoading": "Suche Live-Spiele…",
+  "watchLoadingSub": "Verbinde mit der Live-Lobby.",
   "watchJoin": "Beitreten",
   "watchFull": "Voll",
   "watchJoinsDisabled": "Gesperrt",

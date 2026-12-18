@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasRematchPartner } from '../domain/coop-rematch.js';
 import { rememberCoopPlayers } from '../domain/game-contributions.js';
 import {
@@ -152,12 +152,40 @@ export function useOnlineSession({
         approveJoin: () => {},
         rejectJoin: () => {},
     });
+    const lobbyLoadTimerRef = useRef(null);
+    const [isLobbyLoading, setIsLobbyLoading] = useState(false);
+    const [lobbyTimedOut, setLobbyTimedOut] = useState(false);
+
+    const clearLobbyLoadTimer = useCallback(() => {
+        if (lobbyLoadTimerRef.current) {
+            clearTimeout(lobbyLoadTimerRef.current);
+            lobbyLoadTimerRef.current = null;
+        }
+    }, []);
+
+    const finishLobbyLoad = useCallback(() => {
+        clearLobbyLoadTimer();
+        setIsLobbyLoading(false);
+        setLobbyTimedOut(false);
+    }, [clearLobbyLoadTimer]);
 
     const openWatchDirectory = useCallback(() => {
+        clearLobbyLoadTimer();
+        setLobbyTimedOut(false);
+        setIsLobbyLoading(true);
         setActiveLobbyRooms([]);
+        lobbyLoadTimerRef.current = setTimeout(() => {
+            lobbyLoadTimerRef.current = null;
+            setIsLobbyLoading(false);
+            setLobbyTimedOut(true);
+        }, 8000);
         onlineClientRef.current?.joinLobby({
-            onLobbyPresenceChange: (rooms) => setActiveLobbyRooms(rooms || []),
+            onLobbyPresenceChange: (rooms) => {
+                finishLobbyLoad();
+                setActiveLobbyRooms(rooms || []);
+            },
             onLobbyMemberJoin: (room) => {
+                finishLobbyLoad();
                 setActiveLobbyRooms((prev) => {
                     if (prev.some((r) => r.game_id === room.game_id)) {
                         return prev.map((r) => (r.game_id === room.game_id ? room : r));
@@ -169,6 +197,7 @@ export function useOnlineSession({
                 setActiveLobbyRooms((prev) => prev.filter((r) => r.game_id !== room.game_id && r.id !== room.id));
             },
             onLobbyUpdate: (update) => {
+                finishLobbyLoad();
                 setActiveLobbyRooms((prev) => {
                     if (update.status === 'solved' || update.status === 'finished') {
                         return prev.filter((r) => r.game_id !== update.game_id);
@@ -179,7 +208,7 @@ export function useOnlineSession({
                 });
             },
         });
-    }, [onlineClientRef, setActiveLobbyRooms]);
+    }, [clearLobbyLoadTimer, finishLobbyLoad, onlineClientRef, setActiveLobbyRooms]);
 
     const handleRespondJoinRequest = useCallback((accepted) => {
         const queue = stateRef.current.incomingJoinRequests;
@@ -924,9 +953,13 @@ export function useOnlineSession({
     ]);
 
     const handleReconnect = useCallback(() => {
+        if (stateRef.current.navTab === 'watch' && !stateRef.current.isSpectating) {
+            setLobbyTimedOut(false);
+            setIsLobbyLoading(true);
+        }
         onlineClientRef.current?.client?.connect();
         showFeedback('Reconnecting to live server...');
-    }, [onlineClientRef, showFeedback]);
+    }, [onlineClientRef, showFeedback, stateRef]);
 
     useEffect(() => {
         if (playerName) {
@@ -937,7 +970,13 @@ export function useOnlineSession({
     useEffect(() => {
         const client = new OnlineGameClient({
             playerName,
-            onConnectionChange: (status) => setConnectionStatus(status),
+            onConnectionChange: (status) => {
+                setConnectionStatus(status);
+                if (status === 'failed' || status === 'disconnected' || status === 'unavailable') {
+                    clearLobbyLoadTimer();
+                    setIsLobbyLoading(false);
+                }
+            },
         });
         onlineClientRef.current = client;
 
@@ -963,6 +1002,7 @@ export function useOnlineSession({
         window.addEventListener('pageshow', handlePageShow);
 
         return () => {
+            clearLobbyLoadTimer();
             window.removeEventListener('pagehide', handlePageHide);
             window.removeEventListener('pageshow', handlePageShow);
             cleanup();
@@ -983,5 +1023,7 @@ export function useOnlineSession({
         ensureHostOnlineSession,
         startNewSoloGame,
         handleReconnect,
+        isLobbyLoading,
+        lobbyTimedOut,
     };
 }

@@ -498,6 +498,8 @@ export function App() {
         ensureHostOnlineSession,
         startNewSoloGame,
         handleReconnect,
+        isLobbyLoading,
+        lobbyTimedOut,
     } = useOnlineSession({
         initialRoute,
         playerName,
@@ -989,6 +991,8 @@ export function App() {
                             <WatchDirectory
                                 rooms={activeLobbyRooms}
                                 connectionStatus={connectionStatus}
+                                isLoading={isLobbyLoading}
+                                lobbyTimedOut={lobbyTimedOut}
                                 onReconnect={handleReconnect}
                                 onWatchGame={spectateGame}
                                 onJoinGame={joinWatchGame}

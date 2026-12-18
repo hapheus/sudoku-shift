@@ -28,6 +28,8 @@
   "watchRefresh": "Refresh",
   "watchEmpty": "No live Sudoku matches right now.",
   "watchEmptySub": "Start a game in Play and others can watch live or join you here in real time.",
+  "watchLoading": "Finding live games…",
+  "watchLoadingSub": "Connecting to the live lobby.",
   "watchJoin": "Join",
   "watchFull": "Full",
   "watchJoinsDisabled": "Closed",
