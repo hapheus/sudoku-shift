@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CORE_LESSON_IDS } from '../services/tutorial-progress.js';
 import {
     HERO_STAMP_ID,
+    evaluateBackgroundSeen,
     evaluatePuzzleSolved,
     evaluateStampEvent,
     formatLocalDateKey,
@@ -159,8 +160,15 @@ export function useStamps({
     }, []);
 
     const triggerEvent = useCallback((eventType) => {
-        const { nextState } = evaluateStampEvent(stampsStateRef.current, eventType, new Date().toISOString());
+        const { nextState, newlyUnlocked } = evaluateStampEvent(stampsStateRef.current, eventType, new Date().toISOString());
         commitState(nextState);
+        return newlyUnlocked;
+    }, [commitState]);
+
+    const recordBackgroundSeen = useCallback((backgroundId) => {
+        const { nextState, newlyUnlocked } = evaluateBackgroundSeen(stampsStateRef.current, backgroundId, new Date().toISOString());
+        commitState(nextState);
+        return newlyUnlocked;
     }, [commitState]);
 
     const recordTutorialLessons = useCallback((completedIds) => {
@@ -191,14 +199,16 @@ export function useStamps({
         hintsUsed = 0,
         isCoop = false,
         playerResults = [],
+        board = null,
+        isSilent = false,
     }) => {
-        if (puzzleKey && lastSolvedKeyRef.current === puzzleKey) return;
+        if (puzzleKey && lastSolvedKeyRef.current === puzzleKey) return [];
         lastSolvedKeyRef.current = puzzleKey || String(Date.now());
 
         const m = metricsRef.current;
         const now = new Date();
         const totalHints = Math.max(hintsUsed, m.usedHint ? 1 : 0);
-        const { nextState } = evaluatePuzzleSolved(
+        const { nextState, newlyUnlocked } = evaluatePuzzleSolved(
             stampsStateRef.current,
             {
                 variant,
@@ -214,12 +224,16 @@ export function useStamps({
                 isCoop,
                 isCoopRematch: m.isCoopRematch,
                 playerResults,
+                board,
+                isSilent,
                 localHour: now.getHours(),
+                localMinute: now.getMinutes(),
                 localDateKey: formatLocalDateKey(now),
             },
             now.toISOString(),
         );
         commitState(nextState);
+        return newlyUnlocked;
     }, [commitState]);
 
     return useMemo(() => ({
@@ -245,6 +259,8 @@ export function useStamps({
         recordTicTacToeWon,
         recordWatchInteraction,
         discoverCrookedStamp,
+        recordBackgroundSeen,
+        triggerEvent,
         recordPuzzleSolved,
     }), [
         stampsState,
@@ -268,6 +284,8 @@ export function useStamps({
         recordTicTacToeWon,
         recordWatchInteraction,
         discoverCrookedStamp,
+        recordBackgroundSeen,
+        triggerEvent,
         recordPuzzleSolved,
     ]);
 }

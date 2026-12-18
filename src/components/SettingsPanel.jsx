@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import enMessages from '../locales/en.json';
+import { useOverscrollEasterEgg } from '../hooks/useOverscrollEasterEgg.js';
 import { resolveJoinPolicy } from '../services/join-settings.js';
 import { isValidPlayerName, MAX_PLAYER_NAME_LENGTH } from '../services/player-name.js';
 import { PlayerTag } from './PlayerTag.jsx';
@@ -103,9 +104,17 @@ export function SettingsPanel({
     onChangeSoundVolume = () => {},
     onOpenGuide,
     onOpenTutorial = null,
+    onOverscrollCat = null,
     messages = enMessages,
 }) {
+    const panelRef = useRef(null);
     const [draftPlayerName, setDraftPlayerName] = useState(playerName || '');
+
+    useOverscrollEasterEgg({
+        active: !hidden && Boolean(onOverscrollCat),
+        containerRef: panelRef,
+        onTrigger: onOverscrollCat,
+    });
 
     useEffect(() => {
         setDraftPlayerName(playerName || '');
@@ -133,7 +142,7 @@ export function SettingsPanel({
     const soundPercent = Math.round(Math.min(1, Math.max(0, Number(soundVolume) || 0)) * 100);
 
     return (
-        <section hidden={hidden} id="settings-panel" className="settings-panel split-layout" aria-label={messages.settingsTitle}>
+        <section ref={panelRef} hidden={hidden} id="settings-panel" className="settings-panel split-layout" aria-label={messages.settingsTitle}>
             <div className="split-region split-region--primary">
                 <header className="settings-panel__header f7-section-navbar navbar">
                     <div className="navbar-bg" />

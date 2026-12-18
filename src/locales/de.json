@@ -756,6 +756,221 @@
       "title": "Dezember-Stempel",
       "desc": "Jahresendruhe — im Dezember gelöst.",
       "hint": ""
+    },
+    "leap_day": {
+      "title": "Schalttag",
+      "desc": "Einmal alle vier Jahre — ein seltener Abdruck vom 29. Februar.",
+      "hint": ""
+    },
+    "advent_1": {
+      "title": "Erste Kerze",
+      "desc": "Am 1. Advent ein Sudoku gelöst.",
+      "hint": ""
+    },
+    "advent_2": {
+      "title": "Zweite Kerze",
+      "desc": "Zwei Kerzen leuchten — am 2. Advent gelöst.",
+      "hint": ""
+    },
+    "advent_3": {
+      "title": "Dritte Kerze",
+      "desc": "Drei Kerzen brennen — am 3. Advent gelöst.",
+      "hint": ""
+    },
+    "advent_4": {
+      "title": "Vierte Kerze",
+      "desc": "Alle vier Kerzen leuchten — am 4. Advent gelöst.",
+      "hint": ""
+    },
+    "christmas_eve": {
+      "title": "Stille Nacht",
+      "desc": "Ein friedliches Rätsel an Heiligabend gelöst.",
+      "hint": ""
+    },
+    "christmas_days": {
+      "title": "Weihnachtszauber",
+      "desc": "Festliche Ruhe an den Weihnachtsfeiertagen.",
+      "hint": ""
+    },
+    "new_year": {
+      "title": "Guten Rutsch",
+      "desc": "Zum Jahreswechsel ein Sudoku vollendet.",
+      "hint": ""
+    },
+    "pi_day": {
+      "title": "3,14…",
+      "desc": "Am Pi-Tag (14. März) gelöst — ein Fest der Zahlen.",
+      "hint": ""
+    },
+    "easter": {
+      "title": "Osterei",
+      "desc": "Ein echtes Osterrätsel an Ostersonntag oder Ostermontag gelöst.",
+      "hint": ""
+    },
+    "halloween": {
+      "title": "Kürbis-Raster",
+      "desc": "Schaurig-schöne Logik am 31. Oktober.",
+      "hint": ""
+    },
+    "valentines": {
+      "title": "Herzenssache",
+      "desc": "Ein bisschen Zahlenliebe am 14. Februar.",
+      "hint": ""
+    },
+    "summer_solstice": {
+      "title": "Längster Tag",
+      "desc": "Zur Sommersonnenwende am 21. Juni gelöst.",
+      "hint": ""
+    },
+    "winter_solstice": {
+      "title": "Längste Nacht",
+      "desc": "Zur Wintersonnenwende am 21. Dezember gelöst.",
+      "hint": ""
+    },
+    "friday_13th": {
+      "title": "Glückskatze",
+      "desc": "An einem Freitag, dem 13. gelöst — Aberglaube hat hier keine Chance.",
+      "hint": ""
+    },
+    "wish_time": {
+      "title": "Wünsch dir was",
+      "desc": "Punkt 11:11 oder 22:22 Uhr ein Rätsel gelöst.",
+      "hint": ""
+    },
+    "leet_time": {
+      "title": "13:37",
+      "desc": "Zur legendärsten Minute des Tages gelöst.",
+      "hint": ""
+    },
+    "pencil_snap": {
+      "title": "Abgebrochene Spitze",
+      "desc": "Alle möglichen Kandidaten gleichzeitig in eine einzige Zelle gequetscht.",
+      "hint": ""
+    },
+    "perfect_diagonal": {
+      "title": "X-Faktor",
+      "desc": "Ein 9×9-Brett, dessen Diagonale alle Ziffern von 1 bis 9 enthielt.",
+      "hint": ""
+    },
+    "stubborn_clue": {
+      "title": "In Stein gemeißelt",
+      "desc": "Siebenmal auf dieselbe Startzahl geklopft — sie rührt sich trotzdem nicht.",
+      "hint": ""
+    },
+    "number_scale": {
+      "title": "Tonleiter",
+      "desc": "Ziffern sauber aufsteigend von 1 bis zum Ende hintereinander gesetzt.",
+      "hint": ""
+    },
+    "final_spotlight": {
+      "title": "Spannungsbogen",
+      "desc": "Kurz innegehalten, um das allerletzte leere Feld gebührend zu genießen.",
+      "hint": ""
+    },
+    "rewind_tape": {
+      "title": "Bandsalat",
+      "desc": "Zehnmal hintereinander Rückgängig — zurück in die Zukunft!",
+      "hint": ""
+    },
+    "favorite_digit": {
+      "title": "Lieblingszahl",
+      "desc": "Alle Vorkommen einer Zahl zuerst per Zahl-Vormerken vollendet.",
+      "hint": ""
+    },
+    "mirror_time": {
+      "title": "Spiegelzeit",
+      "desc": "Bei einer Palindrom-Zeit wie 01:10 oder 02:20 gelöst.",
+      "hint": ""
+    },
+    "sleepy_cell": {
+      "title": "Kurz weggenickt",
+      "desc": "Deine ausgewählte Zelle ist beim Nachdenken kurz eingeschlafen.",
+      "hint": ""
+    },
+    "full_circle": {
+      "title": "Karussellfahrt",
+      "desc": "Dieselbe Reihe oder Spalte einmal komplett im Kreis zurückgeschoben.",
+      "hint": ""
+    },
+    "shift_quake": {
+      "title": "Richterskala",
+      "desc": "Acht schnelle Shifts in unter drei Sekunden ließen das Brett beben.",
+      "hint": ""
+    },
+    "rubik_square": {
+      "title": "Im Quadrat",
+      "desc": "Mit vier Shifts einmal sauber im Quadrat gewandert.",
+      "hint": ""
+    },
+    "indecisive_name": {
+      "title": "Qual der Wahl",
+      "desc": "Zehnmal hintereinander den Zufallsnamen neu gewürfelt.",
+      "hint": ""
+    },
+    "light_switch": {
+      "title": "Lichtschalter",
+      "desc": "Sechsmal schnell zwischen Hell und Dunkel hin- und hergeschaltet.",
+      "hint": ""
+    },
+    "title_shift": {
+      "title": "Titel-Shift",
+      "desc": "Sogar das Sudoku-Shift-Logo kann sich verschieben.",
+      "hint": ""
+    },
+    "gallery_lover": {
+      "title": "Vernissage",
+      "desc": "Auf zehn verschiedenen Brett-Hintergründen gespielt.",
+      "hint": ""
+    },
+    "silent_solver": {
+      "title": "Leise Töne",
+      "desc": "Ein komplettes Rätsel in völliger Stille (Musik & Sound aus) gelöst.",
+      "hint": ""
+    },
+    "golden_assist": {
+      "title": "Goldene Flanke",
+      "desc": "Ein Zuschauer-Hinweis hat das allerletzte Feld des Bretts versiegelt.",
+      "hint": ""
+    },
+    "party_starter": {
+      "title": "Stimmungskanone",
+      "desc": "Fünf verschiedene Reaktionen beim Live-Zuschauen geschickt.",
+      "hint": ""
+    },
+    "cursor_tag": {
+      "title": "Gleichschritt",
+      "desc": "Im Co-op fünfmal mit beiden Cursorn auf demselben Feld gelandet.",
+      "hint": ""
+    },
+    "guardian_angel": {
+      "title": "Schutzengel",
+      "desc": "Im Co-op eine fehlerhafte Zahl des Partners sanft korrigiert.",
+      "hint": ""
+    },
+    "ink_refill": {
+      "title": "Nachgetankt",
+      "desc": "Denselben Stempel fünfmal angesehen, bis das Stempelkissen nachfüllen musste.",
+      "hint": ""
+    },
+    "fine_print": {
+      "title": "Kleingedrucktes",
+      "desc": "Alle Sektionen im Stempelbuch aufgeklappt und bis ganz nach unten gelesen.",
+      "hint": ""
+    },
+    "settings_cat": {
+      "title": "Die Zahlen-Katze",
+      "desc": "Über das Ende der Einstellungen hinausgezogen und die 9-umkippende Katze getroffen.",
+      "hint": ""
     }
-  }
+  },
+  "settingsCatTitle": "Miau! Du hast mich gefunden.",
+  "settingsCatBody": "Hier unten gibt’s keine geheimen Einstellungen… nur mich, wie ich eine 9 zur 6 kippe.",
+  "settingsCatClose": "Streicheln & schließen",
+  "stampFinePrintText": "Du hast wirklich bis ganz nach unten geschaut.",
+  "stampInkRefillNotice": "Stempelkissen leer — kurz nachgetankt!",
+  "eeStubbornClue": "Ich rühr mich nicht vom Fleck!",
+  "eeFullCircle": "Einmal im Kreis — willkommen zurück!",
+  "eeLightSwitch": "Licht an, Licht aus — Stromrechnung kommt!",
+  "eeRewind": "REW ⏪",
+  "eeSleepyZzz": "Zzz"
 }

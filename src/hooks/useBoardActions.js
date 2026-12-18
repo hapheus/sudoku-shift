@@ -24,6 +24,22 @@ function isPlacedDigitCorrect(state, index, digit) {
     return expected > 0 ? digit === expected : !state.conflicts?.includes(index);
 }
 
+function isFirstCompletedDigit(prevBoard, nextBoard, digit, gridSize) {
+    if (nextBoard.filter((v) => v === digit).length < gridSize) return false;
+    for (let d = 1; d <= gridSize; d += 1) {
+        if (prevBoard.filter((v) => v === d).length >= gridSize) return false;
+    }
+    return true;
+}
+
+function isFixingPartnerMistake(prevState, targetIndex, digit, myAuthorId) {
+    const prevVal = prevState.board[targetIndex];
+    const prevAuthor = prevState.cellAuthors?.[targetIndex];
+    if (!prevVal || !prevAuthor || !myAuthorId || prevAuthor === myAuthorId) return false;
+    const expected = prevState.solution?.[targetIndex];
+    return expected > 0 && prevVal !== expected && digit === expected;
+}
+
 function formatLogicalHintMessage(hint, activeVariant, messages, isPreview) {
     const { row, col } = getCellCoords(hint.index, activeVariant);
     const cell = formatCellCoord(hint.index, activeVariant);
@@ -172,6 +188,15 @@ export function useBoardActions({
             const isCorrect = isPlacedDigitCorrect(nextState, targetIndex, digit);
             if (isCorrect) {
                 onLocalCellSolveForFistBump?.(targetIndex, digit);
+                if (nextState !== prevGameState) {
+                    onStampAction?.('correct_digit', {
+                        digit,
+                        maxDigit: specInfo.maxDigit,
+                        usedDigitLock: cur.activeDigit === digit,
+                        isFirstCompletedDigit: isFirstCompletedDigit(prevBoard, nextState.board, digit, specInfo.gridSize),
+                        fixedPartnerMistake: isFixingPartnerMistake(prevGameState, targetIndex, digit, authorId),
+                    });
+                }
             } else if (nextState !== prevGameState) {
                 onStampAction?.('conflict');
             }
@@ -223,6 +248,7 @@ export function useBoardActions({
             return;
         }
         if (cur.gameState.givens[targetIndex]) {
+            onStampAction?.('given_tap', { index: targetIndex });
             showFeedback('Fixed starting clue — choose an empty cell.');
             return;
         }
@@ -236,7 +262,7 @@ export function useBoardActions({
             if (notesMode && digit !== 0) {
                 const nextState = toggleCellNote(cur.gameState, targetIndex, digit);
                 setGameState(nextState);
-                onStampAction?.('note');
+                onStampAction?.('note', { notesForCell: nextState.notes[targetIndex], variant: specInfo.id });
                 if (isOnlineBroadcaster(cur)) {
                     onlineClientRef.current?.broadcastGameEvent(cur.onlineGameId, CELL_UPDATE_EVENT, {
                         index: targetIndex,
@@ -457,7 +483,11 @@ export function useBoardActions({
         }
 
         setGameState(nextState);
-        onStampAction?.('shift', { axis, direction: dir });
+        onStampAction?.('shift', {
+            axis,
+            direction: dir,
+            groupSize: axis === 'row' ? specInfo.boxRows : specInfo.boxCols,
+        });
         clearPendingHint();
         focusCell(nextSelectedIndex);
         soundEffectsRef.current?.playShift();
@@ -548,7 +578,10 @@ export function useBoardActions({
         setSelectedIndex(idx);
         broadcastCursor(idx);
         onStampAction?.('hint');
-        commitCellDigit(idx, digit, { usedHint: true });
+        const nextState = commitCellDigit(idx, digit, { usedHint: true });
+        if (nextState?.status === 'solved') {
+            onStampAction?.('golden_assist');
+        }
     }, [broadcastCursor, commitCellDigit, onStampAction, setSelectedIndex, stateRef]);
 
     const sendSpectatorHint = useCallback((value) => {

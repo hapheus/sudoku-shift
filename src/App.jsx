@@ -35,6 +35,7 @@ import { useNavigationAndSetup } from './hooks/useNavigationAndSetup.js';
 import { canScheduleNightGhost, isNightGhostScene, useNightGhost, useScheduledNightGhost } from './hooks/useNightGhost.js';
 import { useOnlineSession } from './hooks/useOnlineSession.js';
 import { useStamps } from './hooks/useStamps.js';
+import { useEasterEggs } from './hooks/useEasterEggs.js';
 import { useTicTacToe } from './hooks/useTicTacToe.js';
 import { SessionNotices } from './components/SessionNotices.jsx';
 import { GamePlayView } from './components/GamePlayView.jsx';
@@ -42,6 +43,8 @@ import { GameToolbar } from './components/GameToolbar.jsx';
 import { SetupView } from './components/SetupView.jsx';
 import { StampsView } from './components/StampsView.jsx';
 import { StampCelebration, StampTabRevealEffect } from './components/StampCelebration.jsx';
+import { EasterEggEffects } from './components/EasterEggEffects.jsx';
+import { SettingsCatPeek } from './components/SettingsCatPeek.jsx';
 import { WatchDirectory } from './components/WatchDirectory.jsx';
 import { PlayerControls } from './components/PlayerControls.jsx';
 import { WatcherInteractions } from './components/WatcherInteractions.jsx';
@@ -107,19 +110,7 @@ function canShowNavStamps({ isNativeApp, legalPage, navTab, isPlayingGame, isSpe
     return openPanel === null;
 }
 
-function dispatchStampAction(stamps, action, payload) {
-    if (action === 'shift') stamps.recordShift(payload.axis, payload.direction);
-    else if (action === 'conflict') stamps.recordConflict();
-    else if (action === 'undo') stamps.recordUndo();
-    else if (action === 'note') stamps.recordNote();
-    else if (action === 'hint') stamps.recordHint();
-    else if (action === 'spectator_hint') {
-        stamps.recordWatchInteraction();
-        stamps.recordSpectatorHintSent();
-    }
-}
-
-function buildSolveStampPayload({ gameState, currentMembers, isCoopMatch, onlineGameId, myId }) {
+function buildSolveStampPayload({ gameState, currentMembers, isCoopMatch, onlineGameId, myId, isSilent }) {
     const playerResults = isCoopMatch ? getPlayerResults(gameState, currentMembers) : [];
     const myContrib = gameState.playerContributions?.find(({ id }) => id === myId);
     const totalHints = (gameState.playerContributions || []).reduce((sum, p) => sum + (p.hintsUsed || 0), 0);
@@ -132,6 +123,8 @@ function buildSolveStampPayload({ gameState, currentMembers, isCoopMatch, online
         hintsUsed: isCoopMatch ? totalHints : (myContrib?.hintsUsed || totalHints),
         isCoop: isCoopMatch,
         playerResults,
+        board: gameState.board,
+        isSilent,
     };
 }
 
@@ -236,11 +229,6 @@ export function App() {
     useEffect(() => {
         stamps.recordTutorialLessons(completedTutorialLessons);
     }, [completedTutorialLessons, stamps]);
-
-    const handleStampAction = useCallback(
-        (action, payload) => dispatchStampAction(stamps, action, payload),
-        [stamps],
-    );
 
     const [difficulty, setDifficulty] = useState(() => getStorageItem('sudoku_difficulty', 'medium') || 'medium');
     const [variant, setVariant] = useState(() => normalizeVariant(getStorageItem('sudoku_variant', '3x3') || '3x3'));
@@ -575,6 +563,12 @@ export function App() {
         syncLobbyProgress,
     });
 
+    const easterEggActionRef = useRef(null);
+    const handleStampActionStable = useCallback(
+        (action, payload) => easterEggActionRef.current?.(action, payload),
+        [],
+    );
+
     const {
         broadcastCursor,
         broadcastActiveDigit,
@@ -611,7 +605,7 @@ export function App() {
         showFeedback,
         onLocalCellSolveForFistBump: handleLocalCellSolveForFistBump,
         onTicTacToeShift: ticTacToe.onShift,
-        onStampAction: handleStampAction,
+        onStampAction: handleStampActionStable,
         isRetroMode,
     });
 
@@ -754,6 +748,32 @@ export function App() {
         session, currentMembers, gameState, clientId: onlineClientRef.current?.clientId,
     });
 
+    const playPartnerCursorIndices = useMemo(() => {
+        const indices = Array.from(guestCursors.values());
+        if (myRole !== 'host' && hostCursorIndex !== null) {
+            indices.push(hostCursorIndex);
+        }
+        return indices;
+    }, [guestCursors, hostCursorIndex, myRole]);
+
+    const easterEggs = useEasterEggs({
+        stamps,
+        soundEffectsRef,
+        showFeedback,
+        messagesRef,
+        gameState,
+        selectedIndex,
+        isPlayingGame,
+        isSpectating,
+        boardBackgroundId: boardBackground?.id || null,
+        playPartnerCursorIndices,
+        isCoopSession,
+    });
+
+    useLayoutEffect(() => {
+        easterEggActionRef.current = easterEggs.handleBoardStampAction;
+    }, [easterEggs.handleBoardStampAction]);
+
     const prevGameMetaRef = useRef({
         status: gameState.status,
         wasCoopSolved: false,
@@ -785,13 +805,15 @@ export function App() {
             if (isSpectating) {
                 stamps.recordSpectatedGameSolved();
             } else if (isPlayingGame) {
-                stamps.recordPuzzleSolved(buildSolveStampPayload({
+                const unlocked = stamps.recordPuzzleSolved(buildSolveStampPayload({
                     gameState,
                     currentMembers,
                     isCoopMatch,
                     onlineGameId,
                     myId: onlineClientRef.current?.clientId,
+                    isSilent: !musicEnabled && !soundEnabled,
                 }));
+                easterEggs.triggerSolveFx(unlocked);
             }
             prevGameMetaRef.current = { status, wasCoopSolved: isCoopMatch && !isSpectating, roomId: onlineGameId };
             return;
@@ -811,11 +833,14 @@ export function App() {
         prevGameMetaRef.current = { status, wasCoopSolved: prev.wasCoopSolved, roomId: onlineGameId };
     }, [
         currentMembers,
+        easterEggs,
         gameState,
         isCoopSession,
         isPlayingGame,
         isSpectating,
+        musicEnabled,
         onlineGameId,
+        soundEnabled,
         stamps,
     ]);
 
@@ -841,13 +866,6 @@ export function App() {
         () => Array.from(guestCursors.values()),
         [guestCursors],
     );
-    const playPartnerCursorIndices = useMemo(() => {
-        const indices = Array.from(guestCursors.values());
-        if (myRole !== 'host' && hostCursorIndex !== null) {
-            indices.push(hostCursorIndex);
-        }
-        return indices;
-    }, [guestCursors, hostCursorIndex, myRole]);
 
     const activeBoardVariant = gameState.variant || inferVariantFromBoardLength(gameState.board?.length);
 
@@ -942,7 +960,7 @@ export function App() {
         <F7App name="Sudoku Shift" theme="auto" darkMode={false} className="f7-shell">
             <div
                 id="sudoku-app"
-                className={`app-container ${showBottomNav ? menuLayout : 'app-container--gameplay'}`}
+                className={`app-container ${showBottomNav ? menuLayout : 'app-container--gameplay'}${easterEggs.isQuaking ? ' app-container--quake' : ''}`}
                 data-embedded={isEmbeddedSubpathApp()}
             >
                 {showBottomNav && landscapeLayout && <LandscapeArtwork artwork={landscapeArtwork} />}
@@ -1000,6 +1018,8 @@ export function App() {
                                     onOpenTutorial={openTutorial}
                                     onDismissTutorialHint={dismissTutorialHint}
                                     onOpenLegalPage={openLegalPage}
+                                    isTitleShifted={easterEggs.isTitleShifted}
+                                    onTitleTap={easterEggs.handleTitleTap}
                                     messages={messages}
                                 />
                                 {setupTutorial && (
@@ -1035,6 +1055,11 @@ export function App() {
                                 language={language}
                                 onReplayStamp={stamps.replayCelebration}
                                 onDiscoverCrookedStamp={stamps.discoverCrookedStamp}
+                                onInkRefill={() => {
+                                    stamps.triggerEvent('ink_refill');
+                                    showFeedback(messages.stampInkRefillNotice || 'Ink pad ran dry — refilled!');
+                                }}
+                                onFinePrint={() => stamps.triggerEvent('fine_print')}
                                 messages={messages}
                             />
                         )}
@@ -1053,10 +1078,16 @@ export function App() {
                                     musicVolume={musicVolume}
                                     soundEnabled={soundEnabled}
                                     soundVolume={soundVolume}
-                                    onChangeTheme={setTheme}
+                                    onChangeTheme={(nextTheme) => {
+                                        setTheme(nextTheme);
+                                        easterEggs.handleThemeFlip();
+                                    }}
                                     onChangeLanguage={setLanguage}
                                     onChangePlayerName={setPlayerName}
-                                    onRandomizePlayerName={randomizePlayerName}
+                                    onRandomizePlayerName={() => {
+                                        randomizePlayerName();
+                                        easterEggs.handleRandomizeName();
+                                    }}
                                     onChangeJoinsAllowed={setJoinsAllowed}
                                     onChangeJoinsAutoAccept={setJoinsAutoAccept}
                                     onChangeMusicEnabled={handleMusicEnabledChange}
@@ -1065,6 +1096,7 @@ export function App() {
                                     onChangeSoundVolume={handleSoundVolumeChange}
                                     onOpenGuide={openGuide}
                                     onOpenTutorial={openTutorial}
+                                    onOverscrollCat={easterEggs.openSettingsCat}
                                     messages={messages}
                                 />
                                 {settingsGuide && (
@@ -1146,7 +1178,7 @@ export function App() {
                                 onSendReaction={(emoji) => {
                                     if (!onlineGameId) return;
                                     triggerFloatingReaction(emoji);
-                                    stamps.recordWatchInteraction();
+                                    easterEggs.handleReactionSent(emoji);
                                     onlineClientRef.current?.sendWhisperEvent('reaction', {
                                         emoji,
                                         senderId: onlineClientRef.current?.clientId,
@@ -1209,6 +1241,12 @@ export function App() {
                     messages={messages}
                 />
                 <StampTabRevealEffect active={stamps.tabJustUnlocked} />
+                <EasterEggEffects effect={easterEggs.effect} />
+                <SettingsCatPeek
+                    isOpen={easterEggs.settingsCatOpen}
+                    onClose={easterEggs.closeSettingsCat}
+                    messages={messages}
+                />
             </div>
 
             {!showBottomNav && landscapeLayout && <NightGhostArtwork nightGhost={nightGhost} />}

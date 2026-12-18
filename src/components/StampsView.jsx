@@ -22,9 +22,14 @@ function formatStampDate(isoString, language) {
     }
 }
 
-function StampSection({ title, description, iconKey, defaultOpen = false, testId, children }) {
+function StampSection({ title, description, iconKey, defaultOpen = false, onToggle = null, testId, children }) {
     return (
-        <details className="stamp-section" open={defaultOpen} data-testid={testId}>
+        <details
+            className="stamp-section"
+            open={defaultOpen}
+            onToggle={(event) => onToggle?.(event.currentTarget.open)}
+            data-testid={testId}
+        >
             <summary className="stamp-section__trigger">
                 <span className="stamp-section__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -94,10 +99,15 @@ export function StampsView({
     language = 'en',
     onReplayStamp,
     onDiscoverCrookedStamp,
+    onInkRefill = null,
+    onFinePrint = null,
     messages = enMessages,
 }) {
     const unlocked = useMemo(() => stampsState?.unlocked || {}, [stampsState?.unlocked]);
     const unlockedCount = countUnlockedStamps(stampsState);
+    const [fadedStampId, setFadedStampId] = useState(null);
+    const [replayStreak, setReplayStreak] = useState({ id: null, count: 0 });
+    const [openSections, setOpenSections] = useState(() => new Set(['cat-0']));
 
     const { unlockedByCategory, visibleLocked, hiddenLocked } = useMemo(() => {
         const byCat = [];
@@ -122,6 +132,33 @@ export function StampsView({
 
         return { unlockedByCategory: byCat, visibleLocked: open, hiddenLocked: hidden };
     }, [unlocked]);
+
+    const totalSectionCount = unlockedByCategory.length
+        + (visibleLocked.length > 0 ? 1 : 0)
+        + (hiddenLocked.length > 0 ? 1 : 0);
+    const allSectionsOpen = totalSectionCount > 0 && openSections.size >= totalSectionCount;
+
+    const handleSectionToggle = (key, isOpen) => {
+        setOpenSections((prev) => {
+            const next = new Set(prev);
+            if (isOpen) next.add(key);
+            else next.delete(key);
+            return next;
+        });
+    };
+
+    const handleReplayClick = (stampId) => {
+        const nextCount = replayStreak.id === stampId ? replayStreak.count + 1 : 1;
+        if (nextCount >= 5) {
+            setReplayStreak({ id: null, count: 0 });
+            setFadedStampId(stampId);
+            setTimeout(() => setFadedStampId((cur) => (cur === stampId ? null : cur)), 1400);
+            onInkRefill?.();
+        } else {
+            setReplayStreak({ id: stampId, count: nextCount });
+        }
+        onReplayStamp(stampId);
+    };
 
     const summaryTitle = (
         unlockedCount === 1
@@ -158,6 +195,7 @@ export function StampsView({
                         description={messages.stampsCategoryDescs?.[category] || enMessages.stampsCategoryDescs?.[category] || ''}
                         iconKey={category}
                         defaultOpen={idx === 0}
+                        onToggle={(isOpen) => handleSectionToggle(`cat-${idx}`, isOpen)}
                         testId={`stamps-section-${category}`}
                     >
                         <div className="stamps-list">
@@ -173,9 +211,9 @@ export function StampsView({
                                     <button
                                         key={def.id}
                                         type="button"
-                                        className={`stamp-card stamp-card--unlocked${def.hero ? ' stamp-card--hero' : ''}`}
+                                        className={`stamp-card stamp-card--unlocked${def.hero ? ' stamp-card--hero' : ''}${fadedStampId === def.id ? ' stamp-card--ink-faded' : ''}`}
                                         data-testid={`stamp-card-${def.id}`}
-                                        onClick={() => onReplayStamp(def.id)}
+                                        onClick={() => handleReplayClick(def.id)}
                                     >
                                         <StampEmblem
                                             icon={def.icon}
@@ -205,6 +243,7 @@ export function StampsView({
                         title={messages.stampsOpenSectionTitle || 'Open Stamps'}
                         description={messages.stampsOpenSectionDesc || 'Goals waiting for your next impression.'}
                         iconKey="open"
+                        onToggle={(isOpen) => handleSectionToggle('open', isOpen)}
                         testId="stamps-section-open"
                     >
                         <div className="stamps-list">
@@ -239,6 +278,7 @@ export function StampsView({
                         title={messages.stampsHiddenSectionTitle || 'Hidden Stamps'}
                         description={messages.stampsHiddenSectionDesc || 'Secret impressions waiting to be stumbled upon.'}
                         iconKey="hidden"
+                        onToggle={(isOpen) => handleSectionToggle('hidden', isOpen)}
                         testId="stamps-section-hidden"
                     >
                         <div className="stamps-hidden-grid">
@@ -277,6 +317,16 @@ export function StampsView({
                     </StampSection>
                 )}
             </div>
+            {allSectionsOpen && !unlocked.fine_print && onFinePrint && (
+                <button
+                    type="button"
+                    className="stamps-fine-print"
+                    data-testid="stamp-fine-print-trigger"
+                    onClick={onFinePrint}
+                >
+                    {messages.stampFinePrintText || 'You really scrolled all the way to the very bottom.'}
+                </button>
+            )}
         </section>
     );
 }

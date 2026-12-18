@@ -2,6 +2,9 @@
  * Pure domain catalog, state normalization, and evaluation rules for Sudoku Shift Stamps ("Stempel").
  */
 
+import { getSpecialCalendarStampIds } from './calendar-stamps.js';
+import { hasPerfectDiagonal, isPalindromeDuration } from './easter-eggs.js';
+
 export const HERO_STAMP_ID = 'first_impression';
 
 export const STAMP_CATEGORIES = [
@@ -111,6 +114,51 @@ export const STAMP_CATALOG = [
     { id: 'month_10', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'crimson', shape: 'square', icon: 'lantern' },
     { id: 'month_11', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'plum', shape: 'oval', icon: 'candle' },
     { id: 'month_12', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'emerald', shape: 'diamond', icon: 'pine' },
+
+    // Special Calendar & Holiday Stamps (hidden)
+    { id: 'leap_day', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'diamond', icon: 'leap' },
+    { id: 'advent_1', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'crimson', shape: 'round', icon: 'advent1' },
+    { id: 'advent_2', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'crimson', shape: 'round', icon: 'advent2' },
+    { id: 'advent_3', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'crimson', shape: 'round', icon: 'advent3' },
+    { id: 'advent_4', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'round', icon: 'advent4' },
+    { id: 'christmas_eve', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'oval', icon: 'star' },
+    { id: 'christmas_days', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'emerald', shape: 'square', icon: 'gift' },
+    { id: 'new_year', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'round', icon: 'fireworks' },
+    { id: 'pi_day', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'square', icon: 'pi' },
+    { id: 'easter', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'emerald', shape: 'oval', icon: 'egg' },
+    { id: 'halloween', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'round', icon: 'pumpkin' },
+    { id: 'valentines', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'crimson', shape: 'round', icon: 'heart' },
+    { id: 'summer_solstice', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'diamond', icon: 'sun' },
+    { id: 'winter_solstice', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'diamond', icon: 'moon' },
+    { id: 'friday_13th', category: 'calendar', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'plum', shape: 'square', icon: 'cat' },
+
+    // Special Time & Gameplay Easter Eggs (hidden)
+    { id: 'wish_time', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'oval', icon: 'comet' },
+    { id: 'leet_time', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'emerald', shape: 'square', icon: 'terminal' },
+    { id: 'pencil_snap', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'square', icon: 'pencil' },
+    { id: 'perfect_diagonal', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'plum', shape: 'diamond', icon: 'diagonal' },
+    { id: 'stubborn_clue', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'slate', shape: 'square', icon: 'lock' },
+    { id: 'number_scale', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'oval', icon: 'music' },
+    { id: 'final_spotlight', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'round', icon: 'spotlight' },
+    { id: 'rewind_tape', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'plum', shape: 'square', icon: 'rewind' },
+    { id: 'favorite_digit', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'round', icon: 'spark' },
+    { id: 'mirror_time', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'oval', icon: 'mirror' },
+    { id: 'sleepy_cell', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'plum', shape: 'round', icon: 'zzz' },
+    { id: 'full_circle', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'emerald', shape: 'round', icon: 'rematch' },
+    { id: 'shift_quake', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'crimson', shape: 'diamond', icon: 'quake' },
+    { id: 'rubik_square', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'square', icon: 'squareLoop' },
+    { id: 'indecisive_name', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'oval', icon: 'dice' },
+    { id: 'light_switch', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'round', icon: 'bulb' },
+    { id: 'title_shift', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'oval', icon: 'titleShift' },
+    { id: 'gallery_lover', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'plum', shape: 'square', icon: 'frame' },
+    { id: 'silent_solver', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'slate', shape: 'round', icon: 'mute' },
+    { id: 'golden_assist', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'diamond', icon: 'trophy' },
+    { id: 'party_starter', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'crimson', shape: 'round', icon: 'fireworks' },
+    { id: 'cursor_tag', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'oval', icon: 'cursor' },
+    { id: 'guardian_angel', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'emerald', shape: 'round', icon: 'shield' },
+    { id: 'ink_refill', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'cobalt', shape: 'round', icon: 'droplet' },
+    { id: 'fine_print', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'slate', shape: 'oval', icon: 'magnifier' },
+    { id: 'settings_cat', category: 'secrets', visibility: 'hidden', hasHint: false, hero: false, inkTone: 'amber', shape: 'round', icon: 'cat' },
 ];
 
 export const STAMP_BY_ID = Object.fromEntries(STAMP_CATALOG.map((def) => [def.id, def]));
@@ -125,6 +173,7 @@ export function createDefaultStampsState() {
             solvedVariants: [],
             solvedDifficulties: [],
             solvedDates: [],
+            seenBackgrounds: [],
             coopSolved: 0,
             tutorialCompleted: false,
             konamiTriggered: false,
@@ -229,6 +278,7 @@ export function parseStampsState(raw) {
             solvedVariants: normalizeStringList(rawStats.solvedVariants, new Set(['2x3', '3x3'])),
             solvedDifficulties: normalizeStringList(rawStats.solvedDifficulties, new Set(CORE_DIFFICULTIES)),
             solvedDates: normalizeDateKeyList(rawStats.solvedDates),
+            seenBackgrounds: normalizeStringList(rawStats.seenBackgrounds, null).slice(0, 64),
             coopSolved,
             tutorialCompleted: Boolean(rawStats.tutorialCompleted),
             konamiTriggered: Boolean(rawStats.konamiTriggered),
@@ -297,7 +347,10 @@ function normalizeSolveContext(ctx) {
         isCoop: Boolean(ctx.isCoop),
         isCoopRematch: Boolean(ctx.isCoopRematch),
         playerResults: ctx.playerResults,
+        board: ctx.board,
+        isSilent: Boolean(ctx.isSilent),
         localHour: Number.isInteger(ctx.localHour) ? ctx.localHour : -1,
+        localMinute: Number.isInteger(ctx.localMinute) ? ctx.localMinute : -1,
     };
 }
 
@@ -338,10 +391,13 @@ function collectCoopAndSecretCandidates(info) {
     if (info.variant === '3x3' && HARD_OR_HIGHER.has(info.difficulty) && info.shiftCount === 0) ids.push('unmoved');
     if (info.variant === '3x3' && !info.usedUndo && info.hintsUsed === 0) ids.push('no_safety_net');
     if (info.localHour >= 5 && info.localHour < 8) ids.push('morning_coffee');
+    if (hasPerfectDiagonal(info.board, info.variant)) ids.push('perfect_diagonal');
+    if (isPalindromeDuration(info.elapsedSeconds)) ids.push('mirror_time');
+    if (info.isSilent) ids.push('silent_solver');
     return ids;
 }
 
-function collectCalendarAndStreakCandidates(stats, localDateKey) {
+function collectCalendarAndStreakCandidates(stats, localDateKey, info) {
     const ids = [];
     const longestStreak = computeLongestStreak(stats.solvedDates);
     for (const [days, stampId] of STREAK_MILESTONES) {
@@ -355,6 +411,12 @@ function collectCalendarAndStreakCandidates(stats, localDateKey) {
             if (SEASON_BY_MONTH[month]) ids.push(SEASON_BY_MONTH[month]);
         }
     }
+
+    ids.push(...getSpecialCalendarStampIds({
+        localDateKey,
+        localHour: info.localHour,
+        localMinute: info.localMinute,
+    }));
     return ids;
 }
 
@@ -364,7 +426,7 @@ function collectSolveCandidates(stats, ctx, localDateKey) {
         ...collectMilestoneCandidates(stats, info),
         ...collectShiftAndPrecisionCandidates(info),
         ...collectCoopAndSecretCandidates(info),
-        ...collectCalendarAndStreakCandidates(stats, localDateKey),
+        ...collectCalendarAndStreakCandidates(stats, localDateKey, info),
     ];
 }
 
@@ -403,7 +465,45 @@ const EVENT_STAMP_MAP = {
     watch_interaction: { statKey: 'watchInteracted', stampId: 'from_the_sidelines' },
     watch_hint_solved: { statKey: 'watchHintSolved', stampId: 'whispered_hint' },
     crooked_stamp: { statKey: 'crookedStampFound', stampId: 'crooked_stamp' },
+    pencil_snap: { stampId: 'pencil_snap' },
+    stubborn_clue: { stampId: 'stubborn_clue' },
+    number_scale: { stampId: 'number_scale' },
+    final_spotlight: { stampId: 'final_spotlight' },
+    rewind_tape: { stampId: 'rewind_tape' },
+    favorite_digit: { stampId: 'favorite_digit' },
+    sleepy_cell: { stampId: 'sleepy_cell' },
+    full_circle: { stampId: 'full_circle' },
+    shift_quake: { stampId: 'shift_quake' },
+    rubik_square: { stampId: 'rubik_square' },
+    indecisive_name: { stampId: 'indecisive_name' },
+    light_switch: { stampId: 'light_switch' },
+    title_shift: { stampId: 'title_shift' },
+    golden_assist: { stampId: 'golden_assist' },
+    party_starter: { stampId: 'party_starter' },
+    cursor_tag: { stampId: 'cursor_tag' },
+    guardian_angel: { stampId: 'guardian_angel' },
+    ink_refill: { stampId: 'ink_refill' },
+    fine_print: { stampId: 'fine_print' },
+    settings_cat: { stampId: 'settings_cat' },
 };
+
+export function evaluateBackgroundSeen(state, backgroundId, nowIso = new Date().toISOString()) {
+    if (typeof backgroundId !== 'string' || !backgroundId) {
+        return { nextState: state, newlyUnlocked: [] };
+    }
+    const normalized = parseStampsState(state);
+    if (normalized.stats.seenBackgrounds.includes(backgroundId)) {
+        return { nextState: normalized, newlyUnlocked: [] };
+    }
+    const nextSeen = [...normalized.stats.seenBackgrounds, backgroundId].slice(0, 64);
+    const updated = {
+        ...normalized,
+        stats: { ...normalized.stats, seenBackgrounds: nextSeen },
+    };
+    return nextSeen.length >= 10
+        ? unlockStamps(updated, ['gallery_lover'], nowIso)
+        : { nextState: updated, newlyUnlocked: [] };
+}
 
 export function evaluateStampEvent(state, eventType, nowIso = new Date().toISOString()) {
     const mapping = EVENT_STAMP_MAP[eventType];
@@ -412,9 +512,9 @@ export function evaluateStampEvent(state, eventType, nowIso = new Date().toISOSt
     }
 
     const normalized = parseStampsState(state);
-    const nextStats = normalized.stats[mapping.statKey]
-        ? normalized.stats
-        : { ...normalized.stats, [mapping.statKey]: true };
+    const nextStats = mapping.statKey && !normalized.stats[mapping.statKey]
+        ? { ...normalized.stats, [mapping.statKey]: true }
+        : normalized.stats;
 
     const withStats = nextStats === normalized.stats
         ? normalized

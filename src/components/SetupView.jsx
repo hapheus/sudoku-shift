@@ -23,6 +23,8 @@ export function SetupView({
     onOpenTutorial = null,
     onDismissTutorialHint = null,
     onOpenLegalPage,
+    isTitleShifted = false,
+    onTitleTap = null,
     messages,
 }) {
     const playStoreUrl = getPlayStoreUrl();
@@ -30,7 +32,12 @@ export function SetupView({
         <section hidden={hidden} id="play-setup" className="play-setup split-layout" aria-label={messages.setupTitle}>
             <div className="split-region split-region--primary">
                 <header className="play-setup__header f7-large-header">
-                    <h1 className="play-setup__title">{messages.gameTitle}</h1>
+                    <h1
+                        className={`play-setup__title${isTitleShifted ? ' play-setup__title--shifted' : ''}`}
+                        onClick={onTitleTap || undefined}
+                    >
+                        {messages.gameTitle}
+                    </h1>
                     {messages.splashTagline && (
                         <p className="play-setup__tagline">{messages.splashTagline}</p>
                     )}

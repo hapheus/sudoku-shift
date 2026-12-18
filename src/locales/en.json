@@ -756,6 +756,221 @@
       "title": "December Stamp",
       "desc": "Year-end stillness — a puzzle solved in December.",
       "hint": ""
+    },
+    "leap_day": {
+      "title": "Leap Day",
+      "desc": "Once every four years — a rare February 29th impression.",
+      "hint": ""
+    },
+    "advent_1": {
+      "title": "First Candle",
+      "desc": "Solved on the 1st Sunday of Advent.",
+      "hint": ""
+    },
+    "advent_2": {
+      "title": "Second Candle",
+      "desc": "Two candles glowing — solved on the 2nd Sunday of Advent.",
+      "hint": ""
+    },
+    "advent_3": {
+      "title": "Third Candle",
+      "desc": "Three candles bright — solved on the 3rd Sunday of Advent.",
+      "hint": ""
+    },
+    "advent_4": {
+      "title": "Fourth Candle",
+      "desc": "All four candles lit — solved on the 4th Sunday of Advent.",
+      "hint": ""
+    },
+    "christmas_eve": {
+      "title": "Silent Night",
+      "desc": "A peaceful puzzle solved on Christmas Eve.",
+      "hint": ""
+    },
+    "christmas_days": {
+      "title": "Christmas Magic",
+      "desc": "Festive focus during the Christmas holidays.",
+      "hint": ""
+    },
+    "new_year": {
+      "title": "Happy New Year",
+      "desc": "Ringing in the new year with a solved board.",
+      "hint": ""
+    },
+    "pi_day": {
+      "title": "3.14…",
+      "desc": "Solved on Pi Day (March 14) — a celebration of numbers.",
+      "hint": ""
+    },
+    "easter": {
+      "title": "Easter Egg",
+      "desc": "A real Easter puzzle solved on Easter Sunday or Monday.",
+      "hint": ""
+    },
+    "halloween": {
+      "title": "Pumpkin Grid",
+      "desc": "Spooky logic solved on October 31.",
+      "hint": ""
+    },
+    "valentines": {
+      "title": "From the Heart",
+      "desc": "A little love for numbers on February 14.",
+      "hint": ""
+    },
+    "summer_solstice": {
+      "title": "Longest Day",
+      "desc": "Solved on the Summer Solstice (June 21).",
+      "hint": ""
+    },
+    "winter_solstice": {
+      "title": "Longest Night",
+      "desc": "Solved on the Winter Solstice (December 21).",
+      "hint": ""
+    },
+    "friday_13th": {
+      "title": "Lucky Cat",
+      "desc": "Solved on a Friday the 13th — superstition has no power here.",
+      "hint": ""
+    },
+    "wish_time": {
+      "title": "Make a Wish",
+      "desc": "Solved right at 11:11 or 22:22.",
+      "hint": ""
+    },
+    "leet_time": {
+      "title": "13:37",
+      "desc": "Solved at the most legendary minute of the day.",
+      "hint": ""
+    },
+    "pencil_snap": {
+      "title": "Snapped Tip",
+      "desc": "Every single candidate note packed into one cell at once.",
+      "hint": ""
+    },
+    "perfect_diagonal": {
+      "title": "X-Factor",
+      "desc": "A 9×9 board whose diagonal held every digit from 1 to 9.",
+      "hint": ""
+    },
+    "stubborn_clue": {
+      "title": "Carved in Stone",
+      "desc": "You tapped the same fixed clue seven times — it still refused to budge.",
+      "hint": ""
+    },
+    "number_scale": {
+      "title": "Musical Scale",
+      "desc": "Placed digits in perfect ascending order from 1 all the way up.",
+      "hint": ""
+    },
+    "final_spotlight": {
+      "title": "Suspense",
+      "desc": "You paused to savor the very last empty cell on the board.",
+      "hint": ""
+    },
+    "rewind_tape": {
+      "title": "Rewind",
+      "desc": "Ten undos in a row — back to the future!",
+      "hint": ""
+    },
+    "favorite_digit": {
+      "title": "Favorite Number",
+      "desc": "Finished every copy of one digit first while using Digit Lock.",
+      "hint": ""
+    },
+    "mirror_time": {
+      "title": "Mirror Time",
+      "desc": "Solved on a palindrome clock time like 01:10 or 02:20.",
+      "hint": ""
+    },
+    "sleepy_cell": {
+      "title": "Power Nap",
+      "desc": "Your selected cell drifted off to sleep while you were thinking.",
+      "hint": ""
+    },
+    "full_circle": {
+      "title": "Carousel",
+      "desc": "Shifted the same line all the way around back to where it started.",
+      "hint": ""
+    },
+    "shift_quake": {
+      "title": "Richter Scale",
+      "desc": "Eight rapid shifts in under three seconds shook the whole board.",
+      "hint": ""
+    },
+    "rubik_square": {
+      "title": "In the Square",
+      "desc": "Shifted in a crisp four-direction square loop.",
+      "hint": ""
+    },
+    "indecisive_name": {
+      "title": "Spoiled for Choice",
+      "desc": "Rolled the random player name ten times in a row.",
+      "hint": ""
+    },
+    "light_switch": {
+      "title": "Light Switch",
+      "desc": "Flipped between Light and Dark mode six times in a row.",
+      "hint": ""
+    },
+    "title_shift": {
+      "title": "Title Shift",
+      "desc": "Even the Sudoku Shift logo knows how to shuffle.",
+      "hint": ""
+    },
+    "gallery_lover": {
+      "title": "Vernissage",
+      "desc": "Played across ten different board artworks.",
+      "hint": ""
+    },
+    "silent_solver": {
+      "title": "Quiet Notes",
+      "desc": "Solved a puzzle in complete silence with music and sound off.",
+      "hint": ""
+    },
+    "golden_assist": {
+      "title": "Golden Assist",
+      "desc": "A spectator's hint sealed the very last cell of the puzzle.",
+      "hint": ""
+    },
+    "party_starter": {
+      "title": "Life of the Party",
+      "desc": "Sent five different reactions while cheering on a live board.",
+      "hint": ""
+    },
+    "cursor_tag": {
+      "title": "Shadow Tag",
+      "desc": "Both co-op cursors landed on the exact same cell five times.",
+      "hint": ""
+    },
+    "guardian_angel": {
+      "title": "Guardian Angel",
+      "desc": "Gently fixed a partner's mistaken digit in Co-op.",
+      "hint": ""
+    },
+    "ink_refill": {
+      "title": "Fresh Ink",
+      "desc": "Replayed the same stamp five times until the ink pad needed a refill.",
+      "hint": ""
+    },
+    "fine_print": {
+      "title": "Fine Print",
+      "desc": "You opened every section in your Stamp Book and read all the way to the bottom.",
+      "hint": ""
+    },
+    "settings_cat": {
+      "title": "The Number Cat",
+      "desc": "Pulled past the bottom of Settings and met the resident 9-flipping cat.",
+      "hint": ""
     }
-  }
+  },
+  "settingsCatTitle": "Meow! You found me.",
+  "settingsCatBody": "No secret settings down here… just me flipping a 9 into a 6.",
+  "settingsCatClose": "Pet & Close",
+  "stampFinePrintText": "You really scrolled all the way to the very bottom.",
+  "stampInkRefillNotice": "Ink pad ran dry — refilled!",
+  "eeStubbornClue": "I'm not budging an inch!",
+  "eeFullCircle": "Full circle — welcome back!",
+  "eeLightSwitch": "Lights on, lights off — mind the power bill!",
+  "eeRewind": "REW ⏪",
+  "eeSleepyZzz": "Zzz"
 }
