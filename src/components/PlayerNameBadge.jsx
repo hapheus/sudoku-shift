@@ -68,7 +68,7 @@ export function PlayerNameBadge({
                     className={isBoard
                         ? 'telemetry-pill telemetry-pill--action player-name-badge--board'
                         : 'player-name-badge'}
-                    aria-label={`${messages.playingAsLabel || 'Playing as'} ${playerName}. ${messages.editPlayerNameAria || 'Edit player name'}`}
+                    title={messages.editPlayerNameAria || 'Edit player name'}
                     onClick={() => {
                         setDraft(playerName || '');
                         setIsEditing(true);
@@ -76,10 +76,11 @@ export function PlayerNameBadge({
                 >
                     {!isBoard && (
                         <span className="player-name-badge__prefix">
-                            {messages.playingAsLabel || 'Playing as'}
+                            {`${messages.playingAsLabel || 'Playing as'} `}
                         </span>
                     )}
                     <span className="player-name-badge__name">{playerName}</span>
+                    <span className="sr-only">{` — ${messages.editPlayerNameAria || 'Edit player name'}`}</span>
                     <svg
                         className="player-name-badge__icon"
                         viewBox="0 0 24 24"

@@ -791,32 +791,33 @@ textarea {
 
 .telemetry-pill--joins-confirm,
 .telemetry-pill--joins-auto {
-    color: var(--color-primary);
-    border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+    color: var(--color-primary-text);
+    border-color: color-mix(in srgb, var(--color-primary-text) 40%, var(--color-border));
 }
 
 .player-name-wrap {
     display: inline-flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.3rem;
+    gap: 0.25rem;
 }
 
 .player-name-wrap--setup {
-    margin-top: 0.45rem;
+    margin-top: 0.15rem;
 }
 
 .player-name-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.3rem 0.7rem;
+    gap: 0.3rem;
+    padding: 0.12rem 0.55rem;
     border-radius: var(--radius-full);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
-    font-size: 0.84rem;
+    font-size: 0.78rem;
+    line-height: 1.25;
     font-weight: 600;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -919,8 +920,8 @@ textarea {
 }
 
 .game-top-bar__invite-btn {
-    border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
-    color: var(--color-primary);
+    border-color: color-mix(in srgb, var(--color-primary-text) 50%, var(--color-border));
+    color: var(--color-primary-text);
     font-weight: 700;
 }
 
@@ -928,8 +929,15 @@ textarea {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0.2rem 0.25rem 0;
+    gap: 0.35rem;
+    padding: 0.15rem 0.25rem 0;
+}
+
+@media (max-height: 360px), (max-width: 280px) {
+    .board-host-strip,
+    [data-embedded="true"] .game-top-bar__invite-btn {
+        display: none;
+    }
 }
 
 .invite-dialog-backdrop {
@@ -2230,8 +2238,8 @@ input:focus-visible {
     display: flex;
     flex-direction: column;
     justify-content: safe center;
-    gap: 0.75rem;
-    padding: 0.25rem 0.25rem;
+    gap: 0.65rem;
+    padding: 0.2rem 0.25rem;
 }
 
 .play-setup__header {
@@ -2241,8 +2249,8 @@ input:focus-visible {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
-    padding-block: 0.5rem 0.375rem;
+    gap: 0.3rem;
+    padding-block: 0.25rem 0.2rem;
 }
 
 .play-setup__title {
