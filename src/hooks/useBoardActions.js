@@ -294,6 +294,7 @@ export function useBoardActions({
         if (selectedIndex === null || (digit !== 0 && isGivenSelected)) {
             if (digit === 0) {
                 if (isGivenSelected) {
+                    onStampAction?.('given_tap', { index: selectedIndex });
                     showFeedback('Fixed starting clue — choose an empty cell.');
                 } else if (cur.activeDigit !== null) {
                     setActiveDigit(null);
@@ -347,6 +348,9 @@ export function useBoardActions({
         broadcastCursor(idx);
 
         const cur = stateRef.current;
+        if (!cur.isSpectating && cur.mode !== 'watch' && cur.gameState.status !== 'solved' && cur.gameState.givens[idx]) {
+            onStampAction?.('given_tap', { index: idx });
+        }
         if (!cur.isSpectating && cur.mode !== 'watch' && cur.gameState.status !== 'solved' && cur.activeDigit !== null) {
             if (cur.gameState.board[idx] === 0) {
                 writeDigitToCell(idx, cur.activeDigit);
@@ -355,7 +359,7 @@ export function useBoardActions({
                 broadcastActiveDigit(null);
             }
         }
-    }, [broadcastActiveDigit, broadcastCursor, setActiveDigit, setSelectedIndex, stateRef, writeDigitToCell]);
+    }, [broadcastActiveDigit, broadcastCursor, onStampAction, setActiveDigit, setSelectedIndex, stateRef, writeDigitToCell]);
 
     const broadcastNoteChanges = useCallback((prevNotes, nextState) => {
         const cur = stateRef.current;

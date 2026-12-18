@@ -225,9 +225,10 @@ export function App() {
         onNavigateToStamps: handleNavigateToStamps,
     });
 
+    const recordTutorialLessons = stamps.recordTutorialLessons;
     useEffect(() => {
-        stamps.recordTutorialLessons(completedTutorialLessons);
-    }, [completedTutorialLessons, stamps]);
+        recordTutorialLessons(completedTutorialLessons);
+    }, [completedTutorialLessons, recordTutorialLessons]);
 
     const [difficulty, setDifficulty] = useState(() => getStorageItem('sudoku_difficulty', 'medium') || 'medium');
     const [variant, setVariant] = useState(() => normalizeVariant(getStorageItem('sudoku_variant', '3x3') || '3x3'));

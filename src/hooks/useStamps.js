@@ -63,6 +63,9 @@ export function useStamps({
 
     const commitState = useCallback((nextState) => {
         if (nextState === stampsStateRef.current) return nextState;
+        if (JSON.stringify(nextState) === JSON.stringify(stampsStateRef.current)) {
+            return stampsStateRef.current;
+        }
         const saved = saveStampsState(nextState);
         stampsStateRef.current = saved;
         setStampsState(saved);
