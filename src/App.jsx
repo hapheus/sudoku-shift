@@ -47,6 +47,9 @@ import { EasterEggEffects } from './components/EasterEggEffects.jsx';
 import { SettingsCatPeek } from './components/SettingsCatPeek.jsx';
 import { WatchDirectory } from './components/WatchDirectory.jsx';
 import { EndedGameView } from './components/EndedGameView.jsx';
+import {
+    getNextJoinPolicy,
+} from './services/join-settings.js';
 import { PlayerControls } from './components/PlayerControls.jsx';
 import { WatcherInteractions } from './components/WatcherInteractions.jsx';
 import { HelpDialog } from './components/HelpDialog.jsx';
@@ -843,6 +846,28 @@ export function App() {
             messages={messages}
         />
     );
+    const handleCycleJoinPolicy = useCallback(() => {
+        const nextPolicy = getNextJoinPolicy(joinPolicy);
+        if (nextPolicy === 'disabled') {
+            setJoinsAllowed(false);
+            setJoinsAutoAccept(false);
+        } else if (nextPolicy === 'auto') {
+            setJoinsAllowed(true);
+            setJoinsAutoAccept(true);
+        } else {
+            setJoinsAllowed(true);
+            setJoinsAutoAccept(false);
+        }
+        const labels = {
+            confirm: messages.boardJoinsAllow || 'Joins: Allow',
+            auto: messages.boardJoinsAuto || 'Joins: Auto',
+            disabled: messages.boardJoinsOff || 'Joins: Off',
+        };
+        const label = labels[nextPolicy] || labels.confirm;
+        const announcementMsg = (messages.boardJoinsChanged || 'Joins policy changed to {label}.').replace('{label}', label);
+        announce(announcementMsg);
+    }, [announce, joinPolicy, messages.boardJoinsAllow, messages.boardJoinsAuto, messages.boardJoinsChanged, messages.boardJoinsOff, setJoinsAllowed, setJoinsAutoAccept]);
+
     const gameViewProps = {
         landscapeLayout,
         notices: sessionNotices,
@@ -864,6 +889,8 @@ export function App() {
             closePanel();
             handleContinueSolo();
         },
+        joinPolicy,
+        onCycleJoinPolicy: handleCycleJoinPolicy,
         selectedIndex: selectedIndex,
         hintsByCell: hintsByCell,
         floatingReactions: floatingReactions,

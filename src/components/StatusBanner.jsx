@@ -123,6 +123,8 @@ export function StatusBanner({
     elapsedSeconds = null,
     onReconnect,
     onContinueSolo = null,
+    joinPolicy = null,
+    onCycleJoinPolicy = null,
     messages = enMessages,
 }) {
     const variant = gameState.variant || inferVariantFromBoardLength(gameState.board?.length);
@@ -198,6 +200,18 @@ export function StatusBanner({
     const filledCellsLabel = messages.gameInfoFilledCells || 'Filled cells';
     const elapsedTimeLabel = messages.gameInfoElapsedTime || 'Elapsed time';
     const displayElapsedSeconds = elapsedSeconds ?? gameState.elapsedSeconds ?? 0;
+    const joinPolicyLabels = {
+        confirm: messages.boardJoinsAllow || 'Joins: Allow',
+        auto: messages.boardJoinsAuto || 'Joins: Auto',
+        disabled: messages.boardJoinsOff || 'Joins: Off',
+    };
+    const showJoinPolicyToggle = Boolean(
+        !isSpectating
+        && myRole === 'host'
+        && joinPolicy
+        && gameState.status !== 'solved',
+    );
+    const joinPolicyLabel = joinPolicyLabels[joinPolicy] || joinPolicyLabels.confirm;
     const hasMetaBadges = Boolean(connectionBadge || canRetryConnection || opponentBadge || continueSoloBtn || spectatorBadge || coopLegend);
 
     return (
@@ -227,6 +241,20 @@ export function StatusBanner({
                     {statusText}
                 </div>
                 <div className="telemetry-pills">
+                    {showJoinPolicyToggle && (
+                        <button
+                            type="button"
+                            id="board-join-policy-btn"
+                            data-testid="board-join-policy-btn"
+                            className={`telemetry-pill telemetry-pill--action telemetry-pill--joins-${joinPolicy}`}
+                            aria-label={`${joinPolicyLabel}. ${messages.boardJoinsToggleHint || 'Tap to change who can join'}`}
+                            title={messages.boardJoinsToggleHint || 'Tap to change who can join'}
+                            onClick={onCycleJoinPolicy || undefined}
+                            disabled={!onCycleJoinPolicy}
+                        >
+                            {joinPolicyLabel}
+                        </button>
+                    )}
                     <span id="sudoku-progress" className="telemetry-pill">
                         {`${filledCellsLabel} · ${gameState.filledCount}/${spec.totalCells}`}
                     </span>

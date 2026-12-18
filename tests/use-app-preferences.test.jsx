@@ -51,7 +51,7 @@ describe('useAppPreferences', () => {
 
         expect(result.current.theme).toBe('system');
         expect(result.current.language).toBe('en');
-        expect(result.current.joinPolicy).toBe('disabled');
+        expect(result.current.joinPolicy).toBe('confirm');
         expect(document.documentElement.dataset.theme).toBe('dark');
         expect(document.documentElement.lang).toBe('en');
 

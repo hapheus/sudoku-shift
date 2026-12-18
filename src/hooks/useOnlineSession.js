@@ -973,14 +973,14 @@ export function useOnlineSession({
 
         onlineClientRef.current?.joinGameChannel(gameId, {
             role: 'spectator',
-            onEvent: (event) => {
+            onEvent: (type, data) => {
                 if (
                     verifyingGameIdRef.current === gameId
-                    && (event?.type === 'sync-state' || event?.type === 'new-puzzle-accept' || event?.type === 'cell-update')
+                    && (type === 'sync' || type === 'new-puzzle-accept' || type === 'move')
                 ) {
                     confirmActiveRoom(onlineClientRef.current?.getGameMembers?.() || []);
                 }
-                handleRemoteGameEvent(event);
+                handleRemoteGameEvent(type, data);
             },
             onPresenceChange: (members) => {
                 const resolved = onlineClientRef.current?.getGameMembers() || members || [];
@@ -1075,7 +1075,7 @@ export function useOnlineSession({
         onlineClientRef.current = client;
 
         if (initialRoute.initialWatch && initialRoute.initialGameId) {
-            resumeOnlineGame(initialRoute.initialGameId, { forceSpectate: true });
+            spectateGame(initialRoute.initialGameId);
         } else if (initialRoute.initialMode === 'online' && initialRoute.initialGameId) {
             resumeOnlineGame(initialRoute.initialGameId);
         } else if (initialRoute.initialMode === 'watch') {

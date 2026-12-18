@@ -30,6 +30,8 @@ export function GamePlayView({
     onTicTacToeMove = () => {},
     onReconnect,
     onContinueSolo = null,
+    joinPolicy = null,
+    onCycleJoinPolicy = null,
     selectedIndex,
     activeDigit,
     hintsByCell,
@@ -76,6 +78,8 @@ export function GamePlayView({
             elapsedSeconds={displayElapsedSeconds}
             onReconnect={onReconnect}
             onContinueSolo={onContinueSolo}
+            joinPolicy={joinPolicy}
+            onCycleJoinPolicy={onCycleJoinPolicy}
             messages={messages}
         />
     );

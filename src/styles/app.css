@@ -775,6 +775,26 @@ textarea {
     font-variant-numeric: tabular-nums;
 }
 
+.telemetry-pill--action {
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.telemetry-pill--action:hover,
+.telemetry-pill--action:focus-visible {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+}
+
+.telemetry-pill--joins-confirm,
+.telemetry-pill--joins-auto {
+    color: var(--color-primary);
+    border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+}
+
 .connection-badge {
     font-size: 0.75rem;
     padding: 0.25rem 0.625rem;

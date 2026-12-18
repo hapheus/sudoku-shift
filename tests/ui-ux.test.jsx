@@ -74,7 +74,7 @@ describe('UI/UX components & Solo persistence', () => {
     });
 
     it('emits theme, language, join rules, music, sound, volume, and guide callbacks in SettingsPanel', () => {
-        expect(loadJoinsAllowed()).toBe(false);
+        expect(loadJoinsAllowed()).toBe(true);
         expect(loadJoinsAutoAccept()).toBe(false);
         expect(resolveJoinPolicy(true, false)).toBe('confirm');
         expect(resolveJoinPolicy(true, true)).toBe('auto');

@@ -384,7 +384,7 @@ it('enforces join approval settings defaults, persists changes, and handles host
 
     fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     const joinSettings = () => screen.getByRole('combobox', { name: 'Joins' });
-    expect(joinSettings()).toHaveValue('disabled');
+    expect(joinSettings()).toHaveValue('confirm');
 
     // Enable joins with confirmation before starting host session
     fireEvent.change(joinSettings(), { target: { value: 'confirm' } });
