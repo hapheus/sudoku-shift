@@ -221,7 +221,6 @@ export function App() {
 
     const stamps = useStamps({
         soundEffectsRef,
-        isNavVisible: isNavVisibleForStamps,
         isOnSetupWithNav,
         onNavigateToStamps: handleNavigateToStamps,
     });

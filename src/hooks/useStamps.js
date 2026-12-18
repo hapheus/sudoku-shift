@@ -36,7 +36,6 @@ function getShiftDirectionKey(axis, direction) {
 
 export function useStamps({
     soundEffectsRef,
-    isNavVisible = true,
     isOnSetupWithNav = true,
     onNavigateToStamps = null,
 } = {}) {
@@ -76,10 +75,11 @@ export function useStamps({
         clearTimeout(tabRevealTimerRef.current);
     }, []);
 
-    // Queue next unseen celebration only when the screen is eligible:
-    // - Before the Stamp Book is unlocked: strictly when back on Setup with navigation visible.
-    // - After unlock: whenever navigation is visible (never interrupting active gameplay).
-    const canShowCelebration = stampsState.tabUnlocked ? isNavVisible : isOnSetupWithNav;
+    // Queue next unseen celebration:
+    // - Before the Stamp Book is unlocked: wait until back on Setup with navigation visible
+    //   so the first solve isn't interrupted and the tab reveal lands on the visible BottomNav.
+    // - Once unlocked: pop up immediately whenever a new stamp is earned (including during gameplay).
+    const canShowCelebration = stampsState.tabUnlocked ? true : isOnSetupWithNav;
     useEffect(() => {
         if (!canShowCelebration || activeCelebration) return undefined;
         const nextId = getNextUnseenCelebration(stampsState);

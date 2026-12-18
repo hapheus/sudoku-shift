@@ -51,6 +51,9 @@ describe('stamps catalog and localization', () => {
                 expect(en?.criteria, `missing EN criteria for ${def.id}`).toBeTruthy();
                 expect(de?.criteria, `missing DE criteria for ${def.id}`).toBeTruthy();
             }
+            if (def.visibility === 'hidden' && def.id !== 'crooked_stamp') {
+                expect(def.hasHint, `hidden stamp ${def.id} must have hasHint: true`).toBe(true);
+            }
             if (def.hasHint) {
                 expect(en?.hint, `missing EN hint for ${def.id}`).toBeTruthy();
                 expect(de?.hint, `missing DE hint for ${def.id}`).toBeTruthy();

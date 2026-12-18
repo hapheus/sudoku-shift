@@ -640,12 +640,12 @@
     "morning_coffee": {
       "title": "Morning Coffee",
       "desc": "An early-morning puzzle solved before 8 AM.",
-      "hint": ""
+      "hint": "Best enjoyed while the kettle is still whistling at dawn."
     },
     "whispered_hint": {
       "title": "Whispered Hint",
       "desc": "Your spectator clue helped carry a live board across the finish line.",
-      "hint": ""
+      "hint": "A quiet suggestion from the sidelines can help finish someone's game."
     },
     "crooked_stamp": {
       "title": "The Crooked Stamp",
@@ -655,312 +655,312 @@
     "streak_3": {
       "title": "Three-Day Spark",
       "desc": "Three days in a row with a solved puzzle — a gentle rhythm begins.",
-      "hint": ""
+      "hint": "Good things tend to come in threes — day after day."
     },
     "streak_7": {
       "title": "Full Week",
       "desc": "Seven consecutive days of Sudoku — one for every day of the week.",
-      "hint": ""
+      "hint": "Monday through Sunday, without skipping a single day."
     },
     "streak_14": {
       "title": "Fortnight Flow",
       "desc": "Fourteen days in a row without skipping a beat.",
-      "hint": ""
+      "hint": "Two calm weeks in a row at the board."
     },
     "streak_30": {
       "title": "Full Moon Cycle",
       "desc": "Thirty consecutive days of puzzles — a whole month of quiet focus.",
-      "hint": ""
+      "hint": "From one full moon to the next, a puzzle every day."
     },
     "streak_100": {
       "title": "Hundred Days of Ink",
       "desc": "One hundred days in a row — an extraordinary dedication to the grid.",
-      "hint": ""
+      "hint": "A century of consecutive days — patience turned into ritual."
     },
     "season_spring": {
       "title": "Spring Breeze",
       "desc": "A puzzle solved while the days grow brighter in spring.",
-      "hint": ""
+      "hint": "When the first blossoms open and the days grow longer."
     },
     "season_summer": {
       "title": "Summer Sun",
       "desc": "A sunny summer puzzle pressed into your book.",
-      "hint": ""
+      "hint": "Warm evenings, bright skies, and a board in the shade."
     },
     "season_autumn": {
       "title": "Autumn Leaf",
       "desc": "Crisp air, golden leaves, and a cozy autumn Sudoku.",
-      "hint": ""
+      "hint": "When the leaves turn gold and the air grows crisp."
     },
     "season_winter": {
       "title": "Winter Frost",
       "desc": "A calm winter puzzle solved during the quietest season.",
-      "hint": ""
+      "hint": "Cold windows outside, warm concentration inside."
     },
     "month_01": {
       "title": "January Stamp",
       "desc": "Fresh ink for a brand-new year — solved in January.",
-      "hint": ""
+      "hint": "Fresh ink in the very first month of the calendar."
     },
     "month_02": {
       "title": "February Stamp",
       "desc": "A warm little puzzle in the shortest month of the year.",
-      "hint": ""
+      "hint": "Wait for the shortest month of the year."
     },
     "month_03": {
       "title": "March Stamp",
       "desc": "First winds of spring — a puzzle solved in March.",
-      "hint": ""
+      "hint": "When winter begins to pack its bags in month three."
     },
     "month_04": {
       "title": "April Stamp",
       "desc": "Rain or shine, you solved a board in April.",
-      "hint": ""
+      "hint": "Unpredictable weather, steady logic — the fourth month."
     },
     "month_05": {
       "title": "May Stamp",
       "desc": "In full bloom — a puzzle solved in May.",
-      "hint": ""
+      "hint": "Everything blooms in the fifth month."
     },
     "month_06": {
       "title": "June Stamp",
       "desc": "Long days and clear grids — solved in June.",
-      "hint": ""
+      "hint": "Halfway through the year, when daylight lingers."
     },
     "month_07": {
       "title": "July Stamp",
       "desc": "Midsummer focus — a puzzle solved in July.",
-      "hint": ""
+      "hint": "High summer stillness in the seventh month."
     },
     "month_08": {
       "title": "August Stamp",
       "desc": "Golden late-summer light — solved in August.",
-      "hint": ""
+      "hint": "Late summer sun in the eighth month."
     },
     "month_09": {
       "title": "September Stamp",
       "desc": "A fresh rhythm as autumn approaches — solved in September.",
-      "hint": ""
+      "hint": "Month nine — when the air hints at autumn."
     },
     "month_10": {
       "title": "October Stamp",
       "desc": "Lantern light and crisp logic — solved in October.",
-      "hint": ""
+      "hint": "Falling leaves and early dusk in the tenth month."
     },
     "month_11": {
       "title": "November Stamp",
       "desc": "Candlelight and calm concentration — solved in November.",
-      "hint": ""
+      "hint": "Foggy mornings and quiet evenings in month eleven."
     },
     "month_12": {
       "title": "December Stamp",
       "desc": "Year-end stillness — a puzzle solved in December.",
-      "hint": ""
+      "hint": "The final chapter of the calendar year."
     },
     "leap_day": {
       "title": "Leap Day",
       "desc": "Once every four years — a rare February 29th impression.",
-      "hint": ""
+      "hint": "A bonus day that only appears on the calendar once every four years."
     },
     "advent_1": {
       "title": "First Candle",
       "desc": "Solved on the 1st Sunday of Advent.",
-      "hint": ""
+      "hint": "The very first candle on the winter wreath is lit."
     },
     "advent_2": {
       "title": "Second Candle",
       "desc": "Two candles glowing — solved on the 2nd Sunday of Advent.",
-      "hint": ""
+      "hint": "Two quiet flames burning on a Sunday in Advent."
     },
     "advent_3": {
       "title": "Third Candle",
       "desc": "Three candles bright — solved on the 3rd Sunday of Advent.",
-      "hint": ""
+      "hint": "Three candles aglow as the holidays draw close."
     },
     "advent_4": {
       "title": "Fourth Candle",
       "desc": "All four candles lit — solved on the 4th Sunday of Advent.",
-      "hint": ""
+      "hint": "The last Sunday before the holiday — all four flames shine."
     },
     "christmas_eve": {
       "title": "Silent Night",
       "desc": "A peaceful puzzle solved on Christmas Eve.",
-      "hint": ""
+      "hint": "The quiet evening right before Christmas."
     },
     "christmas_days": {
       "title": "Christmas Magic",
       "desc": "Festive focus during the Christmas holidays.",
-      "hint": ""
+      "hint": "A cozy board solved during the festive days late in December."
     },
     "new_year": {
       "title": "Happy New Year",
       "desc": "Ringing in the new year with a solved board.",
-      "hint": ""
+      "hint": "Right at the turn of the year, as old becomes new."
     },
     "pi_day": {
       "title": "3.14…",
       "desc": "Solved on Pi Day (March 14) — a celebration of numbers.",
-      "hint": ""
+      "hint": "A famous mathematical constant hidden in a spring date."
     },
     "easter": {
       "title": "Easter Egg",
       "desc": "A real Easter puzzle solved on Easter Sunday or Monday.",
-      "hint": ""
+      "hint": "A springtime holiday whose date moves with the moon."
     },
     "halloween": {
       "title": "Pumpkin Grid",
       "desc": "Spooky logic solved on October 31.",
-      "hint": ""
+      "hint": "When pumpkins glow on the final evening of October."
     },
     "valentines": {
       "title": "From the Heart",
       "desc": "A little love for numbers on February 14.",
-      "hint": ""
+      "hint": "A February day dedicated to affection."
     },
     "summer_solstice": {
       "title": "Longest Day",
       "desc": "Solved on the Summer Solstice (June 21).",
-      "hint": ""
+      "hint": "When the sun climbs highest and stays longest in the sky."
     },
     "winter_solstice": {
       "title": "Longest Night",
       "desc": "Solved on the Winter Solstice (December 21).",
-      "hint": ""
+      "hint": "The longest night of the year, just before the light returns."
     },
     "friday_13th": {
       "title": "Lucky Cat",
       "desc": "Solved on a Friday the 13th — superstition has no power here.",
-      "hint": ""
+      "hint": "A famously unlucky weekday-and-date pairing."
     },
     "wish_time": {
       "title": "Make a Wish",
       "desc": "Solved right at 11:11 or 22:22.",
-      "hint": ""
+      "hint": "Finish when all four digits on your clock match."
     },
     "leet_time": {
       "title": "13:37",
       "desc": "Solved at the most legendary minute of the day.",
-      "hint": ""
+      "hint": "A legendary afternoon minute known to old-school hackers."
     },
     "pencil_snap": {
       "title": "Snapped Tip",
       "desc": "Every single candidate note packed into one cell at once.",
-      "hint": ""
+      "hint": "What happens when you pencil every possible digit into a single cell?"
     },
     "perfect_diagonal": {
       "title": "X-Factor",
       "desc": "A 9×9 board whose diagonal held every digit from 1 to 9.",
-      "hint": ""
+      "hint": "Sometimes even the diagonal of a 9×9 holds all nine digits."
     },
     "stubborn_clue": {
       "title": "Carved in Stone",
       "desc": "You tapped the same fixed clue seven times — it still refused to budge.",
-      "hint": ""
+      "hint": "Keep knocking on a starting clue — maybe it will answer back."
     },
     "number_scale": {
       "title": "Musical Scale",
       "desc": "Placed digits in perfect ascending order from 1 all the way up.",
-      "hint": ""
+      "hint": "Place the digits in order, climbing smoothly from 1 to the top."
     },
     "final_spotlight": {
       "title": "Suspense",
       "desc": "You paused to savor the very last empty cell on the board.",
-      "hint": ""
+      "hint": "With just one empty cell left, take a brief breath before finishing."
     },
     "rewind_tape": {
       "title": "Rewind",
       "desc": "Ten undos in a row — back to the future!",
-      "hint": ""
+      "hint": "Sometimes you have to step backward ten times in a row."
     },
     "favorite_digit": {
       "title": "Favorite Number",
       "desc": "Finished every copy of one digit first while using Digit Lock.",
-      "hint": ""
+      "hint": "Lock onto a favorite digit and finish all of its spots first."
     },
     "mirror_time": {
       "title": "Mirror Time",
       "desc": "Solved on a palindrome clock time like 01:10 or 02:20.",
-      "hint": ""
+      "hint": "Finish a puzzle when the timer reads the same forward and backward."
     },
     "sleepy_cell": {
       "title": "Power Nap",
       "desc": "Your selected cell drifted off to sleep while you were thinking.",
-      "hint": ""
+      "hint": "Leave a selected cell untouched for a quiet minute while pondering."
     },
     "full_circle": {
       "title": "Carousel",
       "desc": "Shifted the same line all the way around back to where it started.",
-      "hint": ""
+      "hint": "Keep shifting the same line in one direction until you're right back where you began."
     },
     "shift_quake": {
       "title": "Richter Scale",
       "desc": "Eight rapid shifts in under three seconds shook the whole board.",
-      "hint": ""
+      "hint": "Shift as fast as your fingers allow — the board might start to tremble."
     },
     "rubik_square": {
       "title": "In the Square",
       "desc": "Shifted in a crisp four-direction square loop.",
-      "hint": ""
+      "hint": "Trace a tiny four-step square with the shift arrows."
     },
     "indecisive_name": {
       "title": "Spoiled for Choice",
       "desc": "Rolled the random player name ten times in a row.",
-      "hint": ""
+      "hint": "Hard to pick a name? Keep rolling the dice in Settings."
     },
     "light_switch": {
       "title": "Light Switch",
       "desc": "Flipped between Light and Dark mode six times in a row.",
-      "hint": ""
+      "hint": "On, off, on, off… someone is playing with the light switch in Settings."
     },
     "title_shift": {
       "title": "Title Shift",
       "desc": "Even the Sudoku Shift logo knows how to shuffle.",
-      "hint": ""
+      "hint": "Try tapping the game's title on the home screen a few times."
     },
     "gallery_lover": {
       "title": "Vernissage",
       "desc": "Played across ten different board artworks.",
-      "hint": ""
+      "hint": "Admire enough different board artworks across your puzzles."
     },
     "silent_solver": {
       "title": "Quiet Notes",
       "desc": "Solved a puzzle in complete silence with music and sound off.",
-      "hint": ""
+      "hint": "Sometimes pure silence is the nicest soundtrack."
     },
     "golden_assist": {
       "title": "Golden Assist",
       "desc": "A spectator's hint sealed the very last cell of the puzzle.",
-      "hint": ""
+      "hint": "Let a spectator's clue deliver the final winning digit."
     },
     "party_starter": {
       "title": "Life of the Party",
       "desc": "Sent five different reactions while cheering on a live board.",
-      "hint": ""
+      "hint": "Bring every kind of cheer to the sidelines while watching live."
     },
     "cursor_tag": {
       "title": "Shadow Tag",
       "desc": "Both co-op cursors landed on the exact same cell five times.",
-      "hint": ""
+      "hint": "In Co-op, keep landing on the exact same squares as your partner."
     },
     "guardian_angel": {
       "title": "Guardian Angel",
       "desc": "Gently fixed a partner's mistaken digit in Co-op.",
-      "hint": ""
+      "hint": "In Co-op, quietly rescue a cell where your partner slipped up."
     },
     "ink_refill": {
       "title": "Fresh Ink",
       "desc": "Replayed the same stamp five times until the ink pad needed a refill.",
-      "hint": ""
+      "hint": "Admire the very same stamp over and over until the ink runs low."
     },
     "fine_print": {
       "title": "Fine Print",
       "desc": "You opened every section in your Stamp Book and read all the way to the bottom.",
-      "hint": ""
+      "hint": "Open every drawer in this book and look closely at the very bottom."
     },
     "settings_cat": {
       "title": "The Number Cat",
       "desc": "Pulled past the bottom of Settings and met the resident 9-flipping cat.",
-      "hint": ""
+      "hint": "Pull a little further past the very bottom of Settings…"
     }
   },
   "settingsCatTitle": "Meow! You found me.",

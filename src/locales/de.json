@@ -640,12 +640,12 @@
     "morning_coffee": {
       "title": "Morgenkaffee",
       "desc": "Ein frühes Rätsel noch vor 8 Uhr morgens gelöst.",
-      "hint": ""
+      "hint": "Am schönsten, wenn morgens gerade erst der Kaffee duftet."
     },
     "whispered_hint": {
       "title": "Flüsterpost",
       "desc": "Dein Zuschauer-Hinweis hat ein Live-Brett bis zur Lösung begleitet.",
-      "hint": ""
+      "hint": "Ein leiser Tipp vom Spielfeldrand hilft manchmal bis ins Ziel."
     },
     "crooked_stamp": {
       "title": "Der schiefe Stempel",
@@ -655,312 +655,312 @@
     "streak_3": {
       "title": "Aller guten Dinge",
       "desc": "Drei Tage hintereinander ein Sudoku gelöst — ein schöner kleiner Rhythmus.",
-      "hint": ""
+      "hint": "Aller guten Dinge sind drei — Tag für Tag."
     },
     "streak_7": {
       "title": "Sieben Tage, sieben Bretter",
       "desc": "Eine ganze Woche lang jeden Tag mindestens ein Puzzle gelöst.",
-      "hint": ""
+      "hint": "Von Montag bis Sonntag, ohne einen einzigen Tag auszulassen."
     },
     "streak_14": {
       "title": "Zwei Wochen im Takt",
       "desc": "Vierzehn Tage am Stück dabei geblieben — ganz entspannt im Flow.",
-      "hint": ""
+      "hint": "Zwei ruhige Wochen hintereinander am Brett."
     },
     "streak_30": {
       "title": "Mondzyklus",
       "desc": "Dreißig Tage in Folge gerätselt — ein ganzer Monat voller Konzentration.",
-      "hint": ""
+      "hint": "Von einem Vollmond bis zum nächsten — jeden Tag ein Rätsel."
     },
     "streak_100": {
       "title": "Hundert Tage Tinte",
       "desc": "Hundert Tage hintereinander am Brett — eine außergewöhnliche Serie.",
-      "hint": ""
+      "hint": "Dreistellig viele Tage am Stück — wenn das Rätsel zum Ritual wird."
     },
     "season_spring": {
       "title": "Frühlingsluft",
       "desc": "Ein Rätsel gelöst, während die Tage im Frühling wieder länger werden.",
-      "hint": ""
+      "hint": "Wenn die ersten Knospen aufgehen und die Tage länger werden."
     },
     "season_summer": {
       "title": "Sommersonne",
       "desc": "Ein sonniger Sommer-Abdruck in deinem Stempelbuch.",
-      "hint": ""
+      "hint": "Warme Abende, langer Sonnenschein und ein Brett im Schatten."
     },
     "season_autumn": {
       "title": "Herbstlaub",
       "desc": "Klare Luft, bunte Blätter und ein gemütliches Herbst-Sudoku.",
-      "hint": ""
+      "hint": "Wenn sich das Laub golden färbt und die Luft kühler wird."
     },
     "season_winter": {
       "title": "Winterruhe",
       "desc": "Ein ruhiges Winterrätsel in der stillsten Jahreszeit gelöst.",
-      "hint": ""
+      "hint": "Draußen klirrende Kälte, drinnen ruhige Konzentration."
     },
     "month_01": {
       "title": "Januar-Stempel",
       "desc": "Frische Tinte für ein neues Jahr — im Januar gelöst.",
-      "hint": ""
+      "hint": "Frische Tinte im allerersten Monat des Kalenders."
     },
     "month_02": {
       "title": "Februar-Stempel",
       "desc": "Ein warmes Rätsel im kürzesten Monat des Jahres.",
-      "hint": ""
+      "hint": "Warte auf den kürzesten Monat des Jahres."
     },
     "month_03": {
       "title": "März-Stempel",
       "desc": "Erster Frühlingswind — im März gelöst.",
-      "hint": ""
+      "hint": "Wenn der Winter im dritten Monat langsam seine Koffer packt."
     },
     "month_04": {
       "title": "April-Stempel",
       "desc": "Ob Regen oder Sonne — im April ein Brett vollendet.",
-      "hint": ""
+      "hint": "Wechselhaftes Wetter, klare Logik — der vierte Monat."
     },
     "month_05": {
       "title": "Mai-Stempel",
       "desc": "In voller Blüte — im Mai gelöst.",
-      "hint": ""
+      "hint": "Im fünften Monat steht alles in voller Blüte."
     },
     "month_06": {
       "title": "Juni-Stempel",
       "desc": "Lange Tage und klare Raster — im Juni gelöst.",
-      "hint": ""
+      "hint": "Halbzeit im Jahr, wenn es abends kaum dunkel wird."
     },
     "month_07": {
       "title": "Juli-Stempel",
       "desc": "Hochsommer-Fokus — im Juli gelöst.",
-      "hint": ""
+      "hint": "Hochsommer-Ruhe im siebten Monat."
     },
     "month_08": {
       "title": "August-Stempel",
       "desc": "Goldenes Spätsommerlicht — im August gelöst.",
-      "hint": ""
+      "hint": "Spätsommerlicht im achten Monat."
     },
     "month_09": {
       "title": "September-Stempel",
       "desc": "Ein neuer Takt zum Herbstbeginn — im September gelöst.",
-      "hint": ""
+      "hint": "Monat neun — wenn die Luft erstmals nach Herbst riecht."
     },
     "month_10": {
       "title": "Oktober-Stempel",
       "desc": "Laternenlicht und klare Logik — im Oktober gelöst.",
-      "hint": ""
+      "hint": "Raschelndes Laub und frühe Dämmerung im zehnten Monat."
     },
     "month_11": {
       "title": "November-Stempel",
       "desc": "Kerzenschein und ruhige Konzentration — im November gelöst.",
-      "hint": ""
+      "hint": "Nebelmorgen und ruhige Abende im elften Monat."
     },
     "month_12": {
       "title": "Dezember-Stempel",
       "desc": "Jahresendruhe — im Dezember gelöst.",
-      "hint": ""
+      "hint": "Das letzte Kapitel des Kalenderjahres."
     },
     "leap_day": {
       "title": "Schalttag",
       "desc": "Einmal alle vier Jahre — ein seltener Abdruck vom 29. Februar.",
-      "hint": ""
+      "hint": "Ein geschenkter Tag, der nur alle vier Jahre im Kalender steht."
     },
     "advent_1": {
       "title": "Erste Kerze",
       "desc": "Am 1. Advent ein Sudoku gelöst.",
-      "hint": ""
+      "hint": "Die allererste Kerze auf dem Kranz brennt."
     },
     "advent_2": {
       "title": "Zweite Kerze",
       "desc": "Zwei Kerzen leuchten — am 2. Advent gelöst.",
-      "hint": ""
+      "hint": "Zwei ruhige Flammen an einem Adventssonntag."
     },
     "advent_3": {
       "title": "Dritte Kerze",
       "desc": "Drei Kerzen brennen — am 3. Advent gelöst.",
-      "hint": ""
+      "hint": "Drei Lichter leuchten, das Fest rückt näher."
     },
     "advent_4": {
       "title": "Vierte Kerze",
       "desc": "Alle vier Kerzen leuchten — am 4. Advent gelöst.",
-      "hint": ""
+      "hint": "Der letzte Sonntag vor Weihnachten — alle vier Flammen scheinen."
     },
     "christmas_eve": {
       "title": "Stille Nacht",
       "desc": "Ein friedliches Rätsel an Heiligabend gelöst.",
-      "hint": ""
+      "hint": "Der besondere Abend kurz vor den Feiertagen."
     },
     "christmas_days": {
       "title": "Weihnachtszauber",
       "desc": "Festliche Ruhe an den Weihnachtsfeiertagen.",
-      "hint": ""
+      "hint": "Ein gemütliches Brett an den Festtagen Ende Dezember."
     },
     "new_year": {
       "title": "Guten Rutsch",
       "desc": "Zum Jahreswechsel ein Sudoku vollendet.",
-      "hint": ""
+      "hint": "Genau dann, wenn das alte Jahr dem neuen Platz macht."
     },
     "pi_day": {
       "title": "3,14…",
       "desc": "Am Pi-Tag (14. März) gelöst — ein Fest der Zahlen.",
-      "hint": ""
+      "hint": "Eine berühmte Kreiszahl verbirgt sich in einem Frühlingsdatum."
     },
     "easter": {
       "title": "Osterei",
       "desc": "Ein echtes Osterrätsel an Ostersonntag oder Ostermontag gelöst.",
-      "hint": ""
+      "hint": "Ein Frühlingsfest, dessen Datum dem Mond folgt."
     },
     "halloween": {
       "title": "Kürbis-Raster",
       "desc": "Schaurig-schöne Logik am 31. Oktober.",
-      "hint": ""
+      "hint": "Wenn Ende Oktober die Kürbisse leuchten."
     },
     "valentines": {
       "title": "Herzenssache",
       "desc": "Ein bisschen Zahlenliebe am 14. Februar.",
-      "hint": ""
+      "hint": "Ein Tag im Februar, der ganz im Zeichen der Zuneigung steht."
     },
     "summer_solstice": {
       "title": "Längster Tag",
       "desc": "Zur Sommersonnenwende am 21. Juni gelöst.",
-      "hint": ""
+      "hint": "Wenn die Sonne am höchsten steht und der Tag nicht enden will."
     },
     "winter_solstice": {
       "title": "Längste Nacht",
       "desc": "Zur Wintersonnenwende am 21. Dezember gelöst.",
-      "hint": ""
+      "hint": "Die längste Nacht des Jahres, kurz bevor das Licht zurückkehrt."
     },
     "friday_13th": {
       "title": "Glückskatze",
       "desc": "An einem Freitag, dem 13. gelöst — Aberglaube hat hier keine Chance.",
-      "hint": ""
+      "hint": "Eine berühmt-berüchtigte Kombination aus Wochentag und Datum."
     },
     "wish_time": {
       "title": "Wünsch dir was",
       "desc": "Punkt 11:11 oder 22:22 Uhr ein Rätsel gelöst.",
-      "hint": ""
+      "hint": "Vollende ein Rätsel, wenn deine Uhr vier gleiche Ziffern zeigt."
     },
     "leet_time": {
       "title": "13:37",
       "desc": "Zur legendärsten Minute des Tages gelöst.",
-      "hint": ""
+      "hint": "Eine legendäre Minute am frühen Nachmittag für Eingeweihte."
     },
     "pencil_snap": {
       "title": "Abgebrochene Spitze",
       "desc": "Alle möglichen Kandidaten gleichzeitig in eine einzige Zelle gequetscht.",
-      "hint": ""
+      "hint": "Was passiert, wenn du wirklich *alle* Kandidaten in ein einzelnes Feld schreibst?"
     },
     "perfect_diagonal": {
       "title": "X-Faktor",
       "desc": "Ein 9×9-Brett, dessen Diagonale alle Ziffern von 1 bis 9 enthielt.",
-      "hint": ""
+      "hint": "Manchmal trägt sogar eine Diagonale im 9×9 alle neun Zahlen."
     },
     "stubborn_clue": {
       "title": "In Stein gemeißelt",
       "desc": "Siebenmal auf dieselbe Startzahl geklopft — sie rührt sich trotzdem nicht.",
-      "hint": ""
+      "hint": "Klopfe oft genug an eine feste Startzahl — vielleicht antwortet sie."
     },
     "number_scale": {
       "title": "Tonleiter",
       "desc": "Ziffern sauber aufsteigend von 1 bis zum Ende hintereinander gesetzt.",
-      "hint": ""
+      "hint": "Setze die Zahlen der Reihe nach — von 1 aufsteigend bis ganz nach oben."
     },
     "final_spotlight": {
       "title": "Spannungsbogen",
       "desc": "Kurz innegehalten, um das allerletzte leere Feld gebührend zu genießen.",
-      "hint": ""
+      "hint": "Wenn nur noch ein einziges Feld frei ist: kurz durchatmen vor dem Finale."
     },
     "rewind_tape": {
       "title": "Bandsalat",
       "desc": "Zehnmal hintereinander Rückgängig — zurück in die Zukunft!",
-      "hint": ""
+      "hint": "Manchmal spult man einfach zehn Schritte am Stück zurück."
     },
     "favorite_digit": {
       "title": "Lieblingszahl",
       "desc": "Alle Vorkommen einer Zahl zuerst per Zahl-Vormerken vollendet.",
-      "hint": ""
+      "hint": "Such dir eine Lieblingszahl per Vormerken aus und schließ sie als Erstes komplett ab."
     },
     "mirror_time": {
       "title": "Spiegelzeit",
       "desc": "Bei einer Palindrom-Zeit wie 01:10 oder 02:20 gelöst.",
-      "hint": ""
+      "hint": "Löse ein Rätsel, wenn sich die Spielzeit vorwärts wie rückwärts liest."
     },
     "sleepy_cell": {
       "title": "Kurz weggenickt",
       "desc": "Deine ausgewählte Zelle ist beim Nachdenken kurz eingeschlafen.",
-      "hint": ""
+      "hint": "Lass eine gewählte Zelle beim Nachdenken einfach mal eine ruhige Minute in Frieden."
     },
     "full_circle": {
       "title": "Karussellfahrt",
       "desc": "Dieselbe Reihe oder Spalte einmal komplett im Kreis zurückgeschoben.",
-      "hint": ""
+      "hint": "Schiebe dieselbe Linie so lange in eine Richtung, bis alles wieder am Ausgangspunkt steht."
     },
     "shift_quake": {
       "title": "Richterskala",
       "desc": "Acht schnelle Shifts in unter drei Sekunden ließen das Brett beben.",
-      "hint": ""
+      "hint": "Verschiebe so schnell du kannst — vielleicht beginnt das Brett zu beben."
     },
     "rubik_square": {
       "title": "Im Quadrat",
       "desc": "Mit vier Shifts einmal sauber im Quadrat gewandert.",
-      "hint": ""
+      "hint": "Zeichne mit den Shift-Pfeilen ein kleines Quadrat aus vier Richtungen."
     },
     "indecisive_name": {
       "title": "Qual der Wahl",
       "desc": "Zehnmal hintereinander den Zufallsnamen neu gewürfelt.",
-      "hint": ""
+      "hint": "Schwer, einen Namen zu wählen? Würfle in den Einstellungen einfach weiter."
     },
     "light_switch": {
       "title": "Lichtschalter",
       "desc": "Sechsmal schnell zwischen Hell und Dunkel hin- und hergeschaltet.",
-      "hint": ""
+      "hint": "An, aus, an, aus… jemand spielt in den Einstellungen mit dem Licht."
     },
     "title_shift": {
       "title": "Titel-Shift",
       "desc": "Sogar das Sudoku-Shift-Logo kann sich verschieben.",
-      "hint": ""
+      "hint": "Tippe auf der Startseite ein paarmal auf den Spieltitel."
     },
     "gallery_lover": {
       "title": "Vernissage",
       "desc": "Auf zehn verschiedenen Brett-Hintergründen gespielt.",
-      "hint": ""
+      "hint": "Entdecke über deine Partien hinweg genug verschiedene Brett-Kunstwerke."
     },
     "silent_solver": {
       "title": "Leise Töne",
       "desc": "Ein komplettes Rätsel in völliger Stille (Musik & Sound aus) gelöst.",
-      "hint": ""
+      "hint": "Manchmal ist völlige Stille der schönste Soundtrack."
     },
     "golden_assist": {
       "title": "Goldene Flanke",
       "desc": "Ein Zuschauer-Hinweis hat das allerletzte Feld des Bretts versiegelt.",
-      "hint": ""
+      "hint": "Lass den Tipp eines Zuschauers den allerletzten Zug verwandeln."
     },
     "party_starter": {
       "title": "Stimmungskanone",
       "desc": "Fünf verschiedene Reaktionen beim Live-Zuschauen geschickt.",
-      "hint": ""
+      "hint": "Feuere ein Live-Spiel mit möglichst vielen verschiedenen Reaktionen an."
     },
     "cursor_tag": {
       "title": "Gleichschritt",
       "desc": "Im Co-op fünfmal mit beiden Cursorn auf demselben Feld gelandet.",
-      "hint": ""
+      "hint": "Trefft euch im Co-op immer wieder auf genau denselben Feldern."
     },
     "guardian_angel": {
       "title": "Schutzengel",
       "desc": "Im Co-op eine fehlerhafte Zahl des Partners sanft korrigiert.",
-      "hint": ""
+      "hint": "Rette im Co-op leise ein Feld, bei dem dein Partner danebenlag."
     },
     "ink_refill": {
       "title": "Nachgetankt",
       "desc": "Denselben Stempel fünfmal angesehen, bis das Stempelkissen nachfüllen musste.",
-      "hint": ""
+      "hint": "Schau dir denselben Stempel immer wieder an, bis die Tinte knapp wird."
     },
     "fine_print": {
       "title": "Kleingedrucktes",
       "desc": "Alle Sektionen im Stempelbuch aufgeklappt und bis ganz nach unten gelesen.",
-      "hint": ""
+      "hint": "Klappe jede Schublade in diesem Heft auf und lies ganz bis zum unteren Rand."
     },
     "settings_cat": {
       "title": "Die Zahlen-Katze",
       "desc": "Über das Ende der Einstellungen hinausgezogen und die 9-umkippende Katze getroffen.",
-      "hint": ""
+      "hint": "Ziehe in den Einstellungen noch ein kleines Stück über das untere Ende hinaus …"
     }
   },
   "settingsCatTitle": "Miau! Du hast mich gefunden.",
