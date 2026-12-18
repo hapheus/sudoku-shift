@@ -116,7 +116,7 @@ test.describe('Issues #142-#149 E2E verification', () => {
             await expect(hostPage.getByTestId('invite-copy-btn')).toContainText('Invite link copied!');
 
             // Close dialog and verify live room handoff when a local WS broker is reachable
-            await hostPage.keyboard.press('Escape');
+            await hostPage.getByTestId('invite-dialog').getByRole('button', { name: 'Close' }).click();
             await expect(hostPage.getByTestId('invite-dialog')).toHaveCount(0);
 
             const wsReachable = await hostPage.evaluate(async () => {
