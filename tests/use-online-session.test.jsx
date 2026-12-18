@@ -327,12 +327,20 @@ describe('useOnlineSession', () => {
             expect(onlineClientRef.current.leaveGameChannel).toHaveBeenCalled();
             expect(stateRef.current.isSpectating).toBe(false);
 
-            // Dismissing ended screen cleans up state and routes to Watch
+            // Dismissing ended screen cleans up state and routes to Watch, and Play resets host role
             act(() => {
                 result.current.dismissEndedGameLink('watch');
             });
             expect(result.current.gameLinkStatus).toBe('idle');
             expect(stateRef.current.navTab).toBe('watch');
+            expect(stateRef.current.mode).toBe('watch');
+
+            act(() => {
+                result.current.dismissEndedGameLink('play');
+            });
+            expect(stateRef.current.navTab).toBe('play');
+            expect(stateRef.current.mode).toBe('solo');
+            expect(stateRef.current.myRole).toBe('host');
 
             unmount();
         } finally {

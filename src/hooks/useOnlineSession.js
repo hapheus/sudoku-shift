@@ -1036,12 +1036,12 @@ export function useOnlineSession({
         setGameLinkStatus('idle');
         if (targetTab === 'watch') {
             replaceBrowserUrl('/watch');
-            updateSession({ navTab: 'watch', isPlayingGame: false, isSpectating: false, onlineGameId: null });
+            updateSession({ navTab: 'watch', mode: 'watch', isPlayingGame: false, isSpectating: false, onlineGameId: null, myRole: null });
             openWatchDirectory();
             return;
         }
         replaceBrowserUrl('/');
-        updateSession({ navTab: 'play', isPlayingGame: false, isSpectating: false, onlineGameId: null });
+        updateSession({ navTab: 'play', mode: 'solo', isPlayingGame: false, isSpectating: false, onlineGameId: null, myRole: 'host' });
     }, [clearGameLinkTimer, openWatchDirectory, updateSession]);
 
     const handleReconnect = useCallback(() => {
