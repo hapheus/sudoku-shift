@@ -128,6 +128,47 @@ function buildSolveStampPayload({ gameState, currentMembers, isCoopMatch, online
     };
 }
 
+function isFreshRoomReset(status, gameState, prevRoomId, onlineGameId) {
+    return status === 'in_progress'
+        && gameState.history?.length === 0
+        && (gameState.elapsedSeconds || 0) === 0
+        && prevRoomId !== onlineGameId;
+}
+
+function syncGameStatusStamps({
+    prev, gameState, isCoopMatch, isSpectating, isPlayingGame, onlineGameId,
+    currentMembers, myId, musicEnabled, soundEnabled, stamps, easterEggs,
+}) {
+    const status = gameState.status;
+    if (prev.status !== 'solved' && status === 'solved') {
+        if (isSpectating) {
+            stamps.recordSpectatedGameSolved();
+        } else if (isPlayingGame) {
+            const unlocked = stamps.recordPuzzleSolved(buildSolveStampPayload({
+                gameState, currentMembers, isCoopMatch, onlineGameId, myId,
+                isSilent: !musicEnabled && !soundEnabled,
+            }));
+            easterEggs.triggerSolveFx(unlocked);
+        }
+        return { status, wasCoopSolved: isCoopMatch && !isSpectating, roomId: onlineGameId };
+    }
+    if (prev.status === 'solved' && status === 'in_progress') {
+        const isRematch = prev.wasCoopSolved && isCoopMatch && Boolean(onlineGameId) && prev.roomId === onlineGameId;
+        stamps.resetGameMetrics({ isCoopRematch: isRematch });
+    } else if (isFreshRoomReset(status, gameState, prev.roomId, onlineGameId)) {
+        stamps.resetGameMetrics();
+    }
+    return { status, wasCoopSolved: prev.wasCoopSolved, roomId: onlineGameId };
+}
+
+function syncTicTacToeStamps(ttt, isSpectating, myId, stamps) {
+    if (!ttt || isSpectating) return;
+    stamps.recordTicTacToeTriggered();
+    if (ttt.winner && myId && ttt.players?.[ttt.winner] === myId) {
+        stamps.recordTicTacToeWon();
+    }
+}
+
 export function App() {
     const isNativeApp = isNativeCapacitorApp();
     const landscapeLayout = useLandscapeLayout();
@@ -787,50 +828,24 @@ export function App() {
     }, [isSpectating, nightGhost, stamps]);
 
     useEffect(() => {
-        const ttt = ticTacToe.challenge.game;
-        if (!ttt || isSpectating) return;
-        stamps.recordTicTacToeTriggered();
-        const myId = onlineClientRef.current?.clientId;
-        if (ttt.winner && myId && ttt.players?.[ttt.winner] === myId) {
-            stamps.recordTicTacToeWon();
-        }
+        syncTicTacToeStamps(ticTacToe.challenge.game, isSpectating, onlineClientRef.current?.clientId, stamps);
     }, [isSpectating, stamps, ticTacToe.challenge.game]);
 
     useEffect(() => {
-        const prev = prevGameMetaRef.current;
-        const status = gameState.status;
-        const isCoopMatch = isCoopSession || Boolean(gameState.wasMultiplayer);
-
-        if (prev.status !== 'solved' && status === 'solved') {
-            if (isSpectating) {
-                stamps.recordSpectatedGameSolved();
-            } else if (isPlayingGame) {
-                const unlocked = stamps.recordPuzzleSolved(buildSolveStampPayload({
-                    gameState,
-                    currentMembers,
-                    isCoopMatch,
-                    onlineGameId,
-                    myId: onlineClientRef.current?.clientId,
-                    isSilent: !musicEnabled && !soundEnabled,
-                }));
-                easterEggs.triggerSolveFx(unlocked);
-            }
-            prevGameMetaRef.current = { status, wasCoopSolved: isCoopMatch && !isSpectating, roomId: onlineGameId };
-            return;
-        }
-
-        if (prev.status === 'solved' && status === 'in_progress') {
-            const isRematch = prev.wasCoopSolved && isCoopMatch && Boolean(onlineGameId) && prev.roomId === onlineGameId;
-            stamps.resetGameMetrics({ isCoopRematch: isRematch });
-        } else if (
-            status === 'in_progress'
-            && gameState.history?.length === 0
-            && (gameState.elapsedSeconds || 0) === 0
-            && prev.roomId !== onlineGameId
-        ) {
-            stamps.resetGameMetrics();
-        }
-        prevGameMetaRef.current = { status, wasCoopSolved: prev.wasCoopSolved, roomId: onlineGameId };
+        prevGameMetaRef.current = syncGameStatusStamps({
+            prev: prevGameMetaRef.current,
+            gameState,
+            isCoopMatch: isCoopSession || Boolean(gameState.wasMultiplayer),
+            isSpectating,
+            isPlayingGame,
+            onlineGameId,
+            currentMembers,
+            myId: onlineClientRef.current?.clientId,
+            musicEnabled,
+            soundEnabled,
+            stamps,
+            easterEggs,
+        });
     }, [
         currentMembers,
         easterEggs,
@@ -956,11 +971,13 @@ export function App() {
     );
     const menuLayout = `app-container--with-nav landscape-screen${landscapeLayout ? ' split-panes' : ''}`;
 
+    const appShellClass = `app-container ${showBottomNav ? menuLayout : 'app-container--gameplay'}${easterEggs.isQuaking ? ' app-container--quake' : ''}`;
+
     return (
         <F7App name="Sudoku Shift" theme="auto" darkMode={false} className="f7-shell">
             <div
                 id="sudoku-app"
-                className={`app-container ${showBottomNav ? menuLayout : 'app-container--gameplay'}${easterEggs.isQuaking ? ' app-container--quake' : ''}`}
+                className={appShellClass}
                 data-embedded={isEmbeddedSubpathApp()}
             >
                 {showBottomNav && landscapeLayout && <LandscapeArtwork artwork={landscapeArtwork} />}

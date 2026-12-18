@@ -40,6 +40,24 @@ function isFixingPartnerMistake(prevState, targetIndex, digit, myAuthorId) {
     return expected > 0 && prevVal !== expected && digit === expected;
 }
 
+function notifyPlacedDigitStamp({ nextState, prevGameState, targetIndex, digit, specInfo, cur, authorId, onLocalCellSolveForFistBump, onStampAction }) {
+    const isCorrect = isPlacedDigitCorrect(nextState, targetIndex, digit);
+    if (isCorrect) {
+        onLocalCellSolveForFistBump?.(targetIndex, digit);
+        if (nextState !== prevGameState) {
+            onStampAction?.('correct_digit', {
+                digit,
+                maxDigit: specInfo.maxDigit,
+                usedDigitLock: cur.activeDigit === digit,
+                isFirstCompletedDigit: isFirstCompletedDigit(prevGameState.board, nextState.board, digit, specInfo.gridSize),
+                fixedPartnerMistake: isFixingPartnerMistake(prevGameState, targetIndex, digit, authorId),
+            });
+        }
+    } else if (nextState !== prevGameState) {
+        onStampAction?.('conflict');
+    }
+}
+
 function formatLogicalHintMessage(hint, activeVariant, messages, isPreview) {
     const { row, col } = getCellCoords(hint.index, activeVariant);
     const cell = formatCellCoord(hint.index, activeVariant);
@@ -185,21 +203,10 @@ export function useBoardActions({
             if (nextState !== prevGameState) {
                 playMoveSoundFeedback(nextState, targetIndex, digit, unitCompleted);
             }
-            const isCorrect = isPlacedDigitCorrect(nextState, targetIndex, digit);
-            if (isCorrect) {
-                onLocalCellSolveForFistBump?.(targetIndex, digit);
-                if (nextState !== prevGameState) {
-                    onStampAction?.('correct_digit', {
-                        digit,
-                        maxDigit: specInfo.maxDigit,
-                        usedDigitLock: cur.activeDigit === digit,
-                        isFirstCompletedDigit: isFirstCompletedDigit(prevBoard, nextState.board, digit, specInfo.gridSize),
-                        fixedPartnerMistake: isFixingPartnerMistake(prevGameState, targetIndex, digit, authorId),
-                    });
-                }
-            } else if (nextState !== prevGameState) {
-                onStampAction?.('conflict');
-            }
+            notifyPlacedDigitStamp({
+                nextState, prevGameState, targetIndex, digit, specInfo, cur, authorId,
+                onLocalCellSolveForFistBump, onStampAction,
+            });
             const totalPlaced = nextState.board.filter((v) => v === digit).length;
             if (totalPlaced >= specInfo.gridSize && cur.activeDigit === digit) {
                 setActiveDigit(null);
@@ -330,6 +337,7 @@ export function useBoardActions({
     }, [
         broadcastActiveDigit,
         broadcastCursor,
+        onStampAction,
         selectedIndex,
         setActiveDigit,
         setSelectedIndex,
