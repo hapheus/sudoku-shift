@@ -42,6 +42,59 @@ export function normalizePathname(pathname) {
     return path || '/';
 }
 
+const ALLOWED_DEEP_LINK_HOSTS = new Set([
+    'sudoku.fraha.dev',
+    'localhost',
+    '127.0.0.1',
+]);
+
+/**
+ * Parses an incoming Universal Link / App Link / custom-scheme deep link.
+ * Returns { gameId, watch } for valid game links, { gameId: null, watch: false, invalidGameLink: true }
+ * for malformed /games/* paths on an allowed host, or null for unrelated URLs.
+ */
+export function parseGameDeepLink(rawUrl) {
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
+    let parsed;
+    try {
+        parsed = new URL(rawUrl.trim());
+    } catch {
+        return null;
+    }
+
+    const protocol = parsed.protocol.toLowerCase();
+    const isHttp = protocol === 'http:' || protocol === 'https:';
+    const isAppScheme = protocol === 'capacitor:' || protocol === 'sudoku:';
+    if (!isHttp && !isAppScheme) return null;
+
+    const host = parsed.hostname.toLowerCase();
+    if (isHttp && !ALLOWED_DEEP_LINK_HOSTS.has(host)) {
+        const currentHost = typeof window !== 'undefined' ? window.location?.hostname?.toLowerCase() : '';
+        if (!currentHost || host !== currentHost) return null;
+    }
+
+    const pathname = normalizePathname(
+        isAppScheme && host === 'games' ? `/games${parsed.pathname}` : parsed.pathname,
+    );
+    const params = parsed.searchParams;
+    const watch = params.get('watch') === '1';
+
+    if (pathname.startsWith('/games/')) {
+        const segment = pathname.slice('/games/'.length);
+        if (segment && !segment.includes('/') && isValidGameId(segment)) {
+            return { gameId: segment, watch };
+        }
+        return { gameId: null, watch: false, invalidGameLink: true };
+    }
+
+    const queryGame = params.get('game');
+    if (queryGame && isValidGameId(queryGame)) {
+        return { gameId: queryGame, watch };
+    }
+
+    return null;
+}
+
 export function parseInitialRoute() {
     if (typeof window === 'undefined') {
         return { initialMode: 'solo', initialGameId: null, initialWatch: false, initialLegalPage: null };

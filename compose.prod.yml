@@ -16,6 +16,10 @@ services:
       WS_PORT: "${WS_PORT:-443}"
       WS_SCHEME: "${WS_SCHEME:-https}"
       PUBLIC_APP_URL: "${PUBLIC_APP_URL:-https://sudoku.${DOMAIN_NAME:-fraha.dev}}"
+      IOS_TEAM_ID: "${IOS_TEAM_ID:-83EB97U8C3}"
+      IOS_BUNDLE_ID: "${IOS_BUNDLE_ID:-dev.fraha.sudoku}"
+      ANDROID_PACKAGE_NAME: "${ANDROID_PACKAGE_NAME:-dev.fraha.sudoku}"
+      ANDROID_SHA256_CERT_FINGERPRINTS: "${ANDROID_SHA256_CERT_FINGERPRINTS:-}"
     labels:
       cf.tunnel.hostname: "sudoku.${DOMAIN_NAME:-fraha.dev}"
       cf.tunnel.port: "8000"

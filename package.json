@@ -51,6 +51,7 @@
     },
     "dependencies": {
         "@capacitor/android": "^9.2.0",
+        "@capacitor/app": "^9.0.2",
         "@capacitor/core": "^9.1.0",
         "@capacitor/ios": "^9.2.0",
         "centrifuge": "^5.8.0",

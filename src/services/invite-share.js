@@ -13,7 +13,7 @@ function resolveShareOrigin(explicitOrigin) {
         return trimTrailingSlashes(explicitOrigin.trim());
     }
     if (typeof window !== 'undefined') {
-        const envOrigin = window.__SUDOKU_ENV__?.PUBLIC_APP_URL;
+        const envOrigin = window.__APP_CONFIG__?.publicAppUrl || window.__SUDOKU_ENV__?.PUBLIC_APP_URL;
         if (typeof envOrigin === 'string' && envOrigin.trim()) {
             return trimTrailingSlashes(envOrigin.trim());
         }

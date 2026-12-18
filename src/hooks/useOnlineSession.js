@@ -32,7 +32,8 @@ import {
     getBoardBackgroundById,
     selectBoardBackground,
 } from '../services/board-backgrounds.js';
-import { replaceBrowserUrl, updateBrowserUrl } from '../utils/app-routing.js';
+import { parseGameDeepLink, replaceBrowserUrl, updateBrowserUrl } from '../utils/app-routing.js';
+import { registerAppDeepLinkListener } from '../services/deep-links.js';
 import { setStorageItem } from '../utils/storage.js';
 import { buildHintPreviewPayload } from './useGameTimersAndModals.js';
 
@@ -1085,7 +1086,20 @@ export function useOnlineSession({
             startNewSoloGame(null, null, { restoreSaved: true, startSession: false });
         }
 
-        const cleanup = () => client.disconnect();
+        const stopDeepLinks = registerAppDeepLinkListener((url) => {
+            const parsed = parseGameDeepLink(url);
+            if (!parsed) return;
+            if (parsed.invalidGameLink || !parsed.gameId) {
+                resumeOnlineGame(null);
+                return;
+            }
+            resumeOnlineGame(parsed.gameId, { forceSpectate: parsed.watch });
+        });
+
+        const cleanup = () => {
+            stopDeepLinks();
+            client.disconnect();
+        };
         const handlePageHide = (event) => {
             if (event.persisted) client.suspend();
             else cleanup();
