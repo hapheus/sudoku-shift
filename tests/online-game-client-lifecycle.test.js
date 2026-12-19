@@ -652,7 +652,8 @@ describe('game channel events', () => {
 
         sub.emit('publication', snapshot('fresh-sync', 2, { [localEdit.stateActor]: localEdit.seq }));
         expect(callbacks.onEvent).toHaveBeenCalledTimes(1);
-        expect(callbacks.onEvent).toHaveBeenCalledWith('sync', expect.objectContaining({ eventId: 'fresh-sync' }));
+        expect(callbacks.onEvent).toHaveBeenCalledWith('sync', expect.objectContaining({ eventId: 'fresh-sync' }),
+            expect.objectContaining({ replayed: false, role: 'guest' }));
     });
 
     it('validates live edits against the mini board once a 6x6 snapshot was accepted', async () => {

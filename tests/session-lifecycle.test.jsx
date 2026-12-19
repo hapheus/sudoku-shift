@@ -51,7 +51,8 @@ vi.mock('../src/services/online-game-client.js', () => ({
 }));
 
 const SOLO_ROUTE = { initialMode: 'solo', initialWatch: false, initialGameId: null };
-const host = { id: 'host-player', role: 'host' };
+const host = { id: 'host-player', role: 'host', serverClientId: 'sc-host' };
+const liveHostSource = { replayed: false, role: 'host', serverClientId: host.serverClientId };
 const guest = { id: 'guest-player', role: 'guest' };
 
 function setup({ route = SOLO_ROUTE, session = {}, props = {} } = {}) {
@@ -258,31 +259,67 @@ describe('watch directory', () => {
 });
 
 describe('spectating', () => {
-    it('opens a live room from its cached snapshot and follows the host settings', () => {
+    it('waits for a live host and board, then follows updated host settings', () => {
         const cached = withProgress(createSudokuGame({ difficulty: 'easy', variant: '2x3' }));
         saveOnlineGameSnapshot('room-live', cached, 'guest', null);
         const h = setup({
             route: { initialMode: 'watch', initialWatch: true, initialGameId: 'room-live' },
             session: { rematchRequestedBy: 'host', activeLobbyRooms: [{ game_id: 'room-live', join_policy: 'auto' }] },
         });
-
-        expect(h.stateRef.current).toMatchObject({
-            navTab: 'watch', mode: 'watch', isSpectating: true, onlineGameId: 'room-live', myRole: 'spectator',
-            rematchRequestedBy: null, currentMembers: [], selectedIndex: null,
-        });
-        expect(h.stateRef.current.gameState.board).toEqual(cached.board);
-        expect(h.stateRef.current.boardBackground).toBeTruthy();
-        expect(h.setHostJoinPolicy).toHaveBeenCalledWith('auto');
-        expect(h.setRemoteRetroMode).toHaveBeenCalledWith(false);
+        const callbacks = h.lastRoomCallbacks();
+        const initial = h.stateRef.current.gameState;
+        expect(h.api.current.gameLinkStatus).toBe('verifying');
+        expect(h.stateRef.current.isSpectating).toBe(false);
+        act(() => callbacks.onEvent('sync', { gameState: serializeGameState(cached) }, { ...liveHostSource, replayed: true }));
+        expect(h.stateRef.current.gameState).toBe(initial);
+        const live = createSudokuGame({ difficulty: 'easy', variant: '2x3' });
+        // A live sync may arrive before the full presence snapshot.
+        act(() => callbacks.onEvent('sync', { gameState: serializeGameState(live) }, liveHostSource));
+        expect(h.api.current.gameLinkStatus).toBe('verifying');
+        h.client.members = [{ ...host, game_mode: 'online', join_policy: 'auto' }];
+        act(() => callbacks.onPresenceChange(h.client.members));
+        expect(h.api.current.gameLinkStatus).toBe('idle');
+        expect(h.stateRef.current).toMatchObject({ navTab: 'watch', mode: 'watch', isSpectating: true, onlineGameId: 'room-live', myRole: 'spectator' });
+        expect(h.stateRef.current.gameState.board).toEqual(live.board);
+        expect(h.setHostJoinPolicy).toHaveBeenLastCalledWith('auto');
         expect(window.location.pathname + window.location.search).toBe('/games/room-live?watch=1');
-        expect(h.client.joinGameChannel).toHaveBeenCalledWith('room-live', expect.objectContaining({ role: 'spectator' }));
-        expect(h.announce).toHaveBeenCalledWith('Connecting to live Sudoku match...');
 
         h.client.members = [{ ...host, game_mode: 'online', join_policy: 'disabled' }];
-        act(() => h.lastRoomCallbacks().onPresenceChange(h.client.members));
+        act(() => callbacks.onPresenceChange(h.client.members));
         expect(h.setSpectatedGameMode).toHaveBeenLastCalledWith('online');
         expect(h.setHostJoinPolicy).toHaveBeenLastCalledWith('disabled');
         expect(h.stateRef.current.currentMembers).toEqual(h.client.members);
+    });
+
+    it('rejects recovered history without a live host, even for watch links', () => {
+        vi.useFakeTimers();
+        const h = setup({ route: { initialMode: 'watch', initialWatch: true, initialGameId: 'room-live' } });
+        const callbacks = h.lastRoomCallbacks();
+        const initial = h.stateRef.current.gameState;
+        const cached = createSudokuGame({ difficulty: 'hard' });
+        act(() => callbacks.onEvent('sync', { gameState: serializeGameState(cached) }, { ...liveHostSource, replayed: true }));
+        act(() => callbacks.onPresenceChange([]));
+        act(() => vi.advanceTimersByTime(1300));
+        expect(h.api.current.gameLinkStatus).toBe('ended');
+        expect(h.stateRef.current.gameState).toBe(initial);
+        expect(h.client.leaveGameChannel).toHaveBeenCalled();
+    });
+
+    it('cancels verification and returns to a saved solo puzzle from any tab', () => {
+        vi.useFakeTimers();
+        const saved = createSudokuGame({ difficulty: 'easy' });
+        saveSoloGameSnapshot(saved, 'solo-room');
+        const h = setup({ route: { initialMode: 'watch', initialWatch: true, initialGameId: 'room-live' } });
+        const callbacks = h.lastRoomCallbacks();
+        act(() => h.api.current.dismissEndedGameLink('settings'));
+        act(() => {
+            callbacks.onPresenceChange([{ ...host, join_policy: 'auto' }]);
+            callbacks.onEvent('sync', { gameState: serializeGameState(createSudokuGame({ difficulty: 'hard' })) }, liveHostSource);
+            vi.advanceTimersByTime(9000);
+        });
+        expect(h.api.current.gameLinkStatus).toBe('idle');
+        expect(h.stateRef.current).toMatchObject({ navTab: 'settings', mode: 'solo', onlineGameId: 'solo-room', hasStartedPuzzle: true });
+        expect(h.stateRef.current.gameState.board).toEqual(saved.board);
     });
 
     it('refuses rooms that are invalid or need a newer app version', () => {
@@ -387,14 +424,19 @@ describe('joining a watched game', () => {
 
     it('stays in the spectated room while asking and after cancelling', () => {
         const h = setup({ route: { initialMode: 'watch', initialWatch: true, initialGameId: 'room-live' } });
+        const callbacks = h.lastRoomCallbacks();
         const watched = h.stateRef.current.gameState;
+        act(() => {
+            callbacks.onPresenceChange([{ ...host, join_policy: 'confirm' }]);
+            callbacks.onEvent('sync', { gameState: serializeGameState(watched) }, liveHostSource);
+        });
         h.client.joinGameChannel.mockClear();
 
         act(() => h.api.current.joinWatchGame('room-live'));
 
         expect(h.client.joinGameChannel).not.toHaveBeenCalled();
         expect(h.client.broadcastGameEvent).toHaveBeenCalledWith('room-live', 'join-request', expect.objectContaining({ requestId: 'request-1' }));
-        expect(h.stateRef.current.pendingJoinRequest).toMatchObject({ fromSpectating: true, gameStateSnapshot: watched });
+        expect(h.stateRef.current.pendingJoinRequest).toMatchObject({ fromSpectating: true, gameStateSnapshot: h.stateRef.current.gameState });
 
         act(() => h.api.current.cancelPendingJoinRequest());
         act(() => h.api.current.cancelPendingJoinRequest());
@@ -516,18 +558,47 @@ describe('opening a shared game link', () => {
         expect(h.stateRef.current.myRole).toBe('spectator');
         h.client.members = [{ ...host, join_policy: 'auto' }];
 
-        act(() => h.lastRoomCallbacks().onPresenceChange(h.client.members));
+        act(() => {
+            h.lastRoomCallbacks().onPresenceChange(h.client.members);
+            h.lastRoomCallbacks().onEvent('sync', { gameState: serializeGameState(h.stateRef.current.gameState) }, liveHostSource);
+        });
 
         expect(h.stateRef.current).toMatchObject({ myRole: 'guest', mode: 'online', isPlayingGame: true });
         expect(loadParticipantSession('room-live')).toEqual(expect.objectContaining({ role: 'guest' }));
         expect(h.client.joinGameChannel).toHaveBeenLastCalledWith('room-live', expect.objectContaining({ role: 'guest' }));
     });
 
+    it('does not resume a cached guest until a snapshot from the current host arrives', () => {
+        const cached = withProgress(createSudokuGame({ difficulty: 'easy' }));
+        saveOnlineGameSnapshot('room-live', cached);
+        saveParticipantSession('room-live', 'guest');
+        const h = setup({ route });
+        const callbacks = h.lastRoomCallbacks();
+        const initial = h.stateRef.current.gameState;
+        act(() => callbacks.onPresenceChange([{ ...host, join_policy: 'confirm' }]));
+        act(() => {
+            callbacks.onEvent('sync', { gameState: serializeGameState(cached) }, { ...liveHostSource, replayed: true });
+            callbacks.onEvent('sync', { gameState: serializeGameState(cached) }, { ...liveHostSource, serverClientId: 'old-host-connection' });
+        });
+        expect(h.api.current.gameLinkStatus).toBe('verifying');
+        expect(h.stateRef.current.gameState).toBe(initial);
+        expect(h.client.joinGameChannel).toHaveBeenCalledOnce();
+
+        const live = createSudokuGame({ difficulty: 'easy' });
+        act(() => callbacks.onEvent('sync', { gameState: serializeGameState(live) }, liveHostSource));
+        expect(h.api.current.gameLinkStatus).toBe('idle');
+        expect(h.stateRef.current).toMatchObject({ myRole: 'guest', mode: 'online', isPlayingGame: true });
+        expect(h.stateRef.current.gameState.board).toEqual(live.board);
+    });
+
     it('lets a newcomer watch when the host confirms joins', () => {
         const h = setup({ route });
         h.client.members = [{ ...host, join_policy: 'confirm' }];
 
-        act(() => h.lastRoomCallbacks().onPresenceChange(null));
+        act(() => {
+            h.lastRoomCallbacks().onPresenceChange(null);
+            h.lastRoomCallbacks().onEvent('sync', { gameState: serializeGameState(h.stateRef.current.gameState) }, liveHostSource);
+        });
 
         expect(h.stateRef.current).toMatchObject({ myRole: 'spectator', mode: 'watch', isSpectating: true, navTab: 'watch' });
         expect(h.setHostJoinPolicy).toHaveBeenLastCalledWith('confirm');

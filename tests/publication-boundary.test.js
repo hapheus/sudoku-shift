@@ -30,7 +30,7 @@ describe('publication boundary', () => {
         events.mockClear();
         publish('cell-update', { ...move, index: 81, seq: 999 });
         publish('cell-update', move);
-        expect(events).toHaveBeenCalledExactlyOnceWith('cell-update', move);
+        expect(events).toHaveBeenCalledExactlyOnceWith('cell-update', move, { replayed: false, role: 'guest', serverClientId: 'peer' });
         client.disconnect();
     });
     it('validates presence before binding identity and requires broker connection metadata', async () => {

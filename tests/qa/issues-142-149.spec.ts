@@ -1,25 +1,48 @@
 import { expect, test } from '@playwright/test';
+import { createSudokuGame, serializeGameState } from '../../src/domain/sudoku-engine.js';
+
+const solution = [
+    1, 2, 3, 4, 5, 6, 4, 5, 6, 1, 2, 3,
+    2, 3, 1, 6, 4, 5, 5, 6, 4, 2, 3, 1,
+    3, 1, 2, 5, 6, 4, 6, 4, 5, 3, 1, 2,
+];
 
 test.describe('Issues #142-#149 E2E verification', () => {
     test.describe.configure({ timeout: 90000 });
-    test('#143: invalid or expired /games/<id> link shows ended screen instead of stale local board', async ({ page }) => {
-        // First create a local game so localStorage has a prior puzzle
+    for (const suffix of ['', '?watch=1']) {
+        test(`#143: expired link ${suffix || '(invite)'} hides the local board`, async ({ page }) => {
+            await page.goto('/');
+            await page.locator('#start-game-btn').click();
+            await expect(page.locator('#sudoku-board')).toBeVisible();
+            await page.goto(`/games/expired-room-99999${suffix}`);
+            await expect(page.getByTestId('ended-game-view')).toBeVisible({ timeout: 20000 });
+            await expect(page.getByRole('heading', { name: 'This game has ended' })).toBeVisible();
+            await expect(page.locator('#sudoku-board')).toHaveCount(0);
+            await page.getByRole('tab', { name: 'Watch', exact: true }).click();
+            await expect(page.locator('#watch-directory')).toBeVisible();
+            expect(page.url()).not.toContain('expired-room-99999');
+        });
+    }
+
+    test('#143 & #145: cancel verification through navigation and resume an untouched saved puzzle', async ({ page }) => {
+        await page.routeWebSocket(/.*/, socket => socket.close());
         await page.goto('/');
+        await expect(page.locator('#resume-game-btn')).toHaveCount(0);
         await page.locator('#start-game-btn').click();
-        await expect(page.locator('#sudoku-board')).toBeVisible();
-
-        // Navigate to an expired/non-existent game link
-        await page.goto('/games/expired-room-99999');
-
-        // Should show ended-game view (never spectator controls or stale local board)
-        await expect(page.getByTestId('ended-game-view')).toBeVisible({ timeout: 20000 });
-        await expect(page.getByRole('heading', { name: 'This game has ended' })).toBeVisible();
-        await expect(page.locator('#sudoku-board')).toHaveCount(0);
-
-        // Clicking Browse Live Games cleans up URL and navigates to Watch
-        await page.getByRole('button', { name: 'Browse Live Games' }).click();
-        await expect(page.locator('#watch-directory')).toBeVisible();
-        expect(page.url()).not.toContain('expired-room-99999');
+        const original = await page.getByRole('gridcell').allTextContents();
+        await page.locator('#back-to-setup-btn').click();
+        await expect(page.locator('#resume-game-btn')).toBeVisible();
+        await page.reload();
+        await expect(page.locator('#resume-game-btn')).toBeVisible();
+        await page.goto('/games/expired-room-navigation?watch=1');
+        await expect(page.getByTestId('game-link-verifying')).toBeVisible();
+        await page.getByRole('tab', { name: 'Settings', exact: true }).click();
+        await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+        await expect(page.getByTestId('game-link-verifying')).toHaveCount(0);
+        expect(page.url()).not.toContain('expired-room-navigation');
+        await page.getByRole('tab', { name: 'Play', exact: true }).click();
+        await page.locator('#resume-game-btn').click();
+        await expect.poll(() => page.getByRole('gridcell').allTextContents()).toEqual(original);
     });
 
     test('#144 & #145 & #148: default Joins Allow + board quick-toggle, solo overwrite confirmation + Resume label, player name badge & name_tag stamp', async ({ page }) => {
@@ -89,78 +112,88 @@ test.describe('Issues #142-#149 E2E verification', () => {
         await expect(page.locator('#sudoku-board')).toBeVisible();
     });
 
-    test('#146 & #142: Play with a friend enables joins for session, copies invite link, and friend lands in live room', async ({ browser }) => {
-        const hostContext = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
-        const friendContext = await browser.newContext();
+    test('#146 & #142: invite, approve, synchronize and solve a live co-op puzzle', async ({ browser, baseURL, page, request }) => {
+        // Playwright's API request runs outside the browser's CORS context.
+        const brokerAvailable = await request.get('http://127.0.0.1:8081/health', { timeout: 3000 })
+            .then(response => response.ok(), () => false);
+        test.skip(!process.env.CENTRIFUGO_E2E && !brokerAvailable, 'Local Centrifugo broker on port 8081 is unavailable');
+        expect(brokerAvailable).toBe(true);
+        const hostContext = await browser.newContext({ baseURL, permissions: ['clipboard-read', 'clipboard-write'] });
+        const friendContext = await browser.newContext({ baseURL });
         const hostPage = await hostContext.newPage();
         const friendPage = await friendContext.newPage();
-
+        let invitePath: string;
         try {
-            // Set host global Joins to Off before starting
-            await hostPage.addInitScript(() => {
+            const game = createSudokuGame({ variant: '2x3', difficulty: 'easy', solution, puzzle: solution.map((digit, index) => index < 3 ? 0 : digit) });
+            await hostPage.addInitScript(snapshot => {
+                localStorage.setItem('sudoku_solo_snapshot_v1', snapshot);
+                localStorage.setItem('sudoku_variant', '2x3');
+                localStorage.setItem('sudoku_difficulty', 'easy');
                 localStorage.setItem('sudoku_joins_allowed', 'false');
-            });
-            await hostPage.goto('/', { waitUntil: 'domcontentloaded' });
-
+                localStorage.setItem('sudoku_player_name', 'InviteHost');
+            }, JSON.stringify({ gameState: serializeGameState(game), roomId: `invite-${Date.now()}` }));
+            await hostPage.goto('/');
             await hostPage.locator('#start-game-btn').click();
             await expect(hostPage.locator('#sudoku-board')).toBeVisible();
             await hostPage.locator('#game-info-btn').click();
             await expect(hostPage.getByTestId('board-join-policy-disabled')).toHaveClass(/segmented-label--active/);
             await hostPage.locator('#game-info-dialog').getByRole('button', { name: 'Close' }).click();
 
-            // Click Play with a friend
             await hostPage.getByTestId('invite-friend-btn').click();
             await expect(hostPage.getByTestId('invite-dialog')).toBeVisible();
             await expect(hostPage.getByTestId('invite-temp-joins-notice')).toBeVisible();
-
-            // Joins temporarily switched to Ask me while the global preference stays Off.
-            const storedPref = await hostPage.evaluate(() => localStorage.getItem('sudoku_joins_allowed'));
-            expect(storedPref).toBe('false');
-
+            expect(await hostPage.evaluate(() => localStorage.getItem('sudoku_joins_allowed'))).toBe('false');
             const inviteUrl = (await hostPage.getByTestId('invite-url-box').textContent())?.trim() || '';
             expect(inviteUrl).toMatch(/^https:\/\/sudoku\.fraha\.dev\/games\//);
-            expect(inviteUrl).not.toContain('localhost');
-            expect(inviteUrl).not.toContain('127.0.0.1');
-
+            invitePath = new URL(inviteUrl).pathname;
             await hostPage.getByTestId('invite-copy-btn').click();
             await expect(hostPage.getByTestId('invite-copy-btn')).toContainText('Invite link copied!');
-
-            // Close dialog and verify live room handoff when a local WS broker is reachable
             await hostPage.getByTestId('invite-dialog').getByRole('button', { name: 'Close' }).click();
-            await expect(hostPage.getByTestId('invite-dialog')).toHaveCount(0);
 
-            const wsReachable = await hostPage.evaluate(async () => {
-                try {
-                    const res = await fetch('http://127.0.0.1:8081/health');
-                    return res.ok;
-                } catch {
-                    return false;
-                }
-            });
-            if (wsReachable) {
-                const invitePath = new URL(inviteUrl).pathname;
-                await friendPage.goto(invitePath);
-                await expect(friendPage.locator('#sudoku-board')).toBeVisible({ timeout: 20000 });
+            await friendPage.goto(invitePath);
+            await expect(friendPage.locator('#sudoku-board')).toBeVisible({ timeout: 20000 });
+            await expect(friendPage.locator('[data-index="3"]')).toHaveText('4');
+            const welcomeDialog = friendPage.getByTestId('join-welcome-dialog');
+            await expect(welcomeDialog).toBeVisible();
+            await expect(friendPage.getByTestId('join-welcome-app-store-link')).toBeVisible();
+            await expect(friendPage.getByTestId('join-welcome-play-store-link')).toBeVisible();
+            await friendPage.getByTestId('join-welcome-name-input').fill('InvitedFriend');
+            await friendPage.getByTestId('join-welcome-continue-btn').click();
+            await expect(welcomeDialog).toHaveCount(0);
 
-                // Web join link opens the welcome dialog with name input + iOS/Android store links
-                const welcomeDialog = friendPage.getByTestId('join-welcome-dialog');
-                await expect(welcomeDialog).toBeVisible();
-                await expect(friendPage.getByTestId('join-welcome-app-store-link')).toBeVisible();
-                await expect(friendPage.getByTestId('join-welcome-play-store-link')).toBeVisible();
-                await friendPage.getByTestId('join-welcome-name-input').fill('InvitedFriend');
-                await friendPage.getByTestId('join-welcome-continue-btn').click();
-                await expect(welcomeDialog).toHaveCount(0);
+            const joinButton = friendPage.locator('#join-from-watch-btn');
+            await expect(joinButton).toBeVisible();
+            // Presence changes after verification must still update the join control.
+            await hostPage.locator('#game-info-btn').click();
+            await hostPage.getByTestId('board-join-policy-disabled').click();
+            await expect(joinButton).toHaveCount(0);
+            await hostPage.getByTestId('board-join-policy-btn').click();
+            await expect(joinButton).toBeVisible();
+            await hostPage.locator('#game-info-dialog').getByRole('button', { name: 'Close' }).click();
 
-                await expect(friendPage.locator('#join-from-watch-btn')).toBeVisible();
-
-                // #142: Friend navigates back to Watch and sees the live game listed cleanly
-                await friendPage.locator('#exit-watch-btn').click();
-                await expect(friendPage.locator('#watch-directory')).toBeVisible();
-            }
+            await joinButton.click();
+            await hostPage.getByRole('button', { name: 'Allow', exact: true }).click();
+            await expect(friendPage.locator('.player-controls')).toBeVisible();
+            await hostPage.locator('[data-index="0"]').click();
+            await hostPage.keyboard.press('1');
+            await expect(friendPage.locator('[data-index="0"]')).toHaveText('1');
+            await friendPage.locator('[data-index="1"]').click();
+            await friendPage.keyboard.press('2');
+            await expect(hostPage.locator('[data-index="1"]')).toHaveText('2');
+            await friendPage.locator('[data-index="2"]').click();
+            await friendPage.keyboard.press('3');
+            await expect(hostPage.locator('[data-index="2"]')).toHaveText('3');
+            await expect(hostPage.getByText('Puzzle Solved', { exact: true })).toBeVisible();
+            await expect(friendPage.getByText('Puzzle Solved', { exact: true })).toBeVisible();
+            await expect(hostPage.getByRole('row', { name: /InvitedFriend/ })).toContainText('2');
         } finally {
             await hostContext.close();
             await friendContext.close();
         }
+        // A newly arriving user must not reopen an ended room from retained history.
+        await page.goto(invitePath!);
+        await expect(page.getByTestId('ended-game-view')).toBeVisible({ timeout: 20000 });
+        await expect(page.locator('#sudoku-board')).toHaveCount(0);
     });
 
     test('#149: Stamps nav tab exposes stable selector in both portrait and landscape viewports', async ({ page }) => {

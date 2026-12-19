@@ -287,6 +287,7 @@ describe('useOnlineSession', () => {
                 setDifficulty: vi.fn(),
                 setVariant: vi.fn(),
                 setSpectatedGameMode: vi.fn(),
+                setNotesMode: vi.fn(),
                 setGameState,
                 setBoardBackground: vi.fn(),
                 setCurrentMembers: vi.fn(),

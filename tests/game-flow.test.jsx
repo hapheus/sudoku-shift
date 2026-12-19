@@ -31,6 +31,21 @@ function addNoteToFirstEmptyCell() {
     fireEvent.click(document.querySelector('.numpad-btn[data-digit="1"]'));
 }
 
+const testHost = { id: 'host-1', serverClientId: 'sc-host-1', role: 'host', game_mode: 'solo', join_policy: 'confirm' };
+const liveHostSource = { replayed: false, role: 'host', serverClientId: testHost.serverClientId };
+
+function publishLiveHost(callbacks, gameState = createSudokuGame(), host = testHost) {
+    callbacks.onPresenceChange([host]);
+    callbacks.onEvent('sync', { gameState: serializeGameState(gameState) }, { ...liveHostSource, serverClientId: host.serverClientId });
+}
+
+function mockVerifiedWatchRoom() {
+    vi.spyOn(OnlineGameClient.prototype, 'joinGameChannel').mockImplementation((_gameId, callbacks) => {
+        publishLiveHost(callbacks);
+        return null;
+    });
+}
+
 it('renders classic BottomNav and flows cleanly from Play Setup (3x3/2x3 + difficulty) to the clean Game Screen', () => {
     render(<App />);
 
@@ -122,6 +137,7 @@ it('switches cleanly between Watch lobby, Spectator view, and Settings (Light mo
     cleanup();
     localStorage.clear();
     window.history.replaceState({}, '', '/games/room123?watch=1');
+    mockVerifiedWatchRoom();
     render(<App />);
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
     expect(document.getElementById('exit-watch-btn')).toBeVisible();
@@ -361,6 +377,7 @@ it('triggers distinct sound effects for wrong/correct digits, unit completion, p
         cleanup();
         localStorage.clear();
         window.history.replaceState({}, '', '/games/roomcheer1?watch=1');
+        mockVerifiedWatchRoom();
         render(<App />);
         fireEvent.click(document.querySelector('.emoji-btn[data-emoji="👏"]'));
         expect(scheduledFreqs).toEqual([783.99, 987.77, 1174.66]);
@@ -628,6 +645,7 @@ it('shows Spectating Live Match — Read-only board only when host allows joins'
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Watch Live' }));
+    act(() => publishLiveHost(spectateCallbacks, createSudokuGame(), { ...testHost, join_policy: 'disabled' }));
     expect(document.getElementById('spectator-bar')).toBeVisible();
     expect(document.getElementById('exit-watch-btn')).toBeVisible();
     expect(screen.queryByText(/Spectating Live Match/i)).not.toBeInTheDocument();
@@ -893,6 +911,7 @@ it('renders host/partner cursors, locked digit highlights, hint previews/solves,
 
     // Initial sync with hostCursorIndex = 3 (given 4)
     act(() => {
+        spectateCallbacks.onPresenceChange([testHost]);
         spectateCallbacks?.onEvent?.('sync', {
             gameState: serializeGameState(remoteState),
             rematchRequestedBy: null,
@@ -900,7 +919,7 @@ it('renders host/partner cursors, locked digit highlights, hint previews/solves,
             hostCursorIndex: 3,
             hostActiveDigit: null,
             hintPreview: null,
-        });
+        }, liveHostSource);
     });
 
     let cells = screen.getAllByRole('gridcell');
@@ -1036,7 +1055,7 @@ it('lets a 3rd player join an active co-op game without spectator downgrade and 
     vi.spyOn(OnlineGameClient.prototype, 'getGameMembers').mockImplementation(function () {
         const last = joinCalls[joinCalls.length - 1];
         return [
-            { id: 'host-client-1', role: 'host', game_mode: 'online', join_policy: 'auto' },
+            { id: 'host-client-1', serverClientId: 'sc-host', role: 'host', game_mode: 'online', join_policy: 'auto' },
             { id: 'guest-existing-1', role: 'guest', game_mode: 'online' },
             ...(last?.callbacks?.role === 'guest' ? [{ id: this.clientId, role: 'guest', game_mode: 'online' }] : []),
         ];
@@ -1047,10 +1066,13 @@ it('lets a 3rd player join an active co-op game without spectator downgrade and 
         joinCalls.push({ client: this, gameId, callbacks });
         callbacks?.onSubscribed?.();
         callbacks?.onPresenceChange?.([
-            { id: 'host-client-1', role: 'host', game_mode: 'online', join_policy: 'auto' },
+            { id: 'host-client-1', serverClientId: 'sc-host', role: 'host', game_mode: 'online', join_policy: 'auto' },
             { id: 'guest-existing-1', role: 'guest', game_mode: 'online' },
             ...(callbacks?.role === 'guest' ? [{ id: this.clientId, role: 'guest', game_mode: 'online' }] : []),
         ]);
+        if (callbacks.role === 'spectator') {
+            callbacks.onEvent('sync', { gameState: serializeGameState(createSudokuGame()) }, { replayed: false, role: 'host', serverClientId: 'sc-host' });
+        }
         return this.gameChannel;
     });
 

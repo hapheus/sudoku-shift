@@ -136,6 +136,17 @@ jobs:
       - name: Run E2E and accessibility suite
         run: docker exec sudoku-playwright npm run e2e -- --ignore-snapshots --workers=2 --reporter=list
 
+      - name: Start live multiplayer test broker
+        run: |
+          docker compose -p sudoku-invite-qa run --no-deps --detach --name sudoku-invite-qa -p 127.0.0.1:8081:8080 centrifugo
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8081/health
+
+      - name: Verify live invitation, completed co-op and spectator layouts
+        run: |
+          docker exec --env CENTRIFUGO_E2E=1 sudoku-playwright npm run e2e -- \
+            tests/qa/issues-142-149.spec.ts tests/qa/multiplayer-lobby.spec.ts tests/qa/landscape-guide.spec.ts \
+            --grep 'invite, approve|spectator reactions|Watch uses' --ignore-snapshots --workers=1 --reporter=list
+
       - name: Start isolated convergence broker
         run: |
           docker compose -p sudoku-convergence-qa run --no-deps --detach --name sudoku-convergence-qa -p 127.0.0.1:17881:8080 centrifugo
@@ -147,7 +158,8 @@ jobs:
       - name: Stop Playwright container and isolated convergence broker
         if: always()
         run: |
-          docker rm -f sudoku-playwright sudoku-convergence-qa || true
+          docker rm -f sudoku-playwright sudoku-invite-qa sudoku-convergence-qa || true
+          docker compose -p sudoku-invite-qa down --remove-orphans
           docker compose -p sudoku-convergence-qa down --remove-orphans
 
       - uses: actions/upload-artifact@v7

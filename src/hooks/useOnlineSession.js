@@ -8,6 +8,7 @@ import {
 } from '../domain/sudoku-variants.js';
 import {
     createSudokuGame,
+    hydrateGameState,
     serializeGameState,
 } from '../domain/sudoku-engine.js';
 import {
@@ -39,7 +40,7 @@ import { buildHintPreviewPayload } from './useGameTimersAndModals.js';
 
 import { clearPendingJoinState, respondToQueuedJoinRequests, createJoinTransitions } from '../services/join-transitions.js';
 
-const REMOTE_GAME_VERIFY_TIMEOUT_MS = 4500;
+const REMOTE_GAME_VERIFY_TIMEOUT_MS = 8000;
 const REMOTE_GAME_NO_HOST_GRACE_MS = 1200;
 
 /**
@@ -161,7 +162,9 @@ export function useOnlineSession({
     const [lobbyTimedOut, setLobbyTimedOut] = useState(false);
     const gameLinkTimerRef = useRef(null);
     const verifyingGameIdRef = useRef(null);
-    const [gameLinkStatus, setGameLinkStatus] = useState('idle');
+    const [gameLinkStatus, setGameLinkStatus] = useState(
+        initialRoute.initialGameId || initialRoute.initialInvalidGameLink ? 'verifying' : 'idle',
+    );
 
     const clearGameLinkTimer = useCallback(() => {
         if (gameLinkTimerRef.current) {
@@ -174,9 +177,11 @@ export function useOnlineSession({
         clearGameLinkTimer();
         verifyingGameIdRef.current = null;
         onlineClientRef.current?.leaveGameChannel?.();
-        updateSession({ isPlayingGame: false, isSpectating: false, onlineGameId: null });
+        onlineClientRef.current?.leaveLobby?.();
+        setCurrentMembers([]);
+        updateSession({ isPlayingGame: false, isSpectating: false, onlineGameId: null, myRole: null });
         setGameLinkStatus('ended');
-    }, [clearGameLinkTimer, onlineClientRef, updateSession]);
+    }, [clearGameLinkTimer, onlineClientRef, setCurrentMembers, updateSession]);
 
     const clearLobbyLoadTimer = useCallback(() => {
         if (lobbyLoadTimerRef.current) {
@@ -520,67 +525,6 @@ export function useOnlineSession({
         if (announcementText) announce(announcementText);
     }, [announce, updateSession, setSelectedIndex, setSpectatedGameMode]);
 
-    const spectateGame = useCallback((gameId) => {
-        if (!isValidGameId(gameId)) return;
-
-        joinRequests.finish();
-
-        clearUnitCelebration();
-        onlineClientRef.current?.leaveLobby();
-        setCurrentMembers([]);
-        setHintsMap(new Map());
-        updateSession({ rematchRequestedBy: null });
-        setRemoteRetroMode?.(false);
-        const lobbyRoom = stateRef.current.activeLobbyRooms.find((r) => r.game_id === gameId);
-        if (requiresLobbyUpgrade(lobbyRoom)) return;
-        setHostJoinPolicy(normalizeJoinPolicy(lobbyRoom?.join_policy));
-
-        const snapshot = loadOnlineGameSnapshot(gameId);
-        if (snapshot?.gameState) setGameState(snapshot.gameState);
-        setBoardBackground(getBoardBackgroundById(snapshot?.boardBackgroundId) || selectBoardBackground({ seed: gameId }));
-
-        enterSpectatorView(gameId, 'Connecting to live Sudoku match...');
-        updateBrowserUrl(`/games/${gameId}?watch=1`);
-
-        onlineClientRef.current?.joinGameChannel(gameId, {
-            role: 'spectator',
-            onEvent: handleRemoteGameEvent,
-            onPresenceChange: (members) => {
-                const host = members?.find((m) => m.role === 'host');
-                if (host?.game_mode) {
-                    setSpectatedGameMode(host.game_mode);
-                }
-                if (host?.join_policy) {
-                    setHostJoinPolicy(normalizeJoinPolicy(host.join_policy));
-                }
-                handleGamePresenceChange(members);
-            },
-            onMemberJoin: handleGameMemberJoin,
-            onMemberLeave: handleGameMemberLeave,
-            onIncompatibleClient: handleIncompatibleClient,
-        });
-    }, [
-        joinRequests,
-        clearUnitCelebration,
-        enterSpectatorView,
-        handleGameMemberJoin,
-        handleGameMemberLeave,
-        handleGamePresenceChange,
-        handleIncompatibleClient,
-        handleRemoteGameEvent,
-        onlineClientRef,
-        setBoardBackground,
-        setCurrentMembers,
-        setGameState,
-        setHintsMap,
-        setHostJoinPolicy,
-        setRemoteRetroMode,
-        updateSession,
-        setSpectatedGameMode,
-        stateRef,
-        requiresLobbyUpgrade,
-    ]);
-
     const joinAsOnlinePlayer = useCallback((gameId, role, initialGameState = null) => {
         updateSession({
             navTab: 'play',
@@ -879,7 +823,10 @@ export function useOnlineSession({
         const resolvedVar = normalizeVariant(nextState.variant || inferVariantFromBoardLength(nextState.board?.length));
         const specInfo = getVariantSpec(resolvedVar);
 
-        updateSession({ mode: 'solo', isSpectating: false, onlineGameId: roomId, myRole: 'host' });
+        updateSession({
+            mode: 'solo', isSpectating: false, onlineGameId: roomId, myRole: 'host',
+            hasStartedPuzzle: startSession || isRestoringSaved,
+        });
         resetBoardInteraction();
         joinRequests.clearQueue();
         setGameState(nextState);
@@ -924,6 +871,12 @@ export function useOnlineSession({
     const resumeOnlineGame = useCallback((gameId, { forceSpectate = false } = {}) => {
         clearGameLinkTimer();
         verifyingGameIdRef.current = null;
+        joinRequests.cancel();
+        respondToQueuedJoinRequests({ stateRef, onlineClientRef, setIncomingJoinRequests, accepted: false, reason: 'declined' });
+        clearUnitCelebration();
+        onlineClientRef.current?.leaveLobby();
+        resetBoardInteraction();
+        setCurrentMembers([]);
 
         if (!isValidGameId(gameId)) {
             markGameLinkEnded();
@@ -932,7 +885,9 @@ export function useOnlineSession({
 
         const snapshot = loadOnlineGameSnapshot(gameId);
         const stored = loadParticipantSession(gameId);
-        if (!forceSpectate && stored && snapshot?.gameState) {
+        // The original host can reopen their own saved room. Remote guests and
+        // spectators must establish current host presence and receive a live board.
+        if (!forceSpectate && stored?.role === 'host' && snapshot?.gameState) {
             setGameLinkStatus('idle');
             setGameState(snapshot.gameState);
             updateSession({ rematchRequestedBy: snapshot.rematchRequestedBy });
@@ -943,100 +898,126 @@ export function useOnlineSession({
 
         verifyingGameIdRef.current = gameId;
         setGameLinkStatus('verifying');
-        updateSession({ isPlayingGame: false, isSpectating: false, myRole: 'spectator' });
-        setBoardBackground(getBoardBackgroundById(snapshot?.boardBackgroundId) || selectBoardBackground({ seed: gameId }));
+        updateSession({ isPlayingGame: false, isSpectating: false, myRole: 'spectator', onlineGameId: gameId });
+        setBoardBackground(selectBoardBackground({ seed: gameId }));
 
-        gameLinkTimerRef.current = setTimeout(() => {
-            if (verifyingGameIdRef.current === gameId) {
-                markGameLinkEnded();
-            }
-        }, REMOTE_GAME_VERIFY_TIMEOUT_MS);
+        const deadline = Date.now() + REMOTE_GAME_VERIFY_TIMEOUT_MS;
+        let verified = false;
+        let liveSnapshot = null;
+        let members = [];
+        const isVerifying = () => verifyingGameIdRef.current === gameId && !verified;
+        const scheduleTimeout = (delay) => {
+            clearGameLinkTimer();
+            gameLinkTimerRef.current = setTimeout(() => {
+                if (isVerifying()) markGameLinkEnded();
+            }, delay);
+        };
+        scheduleTimeout(REMOTE_GAME_VERIFY_TIMEOUT_MS);
 
-        const confirmActiveRoom = (members = []) => {
-            if (verifyingGameIdRef.current !== gameId) return;
+        const confirmActiveRoom = () => {
+            if (!isVerifying() || !liveSnapshot) return;
+            const host = members.find((member) => member.role === 'host'
+                && member.serverClientId === liveSnapshot.serverClientId);
+            if (!host) return;
+
+            verified = true;
             clearGameLinkTimer();
             verifyingGameIdRef.current = null;
-            setGameLinkStatus('idle');
-
-            if (snapshot?.gameState) {
-                setGameState(snapshot.gameState);
-                updateSession({ rematchRequestedBy: snapshot.rematchRequestedBy });
-            }
-
-            const host = members.find((m) => m.role === 'host');
-            const resolvedPolicy = normalizeJoinPolicy(host?.join_policy);
-            setHostJoinPolicy(resolvedPolicy);
-
-            if (!forceSpectate && resolvedPolicy === 'auto' && snapshot?.gameState?.status !== 'solved') {
+            const policy = normalizeJoinPolicy(host.join_policy);
+            setHostJoinPolicy(policy);
+            enterSpectatorView(gameId, 'Joined live match as spectator. Tap Join Game to request co-op.');
+            setSpectatedGameMode(host.game_mode || null);
+            // Apply the validated full board before exposing spectator controls or
+            // joining as a guest. Recovered history alone can never confirm a room.
+            handleRemoteGameEvent('sync', liveSnapshot.data);
+            const board = stateRef.current.gameState;
+            if (!forceSpectate && (stored?.role === 'guest' || (policy === 'auto' && board.status !== 'solved'))) {
                 saveParticipantSession(gameId, 'guest');
-                joinAsOnlinePlayer(gameId, 'guest', snapshot?.gameState || null);
+                replaceBrowserUrl(`/games/${gameId}`);
+                joinAsOnlinePlayer(gameId, 'guest', board);
             } else {
-                enterSpectatorView(gameId, 'Joined live match as spectator. Tap Join Game to request co-op.');
                 replaceBrowserUrl(`/games/${gameId}?watch=1`);
             }
+            setGameLinkStatus('idle');
+        };
+
+        const updatePresence = (nextMembers) => {
+            members = nextMembers;
+            if (verified) {
+                handleGamePresenceChange(members);
+                const host = members.find((member) => member.role === 'host');
+                setSpectatedGameMode(host?.game_mode || null);
+                return;
+            }
+            if (!isVerifying()) return;
+            setCurrentMembers(members);
+            const host = members.find((member) => member.role === 'host');
+            const remaining = Math.max(0, deadline - Date.now());
+            scheduleTimeout(host ? remaining : Math.min(remaining, REMOTE_GAME_NO_HOST_GRACE_MS));
+            confirmActiveRoom();
         };
 
         onlineClientRef.current?.joinGameChannel(gameId, {
             role: 'spectator',
-            onEvent: (type, data) => {
-                if (
-                    verifyingGameIdRef.current === gameId
-                    && (type === 'sync' || type === 'new-puzzle-accept' || type === 'move')
-                ) {
-                    confirmActiveRoom(onlineClientRef.current?.getGameMembers?.() || []);
-                }
-                handleRemoteGameEvent(type, data);
-            },
-            onPresenceChange: (members) => {
-                const resolved = onlineClientRef.current?.getGameMembers() || members || [];
-                setCurrentMembers(resolved);
-
-                const host = resolved.find((m) => m.role === 'host');
-                if (host) {
-                    if (host.game_mode) setSpectatedGameMode(host.game_mode);
-                    confirmActiveRoom(resolved);
+            onEvent: (type, data, source) => {
+                if (verified) {
+                    handleRemoteGameEvent(type, data);
                     return;
                 }
-
-                if (verifyingGameIdRef.current === gameId) {
-                    clearGameLinkTimer();
-                    gameLinkTimerRef.current = setTimeout(() => {
-                        if (verifyingGameIdRef.current === gameId) {
-                            markGameLinkEnded();
-                        }
-                    }, REMOTE_GAME_NO_HOST_GRACE_MS);
-                }
+                if (!isVerifying() || source?.replayed !== false || source.role !== 'host' || !source.serverClientId) return;
+                if (!['sync', 'init', 'ping', 'new-puzzle-accept'].includes(type) || !hydrateGameState(data?.gameState)) return;
+                liveSnapshot = { data, serverClientId: source.serverClientId };
+                confirmActiveRoom();
             },
+            onPresenceChange: (nextMembers) => updatePresence(nextMembers || onlineClientRef.current?.getGameMembers() || []),
             onMemberJoin: (member) => {
-                if (verifyingGameIdRef.current === gameId && member?.role === 'host') {
-                    confirmActiveRoom(onlineClientRef.current?.getGameMembers?.() || [member]);
-                }
-                handleGameMemberJoin(member);
+                if (verified) handleGameMemberJoin(member);
+                else updatePresence(onlineClientRef.current?.getGameMembers() || [...members, member]);
             },
-            onMemberLeave: handleGameMemberLeave,
+            onMemberLeave: (member) => {
+                if (verified) handleGameMemberLeave(member);
+                else updatePresence(onlineClientRef.current?.getGameMembers() || members.filter((existing) => existing.id !== member.id));
+            },
             onIncompatibleClient: handleIncompatibleClient,
         });
     }, [
         clearGameLinkTimer,
+        clearUnitCelebration,
         enterSpectatorView,
         handleGameMemberJoin,
         handleGameMemberLeave,
+        handleGamePresenceChange,
         handleIncompatibleClient,
         handleRemoteGameEvent,
         joinAsOnlinePlayer,
+        joinRequests,
         markGameLinkEnded,
         onlineClientRef,
+        resetBoardInteraction,
         setBoardBackground,
         setCurrentMembers,
         setGameState,
         setHostJoinPolicy,
+        setIncomingJoinRequests,
         setSpectatedGameMode,
+        stateRef,
         updateSession,
     ]);
+
+    const spectateGame = useCallback((gameId) => {
+        if (!isValidGameId(gameId)) return;
+        const room = stateRef.current.activeLobbyRooms.find((entry) => entry.game_id === gameId);
+        if (requiresLobbyUpgrade(room)) return;
+        updateBrowserUrl(`/games/${gameId}?watch=1`);
+        resumeOnlineGame(gameId, { forceSpectate: true });
+    }, [requiresLobbyUpgrade, resumeOnlineGame, stateRef]);
 
     const dismissEndedGameLink = useCallback((targetTab = 'play') => {
         clearGameLinkTimer();
         verifyingGameIdRef.current = null;
+        onlineClientRef.current?.leaveGameChannel();
+        onlineClientRef.current?.leaveLobby();
+        setCurrentMembers([]);
         setGameLinkStatus('idle');
         if (targetTab === 'watch') {
             replaceBrowserUrl('/watch');
@@ -1045,8 +1026,9 @@ export function useOnlineSession({
             return;
         }
         replaceBrowserUrl('/');
-        updateSession({ navTab: 'play', mode: 'solo', isPlayingGame: false, isSpectating: false, onlineGameId: null, myRole: 'host' });
-    }, [clearGameLinkTimer, openWatchDirectory, updateSession]);
+        updateSession({ navTab: targetTab, isPlayingGame: false, isSpectating: false, onlineGameId: null, myRole: 'host' });
+        startNewSoloGame(null, null, { restoreSaved: true, startSession: false });
+    }, [clearGameLinkTimer, onlineClientRef, openWatchDirectory, setCurrentMembers, startNewSoloGame, updateSession]);
 
     const handleReconnect = useCallback(() => {
         if (stateRef.current.navTab === 'watch' && !stateRef.current.isSpectating) {
@@ -1083,10 +1065,8 @@ export function useOnlineSession({
 
         if (initialRoute.initialInvalidGameLink) {
             resumeOnlineGame(null);
-        } else if (initialRoute.initialWatch && initialRoute.initialGameId) {
-            spectateGame(initialRoute.initialGameId);
-        } else if (initialRoute.initialMode === 'online' && initialRoute.initialGameId) {
-            resumeOnlineGame(initialRoute.initialGameId);
+        } else if (initialRoute.initialGameId) {
+            resumeOnlineGame(initialRoute.initialGameId, { forceSpectate: initialRoute.initialWatch });
         } else if (initialRoute.initialMode === 'watch') {
             openWatchDirectory();
         } else {

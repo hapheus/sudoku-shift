@@ -172,14 +172,15 @@ function getStampCelebrationAvailability({ pendingConfirm, openPanel, settingsCa
         && (isNavVisibleForStamps || gameState.status === 'solved');
 }
 
-function getGameActionsVisibility({ mode, isSpectating, selectedIndex, activeDigit, gameState, hostOnline, hostJoinPolicy, ticTacToeActive, onlineGameId, isCoopSession }) {
+function getGameActionsVisibility({ mode, isSpectating, selectedIndex, activeDigit, gameState, hostOnline, hostJoinPolicy, ticTacToeActive, onlineGameId, isCoopSession, hasStartedPuzzle }) {
     return {
         showHints: mode === 'solo' || mode === 'online' || isSpectating,
         highlightedDigit: selectedIndex !== null && gameState.board[selectedIndex] > 0 ? gameState.board[selectedIndex] : activeDigit,
         canShift: selectedIndex !== null && !isSpectating,
         canUndo: Boolean(gameState.history?.length) && gameState.status !== "solved",
         canJoinSpectated: isSpectating && hostOnline && hostJoinPolicy !== 'disabled' && gameState.status !== 'solved' && !ticTacToeActive && Boolean(onlineGameId),
-        canResumeGame: !isSpectating && mode !== 'watch' && (hasUnsavedProgress(gameState) || isCoopSession),
+        canResumeGame: !isSpectating && mode !== 'watch' && gameState.status !== 'solved'
+            && (hasStartedPuzzle || hasUnsavedProgress(gameState) || isCoopSession),
     };
 }
 
@@ -227,9 +228,10 @@ export function App() {
     ));
     const [session, setSession] = useState(() => ({
         navTab: initialRoute.initialMode === 'watch' || initialRoute.initialWatch ? 'watch' : 'play',
-        isPlayingGame: Boolean(initialRoute.initialGameId && !initialRoute.initialWatch),
+        isPlayingGame: false,
+        hasStartedPuzzle: false,
         mode: initialRoute.initialMode,
-        isSpectating: initialRoute.initialWatch,
+        isSpectating: false,
         onlineGameId: initialRoute.initialGameId,
         myRole: null,
         rematchRequestedBy: null,
@@ -271,9 +273,11 @@ export function App() {
 
     const [openPanel, setOpenPanel] = useState(null);
     const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+    const closeInviteDialog = useCallback(() => setInviteDialogOpen(false), []);
     const [joinLinkWelcomeDismissed, setJoinLinkWelcomeDismissed] = useState(
         () => !isInitialWebJoinLink(isNativeApp, initialRoute),
     );
+    const closeJoinLinkWelcome = useCallback(() => setJoinLinkWelcomeDismissed(true), []);
     const [sessionJoinPolicyOverride, setSessionJoinPolicyOverride] = useState(null);
     const invitedGameIdRef = useRef(null);
     const inviteFriendOpenerRef = useRef(null);
@@ -820,6 +824,7 @@ export function App() {
     const hostOnline = currentMembers.some((m) => m.role === 'host');
     const { showHints, highlightedDigit, canJoinSpectated, canResumeGame, canShift, canUndo } = getGameActionsVisibility({
         mode, isSpectating, selectedIndex, activeDigit, gameState, hostOnline, hostJoinPolicy, ticTacToeActive, onlineGameId, isCoopSession,
+        hasStartedPuzzle: session.hasStartedPuzzle,
     });
     const hintsByCell = useMemo(
         () => (showHints ? aggregateHintsByCell(hintsMap) : new Map()),
@@ -1018,6 +1023,10 @@ export function App() {
         messages: messages,
     };
 
+    const handleDismissGameLink = (tab) => {
+        closeJoinLinkWelcome();
+        dismissEndedGameLink(tab);
+    };
     const primaryNavigation = showBottomNav && (
         <BottomNav
             activeTab={showLegalPage ? null : navTab}
@@ -1026,7 +1035,8 @@ export function App() {
             stampsJustUnlocked={stamps.tabJustUnlocked}
             onSelectTab={(tab) => {
                 closePanel();
-                handleSelectNavTab(tab);
+                if (gameLinkStatus !== 'idle') handleDismissGameLink(tab);
+                else handleSelectNavTab(tab);
             }}
             messages={messages}
         />
@@ -1083,9 +1093,9 @@ export function App() {
                         {showGameLinkState && (
                             <EndedGameView
                                 status={gameLinkStatus}
-                                onBrowseLiveGames={() => dismissEndedGameLink('watch')}
-                                onStartNewPuzzle={() => dismissEndedGameLink('play')}
-                                onCancelVerification={() => dismissEndedGameLink('play')}
+                                onBrowseLiveGames={() => handleDismissGameLink('watch')}
+                                onStartNewPuzzle={() => handleDismissGameLink('play')}
+                                onCancelVerification={() => handleDismissGameLink('play')}
                                 messages={messages}
                             />
                         )}
@@ -1344,7 +1354,7 @@ export function App() {
                     sharePayload={buildInviteSharePayload(onlineGameId, { playerName, messages })}
                     playerName={playerName}
                     joinsTemporarilyEnabled={joinsTemporarilyEnabled}
-                    onClose={() => setInviteDialogOpen(false)}
+                    onClose={closeInviteDialog}
                     returnFocusRef={inviteFriendOpenerRef}
                     messages={messages}
                 />
@@ -1359,7 +1369,7 @@ export function App() {
                     playerName={playerName}
                     onChangePlayerName={handleChangePlayerName}
                     onRandomizePlayerName={handleRandomizePlayerName}
-                    onClose={() => setJoinLinkWelcomeDismissed(true)}
+                    onClose={closeJoinLinkWelcome}
                     messages={messages}
                 />
                 <StampTabRevealEffect active={stamps.tabJustUnlocked} />
