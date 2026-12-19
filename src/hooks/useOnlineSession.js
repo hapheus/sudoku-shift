@@ -191,16 +191,20 @@ export function useOnlineSession({
         setLobbyTimedOut(false);
     }, [clearLobbyLoadTimer]);
 
-    const openWatchDirectory = useCallback(() => {
+    const startLobbyLoadTimer = useCallback(() => {
         clearLobbyLoadTimer();
-        setLobbyTimedOut(false);
-        setIsLobbyLoading(true);
-        setActiveLobbyRooms([]);
         lobbyLoadTimerRef.current = setTimeout(() => {
             lobbyLoadTimerRef.current = null;
             setIsLobbyLoading(false);
             setLobbyTimedOut(true);
         }, 8000);
+    }, [clearLobbyLoadTimer]);
+
+    const openWatchDirectory = useCallback(() => {
+        setLobbyTimedOut(false);
+        setIsLobbyLoading(true);
+        setActiveLobbyRooms([]);
+        startLobbyLoadTimer();
         onlineClientRef.current?.joinLobby({
             onLobbyPresenceChange: (rooms) => {
                 finishLobbyLoad();
@@ -230,7 +234,7 @@ export function useOnlineSession({
                 });
             },
         });
-    }, [clearLobbyLoadTimer, finishLobbyLoad, onlineClientRef, setActiveLobbyRooms]);
+    }, [finishLobbyLoad, onlineClientRef, setActiveLobbyRooms, startLobbyLoadTimer]);
 
     const handleRespondJoinRequest = useCallback((accepted) => {
         const queue = stateRef.current.incomingJoinRequests;
@@ -1048,10 +1052,11 @@ export function useOnlineSession({
         if (stateRef.current.navTab === 'watch' && !stateRef.current.isSpectating) {
             setLobbyTimedOut(false);
             setIsLobbyLoading(true);
+            startLobbyLoadTimer();
         }
         onlineClientRef.current?.client?.connect();
         showFeedback('Reconnecting to live server...');
-    }, [onlineClientRef, showFeedback, stateRef]);
+    }, [onlineClientRef, showFeedback, startLobbyLoadTimer, stateRef]);
 
     useEffect(() => {
         if (playerName) {
@@ -1076,7 +1081,9 @@ export function useOnlineSession({
         });
         onlineClientRef.current = client;
 
-        if (initialRoute.initialWatch && initialRoute.initialGameId) {
+        if (initialRoute.initialInvalidGameLink) {
+            resumeOnlineGame(null);
+        } else if (initialRoute.initialWatch && initialRoute.initialGameId) {
             spectateGame(initialRoute.initialGameId);
         } else if (initialRoute.initialMode === 'online' && initialRoute.initialGameId) {
             resumeOnlineGame(initialRoute.initialGameId);

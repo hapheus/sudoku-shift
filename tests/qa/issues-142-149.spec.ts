@@ -110,7 +110,9 @@ test.describe('Issues #142-#149 E2E verification', () => {
             expect(storedPref).toBe('false');
 
             const inviteUrl = (await hostPage.getByTestId('invite-url-box').textContent())?.trim() || '';
-            expect(inviteUrl).toContain('/games/');
+            expect(inviteUrl).toMatch(/^https:\/\/sudoku\.fraha\.dev\/games\//);
+            expect(inviteUrl).not.toContain('localhost');
+            expect(inviteUrl).not.toContain('127.0.0.1');
 
             await hostPage.getByTestId('invite-copy-btn').click();
             await expect(hostPage.getByTestId('invite-copy-btn')).toContainText('Invite link copied!');
@@ -128,8 +130,19 @@ test.describe('Issues #142-#149 E2E verification', () => {
                 }
             });
             if (wsReachable) {
-                await friendPage.goto(inviteUrl);
+                const invitePath = new URL(inviteUrl).pathname;
+                await friendPage.goto(invitePath);
                 await expect(friendPage.locator('#sudoku-board')).toBeVisible({ timeout: 20000 });
+
+                // Web join link opens the welcome dialog with name input + iOS/Android store links
+                const welcomeDialog = friendPage.getByTestId('join-welcome-dialog');
+                await expect(welcomeDialog).toBeVisible();
+                await expect(friendPage.getByTestId('join-welcome-app-store-link')).toBeVisible();
+                await expect(friendPage.getByTestId('join-welcome-play-store-link')).toBeVisible();
+                await friendPage.getByTestId('join-welcome-name-input').fill('InvitedFriend');
+                await friendPage.getByTestId('join-welcome-continue-btn').click();
+                await expect(welcomeDialog).toHaveCount(0);
+
                 await expect(friendPage.locator('#join-from-watch-btn')).toBeVisible();
 
                 // #142: Friend navigates back to Watch and sees the live game listed cleanly

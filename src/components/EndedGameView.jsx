@@ -38,6 +38,13 @@ export function EndedGameView({
             aria-labelledby="ended-game-heading"
         >
             <div className="ended-game-card">
+                <span className="ended-game-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                        <path d="M9 3v18M15 3v18M3 9h18M3 15h18" opacity="0.35" />
+                        <path d="m8 8 8 8M16 8l-8 8" />
+                    </svg>
+                </span>
                 <h1 id="ended-game-heading" className="ended-game-card__title">
                     {messages.gameEndedTitle || 'This game has ended'}
                 </h1>

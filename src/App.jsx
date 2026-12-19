@@ -48,6 +48,7 @@ import { SettingsCatPeek } from './components/SettingsCatPeek.jsx';
 import { WatchDirectory } from './components/WatchDirectory.jsx';
 import { EndedGameView } from './components/EndedGameView.jsx';
 import { InviteDialog } from './components/InviteDialog.jsx';
+import { JoinLinkWelcomeDialog } from './components/JoinLinkWelcomeDialog.jsx';
 import {
     getNextJoinPolicy,
 } from './services/join-settings.js';
@@ -105,6 +106,19 @@ function buildResumableGame(canResumeGame, gameState, fallbackDifficulty) {
         variant: gameState.variant || inferVariantFromBoardLength(gameState.board?.length),
         difficulty: gameState.requestedDifficulty || gameState.difficulty || fallbackDifficulty,
     };
+}
+
+function isInitialWebJoinLink(isNativeApp, initialRoute) {
+    return Boolean(
+        !isNativeApp
+        && initialRoute.initialMode === 'online'
+        && initialRoute.initialGameId
+        && !initialRoute.initialWatch,
+    );
+}
+
+function shouldShowJoinLinkWelcome({ isNativeApp, dismissed, showGame, gameLinkStatus, myRole }) {
+    return Boolean(!isNativeApp && !dismissed && showGame && gameLinkStatus === 'idle' && myRole !== 'host');
 }
 
 function getScreenVisibility({
@@ -257,6 +271,9 @@ export function App() {
 
     const [openPanel, setOpenPanel] = useState(null);
     const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+    const [joinLinkWelcomeDismissed, setJoinLinkWelcomeDismissed] = useState(
+        () => !isInitialWebJoinLink(isNativeApp, initialRoute),
+    );
     const [sessionJoinPolicyOverride, setSessionJoinPolicyOverride] = useState(null);
     const invitedGameIdRef = useRef(null);
     const [settingsCatOpen, setSettingsCatOpen] = useState(false);
@@ -914,10 +931,11 @@ export function App() {
         if (!stateRef.current.onlineGameId) {
             updateSession({ onlineGameId: activeGameId, myRole: 'host' });
         }
-        ensureHostOnlineSession(stateRef.current.gameState, activeGameId, stateRef.current.mode || 'solo');
         if (effectiveJoinPolicy === 'disabled') {
+            stateRef.current.joinPolicy = 'confirm';
             setSessionJoinPolicyOverride({ gameId: activeGameId, policy: 'confirm' });
         }
+        ensureHostOnlineSession(stateRef.current.gameState, activeGameId, stateRef.current.mode || 'solo');
         invitedGameIdRef.current = activeGameId;
         setInviteDialogOpen(true);
     }, [effectiveJoinPolicy, ensureHostOnlineSession, updateSession]);
@@ -1324,6 +1342,20 @@ export function App() {
                     playerName={playerName}
                     joinsTemporarilyEnabled={joinsTemporarilyEnabled}
                     onClose={() => setInviteDialogOpen(false)}
+                    messages={messages}
+                />
+                <JoinLinkWelcomeDialog
+                    isOpen={shouldShowJoinLinkWelcome({
+                        isNativeApp,
+                        dismissed: joinLinkWelcomeDismissed,
+                        showGame,
+                        gameLinkStatus,
+                        myRole,
+                    })}
+                    playerName={playerName}
+                    onChangePlayerName={handleChangePlayerName}
+                    onRandomizePlayerName={handleRandomizePlayerName}
+                    onClose={() => setJoinLinkWelcomeDismissed(true)}
                     messages={messages}
                 />
                 <StampTabRevealEffect active={stamps.tabJustUnlocked} />

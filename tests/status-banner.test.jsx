@@ -1,10 +1,11 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { StatusBanner } from '../src/components/StatusBanner.jsx';
+import { GamePlayView } from '../src/components/GamePlayView.jsx';
 import { getNextJoinPolicy, loadJoinsAllowed, saveJoinsAllowed } from '../src/services/join-settings.js';
+import enMessages from '../src/locales/en.json';
 
-describe('StatusBanner join status indicator & join-settings defaults', () => {
+describe('GamePlayView host join status indicator & join-settings defaults', () => {
     it('defaults loadJoinsAllowed to true for new users while preserving explicit false', () => {
         const mem = new Map();
         const storage = {
@@ -24,6 +25,8 @@ describe('StatusBanner join status indicator & join-settings defaults', () => {
         const onCycleJoinPolicy = vi.fn();
         const baseGameState = {
             board: Array(81).fill(0),
+            givens: Array(81).fill(false),
+            notes: Array.from({ length: 81 }, () => []),
             filledCount: 30,
             difficulty: 'medium',
             variant: '3x3',
@@ -31,16 +34,49 @@ describe('StatusBanner join status indicator & join-settings defaults', () => {
             conflicts: [],
             elapsedSeconds: 42,
         };
+        const baseProps = {
+            mainAriaLabel: 'Sudoku Game',
+            topBar: <div data-testid="mock-topbar" />,
+            connectionStatus: 'connected',
+            mode: 'solo',
+            isSpectating: false,
+            myRole: 'host',
+            myClientId: 'host-1',
+            currentMembers: [],
+            spectatedGameMode: null,
+            gameState: baseGameState,
+            onReconnect: vi.fn(),
+            selectedIndex: null,
+            activeDigit: null,
+            hintsByCell: new Map(),
+            floatingReactions: [],
+            cellRefs: { current: [] },
+            onCellSelect: vi.fn(),
+            onArtworkTap: vi.fn(),
+            onGhostTap: vi.fn(),
+            playerCursorIndex: null,
+            partnerCursorIndices: new Map(),
+            unitCelebration: null,
+            hintHighlight: null,
+            dismissNightGhost: vi.fn(),
+            boardBackground: null,
+            actionFeedback: null,
+            isCoopSession: false,
+            restartLabel: 'New',
+            restartDisabled: false,
+            onPlayAgain: vi.fn(),
+            activeBoardVariant: '3x3',
+            onSelectHint: vi.fn(),
+            onApplyHint: vi.fn(),
+            bottomControls: <div data-testid="mock-controls" />,
+            onCloseGameInfo: vi.fn(),
+            gameInfoOpenerRef: { current: null },
+            messages: enMessages,
+        };
 
         const { rerender } = render(
-            <StatusBanner
-                connectionStatus="connected"
-                mode="solo"
-                isSpectating={false}
-                myRole="host"
-                currentMembers={[]}
-                spectatedGameMode={null}
-                gameState={baseGameState}
+            <GamePlayView
+                {...baseProps}
                 joinPolicy="confirm"
                 onCycleJoinPolicy={onCycleJoinPolicy}
             />,
@@ -52,14 +88,8 @@ describe('StatusBanner join status indicator & join-settings defaults', () => {
         expect(onCycleJoinPolicy).toHaveBeenCalledTimes(1);
 
         rerender(
-            <StatusBanner
-                connectionStatus="connected"
-                mode="solo"
-                isSpectating={false}
-                myRole="host"
-                currentMembers={[]}
-                spectatedGameMode={null}
-                gameState={baseGameState}
+            <GamePlayView
+                {...baseProps}
                 joinPolicy="auto"
                 onCycleJoinPolicy={onCycleJoinPolicy}
             />,
@@ -67,14 +97,8 @@ describe('StatusBanner join status indicator & join-settings defaults', () => {
         expect(screen.getByTestId('board-join-policy-btn')).toHaveTextContent('Joins: Auto');
 
         rerender(
-            <StatusBanner
-                connectionStatus="connected"
-                mode="solo"
-                isSpectating={false}
-                myRole="host"
-                currentMembers={[]}
-                spectatedGameMode={null}
-                gameState={baseGameState}
+            <GamePlayView
+                {...baseProps}
                 joinPolicy="disabled"
                 onCycleJoinPolicy={onCycleJoinPolicy}
             />,
@@ -83,14 +107,12 @@ describe('StatusBanner join status indicator & join-settings defaults', () => {
 
         // Hidden for spectators
         rerender(
-            <StatusBanner
-                connectionStatus="connected"
+            <GamePlayView
+                {...baseProps}
                 mode="watch"
                 isSpectating
                 myRole="spectator"
-                currentMembers={[]}
                 spectatedGameMode="solo"
-                gameState={baseGameState}
                 joinPolicy="confirm"
                 onCycleJoinPolicy={onCycleJoinPolicy}
             />,

@@ -355,6 +355,11 @@ textarea {
 .watch-empty {
     text-align: center;
     padding: 1.5rem 0.5rem;
+    min-height: 9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .watch-empty--loading {
@@ -400,11 +405,28 @@ textarea {
     text-align: center;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg, 1rem);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
+}
+
+.ended-game-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-md);
+    background: var(--color-bg, rgba(15, 23, 42, 0.06));
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+}
+
+.ended-game-card__icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
 }
 
 .ended-game-card__title {
@@ -431,6 +453,7 @@ textarea {
 
 .ended-game-card__btn {
     width: 100%;
+    min-height: var(--touch-min);
 }
 
 .watch-empty__sub {
@@ -779,7 +802,8 @@ textarea {
     cursor: pointer;
     font: inherit;
     font-weight: 700;
-    padding: 0.2rem 0.6rem;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.75rem;
     transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -809,14 +833,15 @@ textarea {
 .player-name-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.12rem 0.55rem;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.75rem;
     border-radius: var(--radius-full);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     line-height: 1.25;
     font-weight: 600;
     cursor: pointer;
@@ -865,7 +890,8 @@ textarea {
 .player-name-editor__input {
     min-width: 9rem;
     max-width: 12rem;
-    padding: 0.28rem 0.55rem;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.6rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
@@ -879,7 +905,8 @@ textarea {
 }
 
 .player-name-editor__btn {
-    padding: 0.28rem 0.55rem;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.65rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
@@ -929,8 +956,8 @@ textarea {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.35rem;
-    padding: 0.15rem 0.25rem 0;
+    gap: 0.45rem;
+    padding: 0.2rem 0.25rem 0;
 }
 
 @media (max-height: 360px), (max-width: 280px) {
@@ -1004,8 +1031,9 @@ textarea {
 }
 
 .invite-dialog__url {
+    display: block;
     font-size: 0.82rem;
-    word-break: break-all;
+    white-space: nowrap;
 }
 
 .invite-dialog__actions {
@@ -1016,6 +1044,7 @@ textarea {
 
 .invite-dialog__btn {
     width: 100%;
+    min-height: var(--touch-min);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1026,6 +1055,96 @@ textarea {
     width: 1.05rem;
     height: 1.05rem;
     flex: none;
+}
+
+.join-welcome-dialog__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.join-welcome-dialog__label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.join-welcome-dialog__input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.join-welcome-dialog__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--touch-min);
+    padding: 0.5rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg, rgba(15, 23, 42, 0.06));
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.95rem;
+}
+
+.join-welcome-dialog__randomize-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.join-welcome-dialog__randomize-btn:hover,
+.join-welcome-dialog__randomize-btn:focus-visible {
+    border-color: var(--color-primary);
+    background: var(--color-surface-hover);
+}
+
+.join-welcome-dialog__randomize-btn svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.join-welcome-dialog__continue {
+    margin-top: 0.35rem;
+}
+
+.join-welcome-dialog__stores {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.join-welcome-dialog__stores-title {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.join-welcome-dialog__store-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.join-welcome-dialog__store-link {
+    width: 100%;
+    min-height: var(--touch-min);
+    justify-content: center;
 }
 
 .connection-badge {

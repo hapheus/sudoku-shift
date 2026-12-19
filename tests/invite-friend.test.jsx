@@ -17,6 +17,12 @@ describe('Play with a friend invite flow & open_invitation stamp', () => {
             .toBe('https://sudoku.fraha.dev/games/abc-123');
         expect(buildInviteUrl('room_42', { origin: 'https://sudoku.fraha.dev/' }))
             .toBe('https://sudoku.fraha.dev/games/room_42');
+        expect(buildInviteUrl('local-room-1', { origin: 'http://localhost:5173' }))
+            .toBe('https://sudoku.fraha.dev/games/local-room-1');
+        expect(buildInviteUrl('local-room-2', { origin: 'http://127.0.0.1:8000' }))
+            .toBe('https://sudoku.fraha.dev/games/local-room-2');
+        expect(buildInviteUrl('default-room'))
+            .toBe('https://sudoku.fraha.dev/games/default-room');
 
         const payload = buildInviteSharePayload('abc-123', {
             playerName: 'SwiftFox',

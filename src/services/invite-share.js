@@ -8,19 +8,29 @@ function trimTrailingSlashes(raw) {
     return raw.slice(0, end);
 }
 
+function isLocalhostOrigin(raw) {
+    try {
+        const host = new URL(raw).hostname.toLowerCase();
+        return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+    } catch {
+        return false;
+    }
+}
+
 function resolveShareOrigin(explicitOrigin) {
     if (typeof explicitOrigin === 'string' && explicitOrigin.trim()) {
-        return trimTrailingSlashes(explicitOrigin.trim());
+        const trimmed = trimTrailingSlashes(explicitOrigin.trim());
+        if (!isLocalhostOrigin(trimmed)) {
+            return trimmed;
+        }
     }
     if (typeof window !== 'undefined') {
         const envOrigin = window.__APP_CONFIG__?.publicAppUrl || window.__SUDOKU_ENV__?.PUBLIC_APP_URL;
         if (typeof envOrigin === 'string' && envOrigin.trim()) {
-            return trimTrailingSlashes(envOrigin.trim());
-        }
-        const host = window.location?.hostname || '';
-        const protocol = window.location?.protocol || '';
-        if ((protocol === 'http:' || protocol === 'https:') && (host === 'localhost' || host === '127.0.0.1')) {
-            return trimTrailingSlashes(window.location.origin);
+            const trimmed = trimTrailingSlashes(envOrigin.trim());
+            if (!isLocalhostOrigin(trimmed)) {
+                return trimmed;
+            }
         }
     }
     return DEFAULT_CANONICAL_ORIGIN;

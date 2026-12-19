@@ -115,6 +115,16 @@ export function parseInitialRoute() {
     const gameId = pathMatch?.[1] || (isValidGameId(queryGame) ? queryGame : null);
     const watch = params.get('watch') === '1' && Boolean(gameId);
 
+    if (!gameId && pathname.startsWith('/games/')) {
+        return {
+            initialMode: 'online',
+            initialGameId: null,
+            initialWatch: false,
+            initialInvalidGameLink: true,
+            initialLegalPage: null,
+        };
+    }
+
     if (watch && gameId) {
         return { initialMode: 'watch', initialGameId: gameId, initialWatch: true, initialLegalPage: null };
     }

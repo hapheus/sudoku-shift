@@ -138,7 +138,7 @@ function WatchEmptyState({
             </div>
         );
     }
-    if (isLoading && !canReconnect) {
+    if (isLoading) {
         return (
             <div
                 className="watch-empty watch-empty--loading"
@@ -256,6 +256,7 @@ export function WatchDirectory({
         setVariantFilter('all');
     };
 
+    const showLoading = (isLoading || connectionStatus === 'connecting') && !lobbyTimedOut;
     const canReconnect = lobbyTimedOut
         || connectionStatus === 'failed'
         || connectionStatus === 'disconnected'
@@ -375,7 +376,7 @@ export function WatchDirectory({
                 <div id="live-games-list" className="live-games-list">
                     <WatchEmptyState
                         hasAnyLiveGames={liveGames.length > 0}
-                        isLoading={isLoading}
+                        isLoading={showLoading}
                         canReconnect={canReconnect}
                         hasActiveFilters={hasActiveFilters}
                         onClearFilters={clearFilters}

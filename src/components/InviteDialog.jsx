@@ -17,32 +17,70 @@ export function InviteDialog({
     messages = enMessages,
 }) {
     const [copied, setCopied] = useState(false);
-    const closeBtnRef = useRef(null);
+    const dialogRef = useRef(null);
+    const primaryBtnRef = useRef(null);
+    const copiedTimerRef = useRef(null);
 
     useEffect(() => {
         if (!isOpen) {
             setCopied(false);
+            if (copiedTimerRef.current) {
+                clearTimeout(copiedTimerRef.current);
+                copiedTimerRef.current = null;
+            }
             return undefined;
         }
-        closeBtnRef.current?.focus();
+        const opener = document.activeElement;
+        primaryBtnRef.current?.focus();
         const handleKeyDown = (event) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
                 onClose?.();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const focusables = dialogRef.current?.querySelectorAll(
+                'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+            );
+            if (!focusables?.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const boundary = event.shiftKey ? first : last;
+            if (document.activeElement === boundary || !dialogRef.current.contains(document.activeElement)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
             }
         };
         document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+            if (copiedTimerRef.current) {
+                clearTimeout(copiedTimerRef.current);
+                copiedTimerRef.current = null;
+            }
+            if (opener?.isConnected && typeof opener.focus === 'function') {
+                opener.focus();
+            }
+        };
     }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
     const nativeShareAvailable = canUseNativeShare();
 
+    const markCopied = () => {
+        setCopied(true);
+        if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+        copiedTimerRef.current = setTimeout(() => {
+            copiedTimerRef.current = null;
+            setCopied(false);
+        }, 2500);
+    };
+
     const handleCopy = async () => {
         const ok = await copyInviteLink(inviteUrl);
         if (ok) {
-            setCopied(true);
+            markCopied();
         }
     };
 
@@ -54,7 +92,7 @@ export function InviteDialog({
         };
         const result = await shareInviteLink(payload);
         if (result.shared && result.method === 'clipboard') {
-            setCopied(true);
+            markCopied();
         }
     };
 
@@ -67,6 +105,7 @@ export function InviteDialog({
             }}
         >
             <div
+                ref={dialogRef}
                 className="invite-dialog"
                 role="dialog"
                 aria-modal="true"
@@ -104,6 +143,7 @@ export function InviteDialog({
                 <div className="invite-dialog__actions">
                     {nativeShareAvailable && (
                         <button
+                            ref={primaryBtnRef}
                             type="button"
                             data-testid="invite-share-btn"
                             className="button button-fill invite-dialog__btn"
@@ -127,6 +167,7 @@ export function InviteDialog({
                         </button>
                     )}
                     <button
+                        ref={!nativeShareAvailable ? primaryBtnRef : undefined}
                         type="button"
                         data-testid="invite-copy-btn"
                         className={`button ${nativeShareAvailable ? 'button-tonal' : 'button-fill'} invite-dialog__btn`}
@@ -167,7 +208,6 @@ export function InviteDialog({
                         </span>
                     </button>
                     <button
-                        ref={closeBtnRef}
                         type="button"
                         className="button button-outline invite-dialog__btn"
                         onClick={onClose}
