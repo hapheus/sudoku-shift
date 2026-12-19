@@ -226,7 +226,9 @@ export function useNavigationAndSetup({
     const detachCoopToSolo = useCallback((cur, roomId = null) => {
         onlineClientRef.current?.leaveGameChannel();
         onlineClientRef.current?.leaveLobby();
-        updateSession({ mode: 'solo', myRole: 'host', onlineGameId: roomId });
+        updateSession({
+            mode: 'solo', myRole: 'host', onlineGameId: roomId, hasStartedPuzzle: cur.gameState?.status !== 'solved',
+        });
         setCurrentMembers([]);
         clearRemoteCursors();
         updateSession({ rematchRequestedBy: null });
@@ -413,7 +415,7 @@ export function useNavigationAndSetup({
             const matchesSelection = curVar === cur.variant && (curState.requestedDifficulty || curState.difficulty) === cur.difficulty;
 
             if (!hasUnsavedProgress(curState) && !isCoop && matchesSelection && curState.status !== 'solved') {
-                updateSession({ navTab: 'play', isPlayingGame: true });
+                updateSession({ navTab: 'play', isPlayingGame: true, hasStartedPuzzle: true });
                 setSelectedIndex(0);
                 saveSoloGameSnapshot(curState, stateRef.current.onlineGameId, stateRef.current.boardBackground?.id || null);
                 ensureHostOnlineSession(curState, stateRef.current.onlineGameId, 'solo');
@@ -449,6 +451,32 @@ export function useNavigationAndSetup({
             return;
         }
 
+        if (hasUnsavedProgress(cur.gameState) && cur.gameState?.status !== 'solved') {
+            const curVar = normalizeVariant(
+                cur.gameState.variant || inferVariantFromBoardLength(cur.gameState.board?.length),
+            );
+            const curSpec = getVariantSpec(curVar);
+            const diffKey = cur.gameState.requestedDifficulty || cur.gameState.difficulty || 'medium';
+            const m = cur.messages || {};
+            const diffLabels = {
+                easy: m.diffEasy || 'Easy',
+                medium: m.diffMedium || 'Medium',
+                hard: m.diffHard || 'Hard',
+                expert: m.diffExpert || 'Expert',
+            };
+            const activeDiffLabel = diffLabels[diffKey] || diffLabels.medium;
+            setPendingConfirm({
+                title: m.confirmOverwriteSoloTitle || 'Start a new puzzle?',
+                message: (m.confirmOverwriteSoloMessage || 'Your current {variant} {difficulty} puzzle will be lost.')
+                    .replace('{variant}', curSpec.shortLabel)
+                    .replace('{difficulty}', activeDiffLabel),
+                confirmLabel: m.confirmOverwriteSoloConfirm || 'Start New Puzzle',
+                cancelLabel: m.confirmOverwriteSoloCancel || 'Keep Current',
+                onConfirm: launchGame,
+            });
+            return;
+        }
+
         launchGame();
     }, [
         broadcastActiveDigit,
@@ -469,9 +497,10 @@ export function useNavigationAndSetup({
         const resumedVar = normalizeVariant(curState.variant || inferVariantFromBoardLength(curState.board?.length));
         setVariant(resumedVar);
         setStorageItem('sudoku_variant', resumedVar);
-        if (curState.difficulty) {
-            setDifficulty(curState.difficulty);
-            setStorageItem('sudoku_difficulty', curState.difficulty);
+        const resumedDifficulty = curState.requestedDifficulty || curState.difficulty;
+        if (resumedDifficulty) {
+            setDifficulty(resumedDifficulty);
+            setStorageItem('sudoku_difficulty', resumedDifficulty);
         }
         updateSession({ navTab: 'play', isPlayingGame: true });
         setSelectedIndex(0);

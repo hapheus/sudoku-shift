@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import deMessages from '../src/locales/de.json';
 import { BottomNav } from '../src/components/BottomNav.jsx';
-import { StampCelebration } from '../src/components/StampCelebration.jsx';
+import { StampCelebration, StampTabRevealEffect } from '../src/components/StampCelebration.jsx';
 import { StampsView } from '../src/components/StampsView.jsx';
 import {
     HERO_STAMP_ID,
@@ -99,5 +99,78 @@ describe('Stamps UI components', () => {
         expect(onDiscoverCrookedStamp).not.toHaveBeenCalled();
         fireEvent.click(crooked);
         expect(onDiscoverCrookedStamp).toHaveBeenCalledTimes(1);
+    });
+
+    it('aims StampTabRevealEffect dynamically at the Stamps nav tab in portrait and landscape, with fallback', () => {
+        const originalInnerWidth = window.innerWidth;
+        const originalInnerHeight = window.innerHeight;
+
+        try {
+            // Portrait layout: Stamps tab in bottom bar
+            Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+            Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+
+            const { rerender, unmount } = render(
+                <>
+                    <BottomNav activeTab="play" onSelectTab={vi.fn()} showStampsTab stampsJustUnlocked messages={deMessages} />
+                    <StampTabRevealEffect active />
+                </>,
+            );
+
+            const stampsTab = document.querySelector('[data-nav-tab="stamps"]');
+            expect(stampsTab).toBeTruthy();
+            stampsTab.getBoundingClientRect = () => ({
+                left: 200,
+                top: 780,
+                width: 90,
+                height: 56,
+                right: 290,
+                bottom: 836,
+                x: 200,
+                y: 780,
+                toJSON: () => ({}),
+            });
+
+            // Re-trigger measurement via resize
+            fireEvent(window, new Event('resize'));
+
+            const stage = screen.getByTestId('stamps-tab-reveal-effect');
+            expect(stage.style.getPropertyValue('--reveal-target-x')).toBe('245px');
+            expect(stage.style.getPropertyValue('--reveal-target-y')).toBe('808px');
+            expect(stage.style.getPropertyValue('--reveal-delta-x')).toBe('50px');
+            expect(stage.style.getPropertyValue('--reveal-delta-y')).toBe('386px');
+
+            // Landscape layout: Stamps tab at top right
+            Object.defineProperty(window, 'innerWidth', { configurable: true, value: 844 });
+            Object.defineProperty(window, 'innerHeight', { configurable: true, value: 390 });
+            stampsTab.getBoundingClientRect = () => ({
+                left: 700,
+                top: 12,
+                width: 72,
+                height: 44,
+                right: 772,
+                bottom: 56,
+                x: 700,
+                y: 12,
+                toJSON: () => ({}),
+            });
+            fireEvent(window, new Event('resize'));
+
+            expect(stage.style.getPropertyValue('--reveal-target-x')).toBe('736px');
+            expect(stage.style.getPropertyValue('--reveal-target-y')).toBe('34px');
+            expect(stage.style.getPropertyValue('--reveal-delta-x')).toBe('314px');
+            expect(stage.style.getPropertyValue('--reveal-delta-y')).toBe('-161px');
+
+            // Fallback when Stamps tab is not mounted
+            rerender(<StampTabRevealEffect active />);
+            const fallbackStage = screen.getByTestId('stamps-tab-reveal-effect');
+            expect(fallbackStage.style.getPropertyValue('--reveal-target-x')).toBe(`${844 * 0.625}px`);
+            expect(fallbackStage.style.getPropertyValue('--reveal-target-y')).toBe(`${390 - 36}px`);
+
+            unmount();
+        } finally {
+            Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+            Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalInnerHeight });
+        }
     });
 });

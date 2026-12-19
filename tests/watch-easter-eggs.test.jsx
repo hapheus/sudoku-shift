@@ -2,10 +2,12 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../src/App.jsx';
+import { createSudokuGame, serializeGameState } from '../src/domain/sudoku-engine.js';
 import { createShiftChallenge } from '../src/domain/tic-tac-toe.js';
 
 let mockGameCallbacks = null;
 const mockDisconnect = vi.fn();
+const liveHostSource = { replayed: false, role: 'host', serverClientId: 'sc-host-1' };
 
 vi.mock('../src/services/online-game-client.js', () => ({
     generateEventId: vi.fn(() => 'evt-mock-1'),
@@ -39,7 +41,7 @@ vi.mock('../src/services/online-game-client.js', () => ({
         joinGameChannel(_gameId, callbacks) {
             mockGameCallbacks = callbacks;
             callbacks.onPresenceChange?.([
-                { id: 'host-1', role: 'host', game_mode: 'online', join_policy: 'confirm', name: 'HostPlayer' },
+                { id: 'host-1', serverClientId: 'sc-host-1', role: 'host', game_mode: 'online', join_policy: 'confirm', name: 'HostPlayer' },
                 { id: 'guest-1', role: 'guest', game_mode: 'online', join_policy: 'confirm', name: 'GuestPlayer' },
                 { id: 'watcher-client-1', role: 'spectator', game_mode: 'online', join_policy: 'confirm', name: 'Watcher' },
             ]);
@@ -74,6 +76,7 @@ describe('Watch Mode Easter Eggs visibility', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Watch Live' }));
 
         expect(mockGameCallbacks).not.toBeNull();
+        act(() => mockGameCallbacks.onEvent('sync', { gameState: serializeGameState(createSudokuGame()) }, liveHostSource));
 
         // 1. Fist Bump event -> watcher sees fist bump badge on cell 4
         act(() => {
@@ -135,7 +138,7 @@ describe('Watch Mode Easter Eggs visibility', () => {
                 },
                 isRetroMode: true,
                 ticTacToe: challenge,
-            });
+            }, liveHostSource);
         });
 
         expect(document.documentElement.dataset.retro).toBe('true');

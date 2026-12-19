@@ -177,4 +177,98 @@ describe('useNavigationAndSetup', () => {
         });
         expect(leaveLobby).toHaveBeenCalledTimes(1);
     });
+
+    it('prompts before overwriting an in-progress solo puzzle from Setup, but not when untouched or solved', () => {
+        const setPendingConfirm = vi.fn();
+        const startNewSoloGame = vi.fn();
+        const stateRef = {
+            current: {
+                navTab: 'play',
+                isPlayingGame: false,
+                mode: 'solo',
+                myRole: 'host',
+                isSpectating: false,
+                onlineGameId: 'room-solo-1',
+                difficulty: 'easy',
+                variant: '2x3',
+                currentMembers: [],
+                incomingJoinRequests: [],
+                gameState: {
+                    board: Array(81).fill(0),
+                    givens: Array(81).fill(false),
+                    notes: Array.from({ length: 81 }, () => []),
+                    filledCount: 4,
+                    difficulty: 'medium',
+                    variant: '3x3',
+                    status: 'playing',
+                },
+            },
+        };
+        const updateSession = vi.fn((patch) => Object.assign(stateRef.current, patch));
+
+        const { result } = renderHook(() => useNavigationAndSetup({
+            isNativeApp: false,
+            stateRef,
+            updateSession,
+            onlineClientRef: { current: { disconnect: vi.fn() } },
+            pendingJoinTimerRef: { current: null },
+            cellRefs: { current: [] },
+            setDifficulty: vi.fn(),
+            setVariant: vi.fn(),
+            setGameState: vi.fn(),
+            setBoardBackground: vi.fn(),
+            setCurrentMembers: vi.fn(),
+            setHintsMap: vi.fn(),
+            setSelectedIndex: vi.fn(),
+            setActiveDigit: vi.fn(),
+            clearRemoteCursors: vi.fn(),
+            clearBoardInteraction: vi.fn(),
+            setNotesMode: vi.fn(),
+            setHostJoinPolicy: vi.fn(),
+            setIncomingJoinRequests: vi.fn(),
+            setPendingJoinRequest: vi.fn(),
+            setPendingConfirm,
+            setLegalPage: vi.fn(),
+            clearUnitCelebration: vi.fn(),
+            persistSnapshotIfNeeded: vi.fn(),
+            syncLobbyProgress: vi.fn(),
+            openWatchDirectory: vi.fn(),
+            ensureHostOnlineSession: vi.fn(),
+            startNewSoloGame,
+            broadcastCursor: vi.fn(),
+            broadcastActiveDigit: vi.fn(),
+            announce: vi.fn(),
+            showFeedback: vi.fn(),
+        }));
+
+        // 1. In-progress solo puzzle -> asks for confirmation before overwriting
+        act(() => {
+            result.current.handlePlayFromSetup();
+        });
+        expect(startNewSoloGame).not.toHaveBeenCalled();
+        expect(setPendingConfirm).toHaveBeenCalledTimes(1);
+        const confirmPayload = setPendingConfirm.mock.calls[0][0];
+        expect(confirmPayload.title).toBe('Start a new puzzle?');
+        expect(confirmPayload.message).toContain('3×3');
+        expect(confirmPayload.message).toContain('Medium');
+
+        // Confirming starts the newly selected puzzle
+        act(() => {
+            confirmPayload.onConfirm();
+        });
+        expect(startNewSoloGame).toHaveBeenCalledWith('easy', '2x3', { startSession: true });
+
+        // 2. Solved puzzle -> launches immediately with no confirmation
+        setPendingConfirm.mockClear();
+        startNewSoloGame.mockClear();
+        stateRef.current.gameState = {
+            ...stateRef.current.gameState,
+            status: 'solved',
+        };
+        act(() => {
+            result.current.handlePlayFromSetup();
+        });
+        expect(setPendingConfirm).not.toHaveBeenCalled();
+        expect(startNewSoloGame).toHaveBeenCalledTimes(1);
+    });
 });

@@ -275,7 +275,7 @@ export class OnlineGameClient {
                 // History restores the swapped board silently.
                 const recovered = { ...projected };
                 delete recovered.nightGhost;
-                onEvent(type, recovered);
+                onEvent(type, recovered, { replayed: true, serverClientId: pub.info?.client, role: pub.authoritative ? 'host' : null });
             }
         }
     }
@@ -555,7 +555,7 @@ export class OnlineGameClient {
             const projected = featureProjection && this.stateRecovery.project(payload.type, featureProjection, this.roomAuthority.role(ctx.info.client) === 'host');
             if (projected) {
                 this.stateRecovery.observe(payload.type, projected);
-                onEvent(payload.type, projected);
+                onEvent(payload.type, projected, { replayed: false, serverClientId: ctx.info.client, role: this.roomAuthority.role(ctx.info.client) });
             }
         });
 

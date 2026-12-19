@@ -5,6 +5,7 @@ import { NightGhostArtwork } from './LandscapeArtwork.jsx';
 import { SolveSummary } from './SolveSummary.jsx';
 import { SpectatorHintsFeed } from './SpectatorHintsFeed.jsx';
 import { StatusBanner } from './StatusBanner.jsx';
+import { PlayerNameBadge } from './PlayerNameBadge.jsx';
 import { SudokuBoard } from './SudokuBoard.jsx';
 import { TicTacToeView } from './TicTacToeView.jsx';
 
@@ -30,6 +31,11 @@ export function GamePlayView({
     onTicTacToeMove = () => {},
     onReconnect,
     onContinueSolo = null,
+    joinPolicy = null,
+    onCycleJoinPolicy = null,
+    playerName = null,
+    onChangePlayerName = null,
+    onRandomizePlayerName = null,
     selectedIndex,
     activeDigit,
     hintsByCell,
@@ -79,6 +85,67 @@ export function GamePlayView({
             messages={messages}
         />
     );
+    const joinPolicyOptions = [
+        { value: 'disabled', label: messages.boardJoinsOff || 'Joins: Off' },
+        { value: 'confirm', label: messages.boardJoinsAsk || messages.boardJoinsAllow || 'Joins: Allow' },
+        { value: 'auto', label: messages.boardJoinsAuto || 'Joins: Auto' },
+    ];
+    const showHostStrip = Boolean(
+        !isSpectating
+        && myRole === 'host'
+        && gameState.status !== 'solved'
+        && (joinPolicy || playerName),
+    );
+    const hostStrip = showHostStrip ? (
+        <div className="board-host-strip" data-testid="board-host-strip">
+            {playerName && onChangePlayerName && (
+                <div className="board-host-strip__name">
+                    <p className="board-host-strip__label">{messages.playingAsLabel || 'Playing as'}</p>
+                    <PlayerNameBadge
+                        playerName={playerName}
+                        onChangePlayerName={onChangePlayerName}
+                        onRandomizePlayerName={onRandomizePlayerName}
+                        variant="board"
+                        messages={messages}
+                    />
+                </div>
+            )}
+            {joinPolicy && (
+                <div className="board-host-strip__joins">
+                    <p className="board-host-strip__label" id="board-join-policy-label">
+                        {messages.boardJoinsLabel || 'Joins'}
+                    </p>
+                    <div
+                        className="segmented segmented-strong segmented-options segmented-options--3 board-host-strip__segments"
+                        role="radiogroup"
+                        aria-labelledby="board-join-policy-label"
+                    >
+                        {joinPolicyOptions.map((option) => {
+                            const active = joinPolicy === option.value;
+                            return (
+                                <label
+                                    key={option.value}
+                                    id={option.value === 'confirm' ? 'board-join-policy-btn' : undefined}
+                                    data-testid={option.value === 'confirm' ? 'board-join-policy-btn' : `board-join-policy-${option.value}`}
+                                    className={`button segmented-label${active ? ' segmented-label--active' : ''}`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="board-join-policy"
+                                        value={option.value}
+                                        checked={active}
+                                        onChange={() => onCycleJoinPolicy?.(option.value)}
+                                        disabled={!onCycleJoinPolicy}
+                                    />
+                                    <span>{option.label}</span>
+                                </label>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+        </div>
+    ) : null;
     const info = showGameInfo && (
         <DialogCard
             id="game-info-dialog"
@@ -89,6 +156,7 @@ export function GamePlayView({
             returnFocusRef={gameInfoOpenerRef}
         >
             {status}
+            {hostStrip}
         </DialogCard>
     );
     const controlsPanel = landscapeLayout && info ? info : guide;

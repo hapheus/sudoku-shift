@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { openLiveWatchFixture } from './helpers/live-watch-fixture';
 
 for (const variant of ['3x3', '2x3']) {
     for (const [width, height] of [[844, 390], [844, 600], [951, 669], [1280, 800]]) {
@@ -87,7 +88,8 @@ test('Game Info uses the controls pane in landscape and the dialog in portrait',
     await expect(gameInfo).toHaveAttribute('aria-modal', 'true');
     await expect(gameInfo.getByRole('button', { name: 'Close' })).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(gameInfo.getByRole('button', { name: 'Close' })).toBeFocused();
+    // Host controls live in Game Info now; Tab stays inside the dialog.
+    await expect(gameInfo.locator(':focus')).toHaveCount(1);
     await page.keyboard.press('3');
     expect(await page.getByRole('grid').innerText()).toBe(board);
     await page.keyboard.press('Escape');
@@ -97,37 +99,42 @@ test('Game Info uses the controls pane in landscape and the dialog in portrait',
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('Watch uses the shared game toolbar, Info and Guide', async ({ page }) => {
+test('Watch uses the shared game toolbar, Info and Guide', async ({ page, baseURL }) => {
+    test.skip(!process.env.CENTRIFUGO_E2E, 'Requires the local Centrifugo broker on port 8081');
+    test.setTimeout(90000);
     await page.setViewportSize({ width: 844, height: 390 });
     await page.addInitScript(() => localStorage.setItem('sudoku_lang', 'en'));
-    await page.routeWebSocket(/.*/, socket => socket.close());
-    await page.goto('/games/watch-info?watch=1');
-    const toolbar = page.locator('.game-top-bar');
-    const infoButton = toolbar.locator('#game-info-btn');
-    const status = page.getByRole('region', { name: 'Game Status' });
-    const controls = page.getByRole('region', { name: 'Spectator Interactions' });
-    await expect(status).toHaveCount(0);
-    await expect(controls).toBeVisible();
+    const host = await openLiveWatchFixture(page, baseURL!);
+    try {
+        const toolbar = page.locator('.game-top-bar');
+        const infoButton = toolbar.locator('#game-info-btn');
+        const status = page.getByRole('region', { name: 'Game Status' });
+        const controls = page.getByRole('region', { name: 'Spectator Interactions' });
+        await expect(status).toHaveCount(0);
+        await expect(controls).toBeVisible();
 
-    await infoButton.click();
-    const info = page.getByRole('dialog', { name: 'Game Info' });
-    await expect(page.locator('.gameplay-stage__controls').getByRole('dialog')).toBeVisible();
-    await expect(info).toContainText('Watching');
-    await expect(info).toContainText('Filled cells');
-    await expect(controls).toHaveCount(0);
-    await toolbar.locator('#game-help-btn').click();
-    await expect(info).toHaveCount(0);
-    await expect(page.locator('#help-dialog')).toBeVisible();
+        await infoButton.click();
+        const info = page.getByRole('dialog', { name: 'Game Info' });
+        await expect(page.locator('.gameplay-stage__controls').getByRole('dialog')).toBeVisible();
+        await expect(info).toContainText('Watching');
+        await expect(info).toContainText('Filled cells');
+        await expect(controls).toHaveCount(0);
+        await toolbar.locator('#game-help-btn').click();
+        await expect(info).toHaveCount(0);
+        await expect(page.locator('#help-dialog')).toBeVisible();
 
-    await page.keyboard.press('Escape');
-    await expect(controls).toBeVisible();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await infoButton.click();
-    await expect(info).toHaveAttribute('aria-modal', 'true');
-    await page.keyboard.press('Escape');
-    await expect(infoButton).toBeFocused();
-    await expect(status).toHaveCount(0);
-    await expect(controls).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(controls).toBeVisible();
+        await page.setViewportSize({ width: 390, height: 844 });
+        await infoButton.click();
+        await expect(info).toHaveAttribute('aria-modal', 'true');
+        await page.keyboard.press('Escape');
+        await expect(infoButton).toBeFocused();
+        await expect(status).toHaveCount(0);
+        await expect(controls).toBeVisible();
+    } finally {
+        await host.close();
+    }
 });
 
 test('primary navigation and artwork follow the viewport orientation', async ({ page }, testInfo) => {

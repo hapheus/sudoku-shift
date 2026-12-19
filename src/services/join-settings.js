@@ -11,7 +11,7 @@ export function normalizeJoinPolicy(policy) {
 }
 
 export function loadJoinsAllowed(storage = getDefaultStorage('local')) {
-    return loadBooleanPref(JOIN_ALLOWED_STORAGE_KEY, false, storage);
+    return loadBooleanPref(JOIN_ALLOWED_STORAGE_KEY, true, storage);
 }
 
 export function saveJoinsAllowed(allowed, storage = getDefaultStorage('local')) {
@@ -29,4 +29,10 @@ export function saveJoinsAutoAccept(autoAccept, storage = getDefaultStorage('loc
 export function resolveJoinPolicy(joinsAllowed, joinsAutoAccept) {
     if (!joinsAllowed) return 'disabled';
     return joinsAutoAccept ? 'auto' : 'confirm';
+}
+
+export function getNextJoinPolicy(policy) {
+    if (policy === 'confirm') return 'auto';
+    if (policy === 'auto') return 'disabled';
+    return 'confirm';
 }

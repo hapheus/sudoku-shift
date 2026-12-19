@@ -228,4 +228,66 @@ describe('WatchDirectory React component', () => {
         expect(screen.getByRole('button', { name: 'Join' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Watch Live' })).toBeDisabled();
     });
+
+    it('shows accessible loading state while connecting before rendering empty or populated list', () => {
+        const onReconnect = vi.fn();
+        const { rerender } = render(
+            <WatchDirectory
+                rooms={[]}
+                connectionStatus="connecting"
+                isLoading
+                onReconnect={onReconnect}
+                onWatchGame={vi.fn()}
+            />,
+        );
+
+        const loadingEl = screen.getByTestId('watch-loading');
+        expect(loadingEl).toHaveAttribute('role', 'status');
+        expect(loadingEl).toHaveAttribute('aria-live', 'polite');
+        expect(loadingEl).toHaveTextContent('Finding live games…');
+        expect(screen.queryByText('No live Sudoku matches right now.')).not.toBeInTheDocument();
+
+        // Transition to populated list
+        rerender(
+            <WatchDirectory
+                rooms={[{ game_id: 'live-room-1', status: 'in_progress', difficulty: 'easy', variant: '3x3', filled_count: 10 }]}
+                connectionStatus="connected"
+                isLoading={false}
+                onReconnect={onReconnect}
+                onWatchGame={vi.fn()}
+            />,
+        );
+        expect(screen.queryByTestId('watch-loading')).not.toBeInTheDocument();
+        expect(screen.getByText('Room #live-roo')).toBeInTheDocument();
+
+        // Transition to true empty list
+        rerender(
+            <WatchDirectory
+                rooms={[]}
+                connectionStatus="connected"
+                isLoading={false}
+                onReconnect={onReconnect}
+                onWatchGame={vi.fn()}
+            />,
+        );
+        expect(screen.queryByTestId('watch-loading')).not.toBeInTheDocument();
+        expect(screen.getByText('No live Sudoku matches right now.')).toBeInTheDocument();
+
+        // Timeout / disconnected fallback shows retry instead of infinite loader
+        rerender(
+            <WatchDirectory
+                rooms={[]}
+                connectionStatus="connecting"
+                isLoading={false}
+                lobbyTimedOut
+                onReconnect={onReconnect}
+                onWatchGame={vi.fn()}
+            />,
+        );
+        expect(screen.queryByTestId('watch-loading')).not.toBeInTheDocument();
+        expect(screen.getByText('Not connected to the live server right now.')).toBeInTheDocument();
+        const retryBtn = screen.getByRole('button', { name: 'Reconnect' });
+        fireEvent.click(retryBtn);
+        expect(onReconnect).toHaveBeenCalledTimes(1);
+    });
 });

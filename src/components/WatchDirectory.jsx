@@ -112,9 +112,69 @@ function WatchGameCard({
     );
 }
 
+function WatchEmptyState({
+    hasAnyLiveGames,
+    isLoading,
+    canReconnect,
+    hasActiveFilters,
+    onClearFilters,
+    messages,
+}) {
+    if (hasAnyLiveGames) {
+        return (
+            <div className="watch-empty">
+                <p className="live-game-card__meta">
+                    {messages.watchNoMatches || 'No matching live games.'}
+                </p>
+                {hasActiveFilters && (
+                    <button
+                        type="button"
+                        className="watch-box__refresh-btn"
+                        onClick={onClearFilters}
+                    >
+                        {messages.watchClearFilters || 'Clear filters'}
+                    </button>
+                )}
+            </div>
+        );
+    }
+    if (isLoading) {
+        return (
+            <div
+                className="watch-empty watch-empty--loading"
+                role="status"
+                aria-live="polite"
+                data-testid="watch-loading"
+            >
+                <span className="watch-loading__spinner" aria-hidden="true" />
+                <p className="live-game-card__meta">
+                    {messages.watchLoading || 'Finding live games…'}
+                </p>
+                <p className="watch-empty__sub">
+                    {messages.watchLoadingSub || 'Connecting to the live lobby.'}
+                </p>
+            </div>
+        );
+    }
+    return (
+        <div className="watch-empty">
+            <p className="live-game-card__meta">
+                {canReconnect
+                    ? (messages.watchServerDisconnected || 'Not connected to the live server right now.')
+                    : messages.watchEmpty}
+            </p>
+            <p className="watch-empty__sub">
+                {messages.watchEmptySub}
+            </p>
+        </div>
+    );
+}
+
 export function WatchDirectory({
     rooms,
     connectionStatus = 'connected',
+    isLoading = false,
+    lobbyTimedOut = false,
     onReconnect = null,
     onWatchGame,
     onJoinGame = null,
@@ -196,7 +256,11 @@ export function WatchDirectory({
         setVariantFilter('all');
     };
 
-    const canReconnect = connectionStatus === 'failed' || connectionStatus === 'disconnected' || connectionStatus === 'unavailable';
+    const showLoading = (isLoading || connectionStatus === 'connecting') && !lobbyTimedOut;
+    const canReconnect = lobbyTimedOut
+        || connectionStatus === 'failed'
+        || connectionStatus === 'disconnected'
+        || connectionStatus === 'unavailable';
     const connectionLabels = {
         connected: messages.connectionLive || 'Live',
         connecting: messages.connectionConnecting || 'Connecting...',
@@ -310,33 +374,14 @@ export function WatchDirectory({
                 </ul>
             ) : (
                 <div id="live-games-list" className="live-games-list">
-                    {liveGames.length === 0 ? (
-                        <div className="watch-empty">
-                            <p className="live-game-card__meta">
-                                {canReconnect
-                                    ? (messages.watchServerDisconnected || 'Not connected to the live server right now.')
-                                    : messages.watchEmpty}
-                            </p>
-                            <p className="watch-empty__sub">
-                                {messages.watchEmptySub}
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="watch-empty">
-                            <p className="live-game-card__meta">
-                                {messages.watchNoMatches || 'No matching live games.'}
-                            </p>
-                            {hasActiveFilters && (
-                                <button
-                                    type="button"
-                                    className="watch-box__refresh-btn"
-                                    onClick={clearFilters}
-                                >
-                                    {messages.watchClearFilters || 'Clear filters'}
-                                </button>
-                            )}
-                        </div>
-                    )}
+                    <WatchEmptyState
+                        hasAnyLiveGames={liveGames.length > 0}
+                        isLoading={showLoading}
+                        canReconnect={canReconnect}
+                        hasActiveFilters={hasActiveFilters}
+                        onClearFilters={clearFilters}
+                        messages={messages}
+                    />
                 </div>
             )}
         </section>

@@ -55,4 +55,43 @@ describe('AlertBannerDialog and SetupView', () => {
         fireEvent.click(screen.getByRole('button', { name: messages.resumePuzzle }));
         expect(onResume).toHaveBeenCalledTimes(1);
     });
+
+    it('shows variant and difficulty on the Resume button when resumableGame is provided', () => {
+        const messagesEn = getMessages('en');
+        const messagesDe = getMessages('de');
+        const { rerender } = render(
+            <SetupView
+                variant="2x3"
+                difficulty="easy"
+                canResumeGame
+                resumableGame={{ variant: '3x3', difficulty: 'medium' }}
+                isNativeApp={false}
+                onVariantChange={vi.fn()}
+                onDifficultyChange={vi.fn()}
+                onPlay={vi.fn()}
+                onResume={vi.fn()}
+                onOpenLegalPage={vi.fn()}
+                messages={messagesEn}
+            />,
+        );
+
+        expect(screen.getByRole('button', { name: 'Resume 3×3 Medium' })).toBeInTheDocument();
+
+        rerender(
+            <SetupView
+                variant="2x3"
+                difficulty="easy"
+                canResumeGame
+                resumableGame={{ variant: '3x3', difficulty: 'medium' }}
+                isNativeApp={false}
+                onVariantChange={vi.fn()}
+                onDifficultyChange={vi.fn()}
+                onPlay={vi.fn()}
+                onResume={vi.fn()}
+                onOpenLegalPage={vi.fn()}
+                messages={messagesDe}
+            />,
+        );
+        expect(screen.getByRole('button', { name: '3×3 Mittel fortsetzen' })).toBeInTheDocument();
+    });
 });

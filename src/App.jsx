@@ -46,6 +46,17 @@ import { StampCelebration, StampTabRevealEffect } from './components/StampCelebr
 import { EasterEggEffects } from './components/EasterEggEffects.jsx';
 import { SettingsCatPeek } from './components/SettingsCatPeek.jsx';
 import { WatchDirectory } from './components/WatchDirectory.jsx';
+import { EndedGameView } from './components/EndedGameView.jsx';
+import { InviteDialog } from './components/InviteDialog.jsx';
+import { JoinLinkWelcomeDialog } from './components/JoinLinkWelcomeDialog.jsx';
+import {
+    getNextJoinPolicy,
+} from './services/join-settings.js';
+import {
+    buildInviteSharePayload,
+    buildInviteUrl,
+} from './services/invite-share.js';
+import { generateGameId } from './services/online-game-client.js';
 import { PlayerControls } from './components/PlayerControls.jsx';
 import { WatcherInteractions } from './components/WatcherInteractions.jsx';
 import { HelpDialog } from './components/HelpDialog.jsx';
@@ -69,23 +80,65 @@ function getRestartState(messages, partnerOnline, rematchRequestedBy, myRole) {
     return { restartLabel, restartDisabled: isWaitingForRematch, isWaitingForRematch };
 }
 
+function resolveEffectiveJoinPolicy(override, onlineGameId, globalPolicy) {
+    if (override && onlineGameId && override.gameId === onlineGameId) {
+        return override.policy;
+    }
+    return globalPolicy;
+}
+
+function isTempJoinsEnabled(override, onlineGameId, globalPolicy) {
+    return Boolean(override && onlineGameId && override.gameId === onlineGameId && globalPolicy === 'disabled');
+}
+
+function shouldUnlockOpenInvitation(currentMembers, onlineGameId, invitedGameId, myRole) {
+    return Boolean(
+        onlineGameId
+        && invitedGameId === onlineGameId
+        && myRole === 'host'
+        && currentMembers.some((m) => m.role === 'guest'),
+    );
+}
+
+function buildResumableGame(canResumeGame, gameState, fallbackDifficulty) {
+    if (!canResumeGame) return null;
+    return {
+        variant: gameState.variant || inferVariantFromBoardLength(gameState.board?.length),
+        difficulty: gameState.requestedDifficulty || gameState.difficulty || fallbackDifficulty,
+    };
+}
+
+function isInitialWebJoinLink(isNativeApp, initialRoute) {
+    return Boolean(
+        !isNativeApp
+        && initialRoute.initialMode === 'online'
+        && initialRoute.initialGameId
+        && !initialRoute.initialWatch,
+    );
+}
+
+function shouldShowJoinLinkWelcome({ isNativeApp, dismissed, showGame, gameLinkStatus, myRole }) {
+    return Boolean(!isNativeApp && !dismissed && showGame && gameLinkStatus === 'idle' && myRole !== 'host');
+}
+
 function getScreenVisibility({
     isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
-    landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked,
+    landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked, gameLinkStatus = 'idle',
 }) {
     const showLegalPage = !isNativeApp && Boolean(legalPage);
-    const showGame = !showLegalPage && ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating));
+    const showGameLinkState = !showLegalPage && gameLinkStatus !== 'idle';
+    const showGame = !showLegalPage && !showGameLinkState && ((navTab === 'play' && isPlayingGame) || (navTab === 'watch' && isSpectating));
     const showBottomNav = !showGame;
     const showGlobalRetroBar = isRetroMode && (showLegalPage || navTab !== 'play' || !isPlayingGame);
-    const showStampsView = navTab === 'stamps' && stampsTabUnlocked;
+    const showStampsView = !showGameLinkState && navTab === 'stamps' && stampsTabUnlocked;
 
     const inlineGuide = landscapeLayout && !showBottomNav && isHelpOpen;
-    const settingsGuide = landscapeLayout && navTab === 'settings' && !showLegalPage && isHelpOpen;
-    const setupTutorial = landscapeLayout && navTab === 'play' && !isPlayingGame && !showLegalPage && isTutorialOpen;
-    const settingsTutorial = landscapeLayout && navTab === 'settings' && !showLegalPage && isTutorialOpen;
+    const settingsGuide = landscapeLayout && !showGameLinkState && navTab === 'settings' && !showLegalPage && isHelpOpen;
+    const setupTutorial = landscapeLayout && !showGameLinkState && navTab === 'play' && !isPlayingGame && !showLegalPage && isTutorialOpen;
+    const settingsTutorial = landscapeLayout && !showGameLinkState && navTab === 'settings' && !showLegalPage && isTutorialOpen;
 
     return {
-        showLegalPage, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
+        showLegalPage, showGameLinkState, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
         inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
     };
 }
@@ -119,14 +172,15 @@ function getStampCelebrationAvailability({ pendingConfirm, openPanel, settingsCa
         && (isNavVisibleForStamps || gameState.status === 'solved');
 }
 
-function getGameActionsVisibility({ mode, isSpectating, selectedIndex, activeDigit, gameState, hostOnline, hostJoinPolicy, ticTacToeActive, onlineGameId, isCoopSession }) {
+function getGameActionsVisibility({ mode, isSpectating, selectedIndex, activeDigit, gameState, hostOnline, hostJoinPolicy, ticTacToeActive, onlineGameId, isCoopSession, hasStartedPuzzle }) {
     return {
         showHints: mode === 'solo' || mode === 'online' || isSpectating,
         highlightedDigit: selectedIndex !== null && gameState.board[selectedIndex] > 0 ? gameState.board[selectedIndex] : activeDigit,
         canShift: selectedIndex !== null && !isSpectating,
         canUndo: Boolean(gameState.history?.length) && gameState.status !== "solved",
         canJoinSpectated: isSpectating && hostOnline && hostJoinPolicy !== 'disabled' && gameState.status !== 'solved' && !ticTacToeActive && Boolean(onlineGameId),
-        canResumeGame: !isSpectating && mode !== 'watch' && (hasUnsavedProgress(gameState) || isCoopSession),
+        canResumeGame: !isSpectating && mode !== 'watch' && gameState.status !== 'solved'
+            && (hasStartedPuzzle || hasUnsavedProgress(gameState) || isCoopSession),
     };
 }
 
@@ -174,9 +228,10 @@ export function App() {
     ));
     const [session, setSession] = useState(() => ({
         navTab: initialRoute.initialMode === 'watch' || initialRoute.initialWatch ? 'watch' : 'play',
-        isPlayingGame: Boolean(initialRoute.initialGameId && !initialRoute.initialWatch),
+        isPlayingGame: false,
+        hasStartedPuzzle: false,
         mode: initialRoute.initialMode,
-        isSpectating: initialRoute.initialWatch,
+        isSpectating: false,
         onlineGameId: initialRoute.initialGameId,
         myRole: null,
         rematchRequestedBy: null,
@@ -217,6 +272,15 @@ export function App() {
     } = useAudioPlayers();
 
     const [openPanel, setOpenPanel] = useState(null);
+    const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+    const closeInviteDialog = useCallback(() => setInviteDialogOpen(false), []);
+    const [joinLinkWelcomeDismissed, setJoinLinkWelcomeDismissed] = useState(
+        () => !isInitialWebJoinLink(isNativeApp, initialRoute),
+    );
+    const closeJoinLinkWelcome = useCallback(() => setJoinLinkWelcomeDismissed(true), []);
+    const [sessionJoinPolicyOverride, setSessionJoinPolicyOverride] = useState(null);
+    const invitedGameIdRef = useRef(null);
+    const inviteFriendOpenerRef = useRef(null);
     const [settingsCatOpen, setSettingsCatOpen] = useState(false);
     const [pendingConfirm, setPendingConfirm] = useState(null);
     const isNavVisibleForStamps = canShowNavStamps({
@@ -334,6 +398,9 @@ export function App() {
     const ticTacToe = useTicTacToe({ stateRef, onlineClientRef });
     const ticTacToeActive = Boolean(ticTacToe.challenge.game);
     // Publish committed UI data to callbacks that outlive a render. Session and live board
+    const effectiveJoinPolicy = resolveEffectiveJoinPolicy(sessionJoinPolicyOverride, onlineGameId, joinPolicy);
+    const joinsTemporarilyEnabled = isTempJoinsEnabled(sessionJoinPolicyOverride, onlineGameId, joinPolicy);
+
     // fields are written by their own commands and are carried over unchanged.
     useLayoutEffect(() => {
         stateRef.current = {
@@ -341,7 +408,7 @@ export function App() {
             difficulty,
             variant,
             playerName,
-            joinPolicy,
+            joinPolicy: effectiveJoinPolicy,
             isHelpOpen,
             isGameInfoOpen,
             pendingConfirm,
@@ -498,10 +565,14 @@ export function App() {
         ensureHostOnlineSession,
         startNewSoloGame,
         handleReconnect,
+        isLobbyLoading,
+        lobbyTimedOut,
+        gameLinkStatus,
+        dismissEndedGameLink,
     } = useOnlineSession({
         initialRoute,
         playerName,
-        joinPolicy,
+        joinPolicy: effectiveJoinPolicy,
         hostJoinPolicy,
         stateRef,
         onlineClientRef,
@@ -753,6 +824,7 @@ export function App() {
     const hostOnline = currentMembers.some((m) => m.role === 'host');
     const { showHints, highlightedDigit, canJoinSpectated, canResumeGame, canShift, canUndo } = getGameActionsVisibility({
         mode, isSpectating, selectedIndex, activeDigit, gameState, hostOnline, hostJoinPolicy, ticTacToeActive, onlineGameId, isCoopSession,
+        hasStartedPuzzle: session.hasStartedPuzzle,
     });
     const hintsByCell = useMemo(
         () => (showHints ? aggregateHintsByCell(hintsMap) : new Map()),
@@ -819,11 +891,11 @@ export function App() {
     );
 
     const {
-        showLegalPage, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
+        showLegalPage, showGameLinkState, showGame, showBottomNav, showGlobalRetroBar, showStampsView,
         inlineGuide, settingsGuide, setupTutorial, settingsTutorial,
     } = getScreenVisibility({
         isNativeApp, legalPage, navTab, isPlayingGame, isSpectating, isRetroMode,
-        landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked: stamps.tabUnlocked,
+        landscapeLayout, isHelpOpen, isTutorialOpen, stampsTabUnlocked: stamps.tabUnlocked, gameLinkStatus,
     });
     const sessionNotices = (
         <SessionNotices
@@ -837,6 +909,64 @@ export function App() {
             messages={messages}
         />
     );
+    const handleCycleJoinPolicy = useCallback((requestedPolicy) => {
+        setSessionJoinPolicyOverride(null);
+        const nextPolicy = requestedPolicy || getNextJoinPolicy(effectiveJoinPolicy);
+        if (nextPolicy === 'disabled') {
+            setJoinsAllowed(false);
+            setJoinsAutoAccept(false);
+        } else if (nextPolicy === 'auto') {
+            setJoinsAllowed(true);
+            setJoinsAutoAccept(true);
+        } else {
+            setJoinsAllowed(true);
+            setJoinsAutoAccept(false);
+        }
+        const labels = {
+            confirm: messages.boardJoinsAsk || messages.boardJoinsAllow || 'Joins: Ask me',
+            auto: messages.boardJoinsAuto || 'Joins: Auto',
+            disabled: messages.boardJoinsOff || 'Joins: Off',
+        };
+        const label = labels[nextPolicy] || labels.confirm;
+        const announcementMsg = (messages.boardJoinsChanged || 'Joins policy changed to {label}.').replace('{label}', label);
+        announce(announcementMsg);
+    }, [announce, effectiveJoinPolicy, messages.boardJoinsAllow, messages.boardJoinsAsk, messages.boardJoinsAuto, messages.boardJoinsChanged, messages.boardJoinsOff, setJoinsAllowed, setJoinsAutoAccept]);
+
+    const handleInviteFriend = useCallback(() => {
+        const activeGameId = stateRef.current.onlineGameId || generateGameId();
+        if (!stateRef.current.onlineGameId) {
+            updateSession({ onlineGameId: activeGameId, myRole: 'host' });
+        }
+        if (effectiveJoinPolicy === 'disabled') {
+            stateRef.current.joinPolicy = 'confirm';
+            setSessionJoinPolicyOverride({ gameId: activeGameId, policy: 'confirm' });
+        }
+        ensureHostOnlineSession(stateRef.current.gameState, activeGameId, stateRef.current.mode || 'solo');
+        invitedGameIdRef.current = activeGameId;
+        setInviteDialogOpen(true);
+    }, [effectiveJoinPolicy, ensureHostOnlineSession, updateSession]);
+
+    useEffect(() => {
+        if (shouldUnlockOpenInvitation(currentMembers, onlineGameId, invitedGameIdRef.current, myRole)) {
+            invitedGameIdRef.current = null;
+            stamps.triggerEvent('open_invitation');
+        }
+    }, [currentMembers, myRole, onlineGameId, stamps]);
+
+    const handleChangePlayerName = useCallback((nextName) => {
+        const saved = setPlayerName(nextName);
+        if (saved && saved !== playerName) {
+            stamps.triggerEvent('name_tag');
+        }
+        return saved;
+    }, [playerName, setPlayerName, stamps]);
+
+    const handleRandomizePlayerName = useCallback(() => {
+        const next = randomizePlayerName();
+        easterEggs.handleRandomizeName();
+        return next;
+    }, [easterEggs, randomizePlayerName]);
+
     const gameViewProps = {
         landscapeLayout,
         notices: sessionNotices,
@@ -858,6 +988,11 @@ export function App() {
             closePanel();
             handleContinueSolo();
         },
+        joinPolicy: effectiveJoinPolicy,
+        onCycleJoinPolicy: handleCycleJoinPolicy,
+        playerName,
+        onChangePlayerName: handleChangePlayerName,
+        onRandomizePlayerName: handleRandomizePlayerName,
         selectedIndex: selectedIndex,
         hintsByCell: hintsByCell,
         floatingReactions: floatingReactions,
@@ -888,6 +1023,10 @@ export function App() {
         messages: messages,
     };
 
+    const handleDismissGameLink = (tab) => {
+        closeJoinLinkWelcome();
+        dismissEndedGameLink(tab);
+    };
     const primaryNavigation = showBottomNav && (
         <BottomNav
             activeTab={showLegalPage ? null : navTab}
@@ -896,7 +1035,8 @@ export function App() {
             stampsJustUnlocked={stamps.tabJustUnlocked}
             onSelectTab={(tab) => {
                 closePanel();
-                handleSelectNavTab(tab);
+                if (gameLinkStatus !== 'idle') handleDismissGameLink(tab);
+                else handleSelectNavTab(tab);
             }}
             messages={messages}
         />
@@ -950,13 +1090,24 @@ export function App() {
 
                 {!showLegalPage && !showGame && (
                     <main className="landscape-screen__main">
-                        {navTab === 'play' && !isPlayingGame && (
+                        {showGameLinkState && (
+                            <EndedGameView
+                                status={gameLinkStatus}
+                                onBrowseLiveGames={() => handleDismissGameLink('watch')}
+                                onStartNewPuzzle={() => handleDismissGameLink('play')}
+                                onCancelVerification={() => handleDismissGameLink('play')}
+                                messages={messages}
+                            />
+                        )}
+
+                        {!showGameLinkState && navTab === 'play' && !isPlayingGame && (
                             <>
                                 <SetupView
                                     hidden={setupTutorial}
                                     variant={variant}
                                     difficulty={difficulty}
                                     canResumeGame={canResumeGame}
+                                    resumableGame={buildResumableGame(canResumeGame, gameState, difficulty)}
                                     isNativeApp={isNativeApp}
                                     landscapeArtwork={landscapeArtwork}
                                     showTutorialHint={!tutorialHintDismissed}
@@ -969,6 +1120,9 @@ export function App() {
                                     onOpenLegalPage={openLegalPage}
                                     isTitleShifted={easterEggs.isTitleShifted}
                                     onTitleTap={easterEggs.handleTitleTap}
+                                    playerName={playerName}
+                                    onChangePlayerName={handleChangePlayerName}
+                                    onRandomizePlayerName={handleRandomizePlayerName}
                                     messages={messages}
                                 />
                                 {setupTutorial && (
@@ -985,10 +1139,12 @@ export function App() {
                             </>
                         )}
 
-                        {navTab === 'watch' && !isSpectating && (
+                        {!showGameLinkState && navTab === 'watch' && !isSpectating && (
                             <WatchDirectory
                                 rooms={activeLobbyRooms}
                                 connectionStatus={connectionStatus}
+                                isLoading={isLobbyLoading}
+                                lobbyTimedOut={lobbyTimedOut}
                                 onReconnect={handleReconnect}
                                 onWatchGame={spectateGame}
                                 onJoinGame={joinWatchGame}
@@ -1014,7 +1170,7 @@ export function App() {
                             />
                         )}
 
-                        {navTab === 'settings' && (
+                        {!showGameLinkState && navTab === 'settings' && (
                             <>
                                 <SettingsPanel
                                     hidden={settingsGuide || settingsTutorial}
@@ -1033,11 +1189,8 @@ export function App() {
                                         easterEggs.handleThemeFlip(theme, nextTheme);
                                     }}
                                     onChangeLanguage={setLanguage}
-                                    onChangePlayerName={setPlayerName}
-                                    onRandomizePlayerName={() => {
-                                        randomizePlayerName();
-                                        easterEggs.handleRandomizeName();
-                                    }}
+                                    onChangePlayerName={handleChangePlayerName}
+                                    onRandomizePlayerName={handleRandomizePlayerName}
                                     onChangeJoinsAllowed={setJoinsAllowed}
                                     onChangeJoinsAutoAccept={setJoinsAutoAccept}
                                     onChangeMusicEnabled={handleMusicEnabledChange}
@@ -1111,6 +1264,9 @@ export function App() {
                                 onToggleInfo={() => setOpenPanel(panel => panel === 'info' ? null : 'info')}
                                 isHelpOpen={isHelpOpen}
                                 onToggleGuide={isHelpOpen ? closePanel : openGuide}
+                                canInviteFriend={!isSpectating && myRole === 'host' && !isCoopSession}
+                                onInviteFriend={handleInviteFriend}
+                                inviteFriendOpenerRef={inviteFriendOpenerRef}
                                 messages={messages}
                             />
                         )}
@@ -1190,6 +1346,30 @@ export function App() {
                 <StampCelebration
                     celebration={easterEggs.settingsCatOpen ? null : stamps.activeCelebration}
                     onDismiss={stamps.dismissCelebration}
+                    messages={messages}
+                />
+                <InviteDialog
+                    isOpen={inviteDialogOpen}
+                    inviteUrl={buildInviteUrl(onlineGameId)}
+                    sharePayload={buildInviteSharePayload(onlineGameId, { playerName, messages })}
+                    playerName={playerName}
+                    joinsTemporarilyEnabled={joinsTemporarilyEnabled}
+                    onClose={closeInviteDialog}
+                    returnFocusRef={inviteFriendOpenerRef}
+                    messages={messages}
+                />
+                <JoinLinkWelcomeDialog
+                    isOpen={shouldShowJoinLinkWelcome({
+                        isNativeApp,
+                        dismissed: joinLinkWelcomeDismissed,
+                        showGame,
+                        gameLinkStatus,
+                        myRole,
+                    })}
+                    playerName={playerName}
+                    onChangePlayerName={handleChangePlayerName}
+                    onRandomizePlayerName={handleRandomizePlayerName}
+                    onClose={closeJoinLinkWelcome}
                     messages={messages}
                 />
                 <StampTabRevealEffect active={stamps.tabJustUnlocked} />

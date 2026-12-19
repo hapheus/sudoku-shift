@@ -31,6 +31,21 @@ function addNoteToFirstEmptyCell() {
     fireEvent.click(document.querySelector('.numpad-btn[data-digit="1"]'));
 }
 
+const testHost = { id: 'host-1', serverClientId: 'sc-host-1', role: 'host', game_mode: 'solo', join_policy: 'confirm' };
+const liveHostSource = { replayed: false, role: 'host', serverClientId: testHost.serverClientId };
+
+function publishLiveHost(callbacks, gameState = createSudokuGame(), host = testHost) {
+    callbacks.onPresenceChange([host]);
+    callbacks.onEvent('sync', { gameState: serializeGameState(gameState) }, { ...liveHostSource, serverClientId: host.serverClientId });
+}
+
+function mockVerifiedWatchRoom() {
+    vi.spyOn(OnlineGameClient.prototype, 'joinGameChannel').mockImplementation((_gameId, callbacks) => {
+        publishLiveHost(callbacks);
+        return null;
+    });
+}
+
 it('renders classic BottomNav and flows cleanly from Play Setup (3x3/2x3 + difficulty) to the clean Game Screen', () => {
     render(<App />);
 
@@ -122,6 +137,7 @@ it('switches cleanly between Watch lobby, Spectator view, and Settings (Light mo
     cleanup();
     localStorage.clear();
     window.history.replaceState({}, '', '/games/room123?watch=1');
+    mockVerifiedWatchRoom();
     render(<App />);
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
     expect(document.getElementById('exit-watch-btn')).toBeVisible();
@@ -156,7 +172,7 @@ it('briefly highlights a completed row as a reward when the player fills its las
     saveSoloGameSnapshot(savedState, 'roomcelebrate1');
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
 
     const cells = screen.getAllByRole('gridcell');
     fireEvent.click(cells[0]);
@@ -309,7 +325,7 @@ it('triggers distinct sound effects for wrong/correct digits, unit completion, p
         saveSoloGameSnapshot(savedState, 'roomsfx1');
 
         render(<App />);
-        fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+        fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
         const cells = screen.getAllByRole('gridcell');
 
         // 1. Wrong digit on cell 0 (enter 3, solution is 1; digit 3 is still available) -> 220 Hz, 174.61 Hz
@@ -361,6 +377,7 @@ it('triggers distinct sound effects for wrong/correct digits, unit completion, p
         cleanup();
         localStorage.clear();
         window.history.replaceState({}, '', '/games/roomcheer1?watch=1');
+        mockVerifiedWatchRoom();
         render(<App />);
         fireEvent.click(document.querySelector('.emoji-btn[data-emoji="👏"]'));
         expect(scheduledFreqs).toEqual([783.99, 987.77, 1174.66]);
@@ -384,7 +401,7 @@ it('enforces join approval settings defaults, persists changes, and handles host
 
     fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
     const joinSettings = () => screen.getByRole('combobox', { name: 'Joins' });
-    expect(joinSettings()).toHaveValue('disabled');
+    expect(joinSettings()).toHaveValue('confirm');
 
     // Enable joins with confirmation before starting host session
     fireEvent.change(joinSettings(), { target: { value: 'confirm' } });
@@ -397,7 +414,7 @@ it('enforces join approval settings defaults, persists changes, and handles host
         openSettingsFromGame();
         fireEvent.change(joinSettings(), { target: { value: policy } });
         fireEvent.click(screen.getByRole('tab', { name: 'Play' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+        fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
         expect(joinLobby).toHaveBeenLastCalledWith(expect.objectContaining({ joinPolicy: policy }));
         return getHostEvent();
     };
@@ -628,6 +645,7 @@ it('shows Spectating Live Match — Read-only board only when host allows joins'
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Watch Live' }));
+    act(() => publishLiveHost(spectateCallbacks, createSudokuGame(), { ...testHost, join_policy: 'disabled' }));
     expect(document.getElementById('spectator-bar')).toBeVisible();
     expect(document.getElementById('exit-watch-btn')).toBeVisible();
     expect(screen.queryByText(/Spectating Live Match/i)).not.toBeInTheDocument();
@@ -683,7 +701,7 @@ it('first Hint click highlights the logically deduced cell without filling it, a
     saveSoloGameSnapshot(savedState, 'roomhint1');
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
 
     // Select a different empty cell (R4C5 idx 22) to prove Hint prioritizes logical Full House at R1C1 (idx 0)
     const initialCells = screen.getAllByRole('gridcell');
@@ -781,7 +799,7 @@ it('broadcasts cursor, activeDigit lock, Escape clear, and hint-highlight events
     saveSoloGameSnapshot(savedState, 'roomsolowatch1');
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
 
     // Initial resume focuses and broadcasts cell 0
     expect(broadcastGameSpy).toHaveBeenCalledWith('roomsolowatch1', 'cursor', expect.objectContaining({
@@ -893,6 +911,7 @@ it('renders host/partner cursors, locked digit highlights, hint previews/solves,
 
     // Initial sync with hostCursorIndex = 3 (given 4)
     act(() => {
+        spectateCallbacks.onPresenceChange([testHost]);
         spectateCallbacks?.onEvent?.('sync', {
             gameState: serializeGameState(remoteState),
             rematchRequestedBy: null,
@@ -900,7 +919,7 @@ it('renders host/partner cursors, locked digit highlights, hint previews/solves,
             hostCursorIndex: 3,
             hostActiveDigit: null,
             hintPreview: null,
-        });
+        }, liveHostSource);
     });
 
     let cells = screen.getAllByRole('gridcell');
@@ -1036,7 +1055,7 @@ it('lets a 3rd player join an active co-op game without spectator downgrade and 
     vi.spyOn(OnlineGameClient.prototype, 'getGameMembers').mockImplementation(function () {
         const last = joinCalls[joinCalls.length - 1];
         return [
-            { id: 'host-client-1', role: 'host', game_mode: 'online', join_policy: 'auto' },
+            { id: 'host-client-1', serverClientId: 'sc-host', role: 'host', game_mode: 'online', join_policy: 'auto' },
             { id: 'guest-existing-1', role: 'guest', game_mode: 'online' },
             ...(last?.callbacks?.role === 'guest' ? [{ id: this.clientId, role: 'guest', game_mode: 'online' }] : []),
         ];
@@ -1047,10 +1066,13 @@ it('lets a 3rd player join an active co-op game without spectator downgrade and 
         joinCalls.push({ client: this, gameId, callbacks });
         callbacks?.onSubscribed?.();
         callbacks?.onPresenceChange?.([
-            { id: 'host-client-1', role: 'host', game_mode: 'online', join_policy: 'auto' },
+            { id: 'host-client-1', serverClientId: 'sc-host', role: 'host', game_mode: 'online', join_policy: 'auto' },
             { id: 'guest-existing-1', role: 'guest', game_mode: 'online' },
             ...(callbacks?.role === 'guest' ? [{ id: this.clientId, role: 'guest', game_mode: 'online' }] : []),
         ]);
+        if (callbacks.role === 'spectator') {
+            callbacks.onEvent('sync', { gameState: serializeGameState(createSudokuGame()) }, { replayed: false, role: 'host', serverClientId: 'sc-host' });
+        }
         return this.gameChannel;
     });
 
@@ -1210,9 +1232,11 @@ it('allocates a fresh room and does not carry over notes or digits when starting
     saveSoloGameSnapshot(unfinishedState, 'unfinished-room-old');
 
     render(<App />);
-    expect(screen.getByRole('button', { name: 'Resume Current Game' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Resume / })).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('button', { name: 'Start New Puzzle' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Start New Puzzle' }));
     expect(joinedRooms).toHaveLength(1);
     expect(joinedRooms[0]).not.toBe('unfinished-room-old');
 
@@ -1234,6 +1258,7 @@ it('allocates a fresh room and does not carry over notes or digits when starting
 
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start New Puzzle' }));
     expect(secondJoined).toHaveLength(1);
     expect(secondJoined[0]).not.toBe(joinedRooms[0]);
 });
@@ -1261,7 +1286,7 @@ it('clears selected cell highlight as soon as the final digit solves the puzzle'
     saveSoloGameSnapshot(saved, 'almost-solved-room');
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Resume Current Game' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Resume / }));
 
     const cells = screen.getAllByRole('gridcell');
     fireEvent.click(cells[35]);
