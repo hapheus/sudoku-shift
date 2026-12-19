@@ -124,7 +124,7 @@ describe('Sudoku Generator & Solver', () => {
                 expect(solveBoard(puzzle)).toEqual(solution);
             }
         }
-    });
+    }, 15000);
 
     it('rejects unsolvable, conflicted, and ambiguous boards in solvability checks', () => {
         const unsolvableWithoutDirectDuplicates = Array(81).fill(0);

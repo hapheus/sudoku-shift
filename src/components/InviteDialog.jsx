@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap.js';
 import {
     canUseNativeShare,
     copyInviteLink,
@@ -21,48 +22,24 @@ export function InviteDialog({
     const primaryBtnRef = useRef(null);
     const copiedTimerRef = useRef(null);
 
+    useModalFocusTrap({
+        isOpen,
+        containerRef: dialogRef,
+        initialFocusRef: primaryBtnRef,
+        onClose,
+    });
+
     useEffect(() => {
         if (!isOpen) {
             setCopied(false);
-            if (copiedTimerRef.current) {
-                clearTimeout(copiedTimerRef.current);
-                copiedTimerRef.current = null;
-            }
-            return undefined;
         }
-        const opener = document.activeElement;
-        primaryBtnRef.current?.focus();
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                onClose?.();
-                return;
-            }
-            if (event.key !== 'Tab') return;
-            const focusables = dialogRef.current?.querySelectorAll(
-                'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-            );
-            if (!focusables?.length) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            const boundary = event.shiftKey ? first : last;
-            if (document.activeElement === boundary || !dialogRef.current.contains(document.activeElement)) {
-                event.preventDefault();
-                (event.shiftKey ? last : first).focus();
-            }
-        };
-        document.addEventListener('keydown', handleKeyDown);
         return () => {
-            document.removeEventListener('keydown', handleKeyDown);
             if (copiedTimerRef.current) {
                 clearTimeout(copiedTimerRef.current);
                 copiedTimerRef.current = null;
             }
-            if (opener?.isConnected && typeof opener.focus === 'function') {
-                opener.focus();
-            }
         };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 

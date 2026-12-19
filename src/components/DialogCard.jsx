@@ -1,41 +1,19 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap.js';
 
 export function DialogCard({ id, title, closeLabel, onClose, panel = false, returnFocusRef, children }) {
     const cardRef = useRef(null);
     const closeBtnRef = useRef(null);
     const titleId = `${id}-title`;
 
-    useEffect(() => {
-        const target = returnFocusRef?.current;
-        const opener = target?.isConnected ? target : document.activeElement;
-        closeBtnRef.current?.focus();
-
-        const onKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                onClose();
-                return;
-            }
-            if (panel || event.key !== 'Tab') return;
-
-            const focusables = cardRef.current?.querySelectorAll(
-                'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-            );
-            if (!focusables?.length) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            const boundary = event.shiftKey ? first : last;
-            if (document.activeElement === boundary || !cardRef.current.contains(document.activeElement)) {
-                event.preventDefault();
-                (event.shiftKey ? last : first).focus();
-            }
-        };
-        document.addEventListener('keydown', onKeyDown);
-        return () => {
-            document.removeEventListener('keydown', onKeyDown);
-            if (opener?.isConnected) opener.focus();
-        };
-    }, [onClose, panel, returnFocusRef]);
+    useModalFocusTrap({
+        isOpen: true,
+        containerRef: cardRef,
+        initialFocusRef: closeBtnRef,
+        returnFocusRef,
+        trapTab: !panel,
+        onClose,
+    });
 
     const content = (
         <section
