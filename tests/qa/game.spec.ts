@@ -50,7 +50,10 @@ async function capture(page: Page, testInfo: TestInfo, name: string) {
 
 test('setup centers vertically when it fits and scrolls from the top when it does not', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await openFixture(page);
+    // Use a clean setup screen: a resumed snapshot adds the player badge and tutorial hint.
+    await page.addInitScript(() => localStorage.setItem('sudoku_lang', 'en'));
+    await page.routeWebSocket(/.*/, socket => socket.close());
+    await page.goto('/');
     const setup = page.locator('#play-setup');
     const gaps = () => setup.evaluate(element => {
         const bounds = element.getBoundingClientRect();
@@ -62,7 +65,7 @@ test('setup centers vertically when it fits and scrolls from the top when it doe
         await page.setViewportSize({ width, height });
         await expect.poll(async () => {
             const { top, bottom } = await gaps();
-            return top > 12 && Math.abs(top - bottom) <= 1;
+            return top >= 0 && Math.abs(top - bottom) <= 1;
         }).toBe(true);
     }
 

@@ -87,7 +87,8 @@ test('Game Info uses the controls pane in landscape and the dialog in portrait',
     await expect(gameInfo).toHaveAttribute('aria-modal', 'true');
     await expect(gameInfo.getByRole('button', { name: 'Close' })).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(gameInfo.getByRole('button', { name: 'Close' })).toBeFocused();
+    // Host controls live in Game Info now; Tab stays inside the dialog.
+    await expect(gameInfo.locator(':focus')).toHaveCount(1);
     await page.keyboard.press('3');
     expect(await page.getByRole('grid').innerText()).toBe(board);
     await page.keyboard.press('Escape');
