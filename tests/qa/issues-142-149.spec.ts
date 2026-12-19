@@ -44,18 +44,25 @@ test.describe('Issues #142-#149 E2E verification', () => {
         await page.locator('#start-game-btn').click();
         await expect(page.locator('#sudoku-board')).toBeVisible();
 
-        // #144: Default Joins is Allow (confirm) and cycles Allow -> Auto -> Off -> Allow on board
-        const joinToggle = page.getByTestId('board-join-policy-btn');
-        await expect(joinToggle).toHaveText('Joins: Allow');
-        await joinToggle.click();
-        await expect(joinToggle).toHaveText('Joins: Auto');
-        await joinToggle.click();
-        await expect(joinToggle).toHaveText('Joins: Off');
-        await joinToggle.click();
-        await expect(joinToggle).toHaveText('Joins: Allow');
+        // #144: Joins policy lives in the compact Game Info dialog as three explicit choices.
+        await page.locator('#game-info-btn').click();
+        const infoDialog = page.locator('#game-info-dialog');
+        await expect(infoDialog.getByTestId('board-join-policy-btn')).toHaveText('Joins: Ask me');
+        await expect(infoDialog.getByTestId('board-join-policy-auto')).toHaveText('Joins: Auto');
+        await expect(infoDialog.getByTestId('board-join-policy-disabled')).toHaveText('Joins: Off');
+        await infoDialog.getByTestId('board-join-policy-auto').click();
+        await expect(infoDialog.getByTestId('board-join-policy-auto')).toHaveClass(/segmented-label--active/);
+        await infoDialog.getByTestId('board-join-policy-btn').click();
+        await expect(infoDialog.getByTestId('board-join-policy-btn')).toHaveClass(/segmented-label--active/);
+        await infoDialog.getByTestId('board-join-policy-disabled').click();
+        await expect(infoDialog.getByTestId('board-join-policy-disabled')).toHaveClass(/segmented-label--active/);
+        await infoDialog.getByRole('button', { name: 'Close' }).click();
+        await expect(infoDialog).toHaveCount(0);
 
-        // #148: Board also shows the host player name badge
+        // #148: The host player name badge is reachable from the Game Info dialog.
+        await page.locator('#game-info-btn').click();
         await expect(page.getByTestId('board-player-name-badge')).toContainText('E2EHero');
+        await page.locator('#game-info-dialog').getByRole('button', { name: 'Close' }).click();
 
         // Make one move so the solo puzzle has unsaved progress
         const emptyCell = page.locator('.sudoku-cell:not(.sudoku-cell--given)').first();
@@ -97,15 +104,16 @@ test.describe('Issues #142-#149 E2E verification', () => {
 
             await hostPage.locator('#start-game-btn').click();
             await expect(hostPage.locator('#sudoku-board')).toBeVisible();
-            await expect(hostPage.getByTestId('board-join-policy-btn')).toHaveText('Joins: Off');
+            await hostPage.locator('#game-info-btn').click();
+            await expect(hostPage.getByTestId('board-join-policy-disabled')).toHaveClass(/segmented-label--active/);
+            await hostPage.locator('#game-info-dialog').getByRole('button', { name: 'Close' }).click();
 
             // Click Play with a friend
             await hostPage.getByTestId('invite-friend-btn').click();
             await expect(hostPage.getByTestId('invite-dialog')).toBeVisible();
             await expect(hostPage.getByTestId('invite-temp-joins-notice')).toBeVisible();
 
-            // Board joins badge temporarily switched to Allow while localStorage stays false
-            await expect(hostPage.getByTestId('board-join-policy-btn')).toHaveText('Joins: Allow');
+            // Joins temporarily switched to Ask me while the global preference stays Off.
             const storedPref = await hostPage.evaluate(() => localStorage.getItem('sudoku_joins_allowed'));
             expect(storedPref).toBe('false');
 

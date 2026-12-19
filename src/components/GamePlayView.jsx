@@ -85,42 +85,64 @@ export function GamePlayView({
             messages={messages}
         />
     );
-    const joinPolicyLabels = {
-        confirm: messages.boardJoinsAllow || 'Joins: Allow',
-        auto: messages.boardJoinsAuto || 'Joins: Auto',
-        disabled: messages.boardJoinsOff || 'Joins: Off',
-    };
+    const joinPolicyOptions = [
+        { value: 'disabled', label: messages.boardJoinsOff || 'Joins: Off' },
+        { value: 'confirm', label: messages.boardJoinsAsk || messages.boardJoinsAllow || 'Joins: Allow' },
+        { value: 'auto', label: messages.boardJoinsAuto || 'Joins: Auto' },
+    ];
     const showHostStrip = Boolean(
         !isSpectating
         && myRole === 'host'
         && gameState.status !== 'solved'
         && (joinPolicy || playerName),
     );
-    const joinPolicyLabel = joinPolicyLabels[joinPolicy] || joinPolicyLabels.confirm;
     const hostStrip = showHostStrip ? (
         <div className="board-host-strip" data-testid="board-host-strip">
             {playerName && onChangePlayerName && (
-                <PlayerNameBadge
-                    playerName={playerName}
-                    onChangePlayerName={onChangePlayerName}
-                    onRandomizePlayerName={onRandomizePlayerName}
-                    variant="board"
-                    messages={messages}
-                />
+                <div className="board-host-strip__name">
+                    <p className="board-host-strip__label">{messages.playingAsLabel || 'Playing as'}</p>
+                    <PlayerNameBadge
+                        playerName={playerName}
+                        onChangePlayerName={onChangePlayerName}
+                        onRandomizePlayerName={onRandomizePlayerName}
+                        variant="board"
+                        messages={messages}
+                    />
+                </div>
             )}
             {joinPolicy && (
-                <button
-                    type="button"
-                    id="board-join-policy-btn"
-                    data-testid="board-join-policy-btn"
-                    className={`telemetry-pill telemetry-pill--action telemetry-pill--joins-${joinPolicy}`}
-                    aria-label={`${joinPolicyLabel}. ${messages.boardJoinsToggleHint || 'Tap to change who can join'}`}
-                    title={messages.boardJoinsToggleHint || 'Tap to change who can join'}
-                    onClick={onCycleJoinPolicy || undefined}
-                    disabled={!onCycleJoinPolicy}
-                >
-                    {joinPolicyLabel}
-                </button>
+                <div className="board-host-strip__joins">
+                    <p className="board-host-strip__label" id="board-join-policy-label">
+                        {messages.boardJoinsLabel || 'Joins'}
+                    </p>
+                    <div
+                        className="segmented segmented-strong segmented-options segmented-options--3 board-host-strip__segments"
+                        role="radiogroup"
+                        aria-labelledby="board-join-policy-label"
+                    >
+                        {joinPolicyOptions.map((option) => {
+                            const active = joinPolicy === option.value;
+                            return (
+                                <label
+                                    key={option.value}
+                                    id={option.value === 'confirm' ? 'board-join-policy-btn' : undefined}
+                                    data-testid={option.value === 'confirm' ? 'board-join-policy-btn' : `board-join-policy-${option.value}`}
+                                    className={`button segmented-label${active ? ' segmented-label--active' : ''}`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="board-join-policy"
+                                        value={option.value}
+                                        checked={active}
+                                        onChange={() => onCycleJoinPolicy?.(option.value)}
+                                        disabled={!onCycleJoinPolicy}
+                                    />
+                                    <span>{option.label}</span>
+                                </label>
+                            );
+                        })}
+                    </div>
+                </div>
             )}
         </div>
     ) : null;
@@ -134,6 +156,7 @@ export function GamePlayView({
             returnFocusRef={gameInfoOpenerRef}
         >
             {status}
+            {hostStrip}
         </DialogCard>
     );
     const controlsPanel = landscapeLayout && info ? info : guide;
@@ -142,7 +165,6 @@ export function GamePlayView({
     const toolbar = (
         <div className="gameplay-stage__toolbar">
             {topBar}
-            {hostStrip}
         </div>
     );
     return (

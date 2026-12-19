@@ -1,6 +1,6 @@
 import React from 'react';
 import { SpectatorBackButton } from './SpectatorBackButton.jsx';
-import { IconArrowLeft } from './AppIcons.jsx';
+import { IconArrowLeft, IconHelpCircle, IconInfo, IconUserPlus } from './AppIcons.jsx';
 
 export function GameToolbar({
     isSpectating,
@@ -27,6 +27,7 @@ export function GameToolbar({
     onToggleGuide,
     canInviteFriend = false,
     onInviteFriend = null,
+    inviteFriendOpenerRef = null,
     messages,
 }) {
     const toolbarStart = isSpectating ? (
@@ -84,19 +85,22 @@ export function GameToolbar({
                 <div className="game-top-bar__puzzle-actions">
                     {canInviteFriend && onInviteFriend && (
                         <button
+                            ref={inviteFriendOpenerRef}
                             type="button"
                             id="invite-friend-btn"
                             data-testid="invite-friend-btn"
-                            className="btn-secondary game-top-bar__invite-btn"
+                            className="game-top-bar__icon-btn game-top-bar__invite-btn"
+                            aria-label={messages.inviteFriendBtn || 'Play with a friend'}
+                            title={messages.inviteFriendBtn || 'Play with a friend'}
                             onClick={onInviteFriend}
                         >
-                            {messages.inviteFriendBtn || 'Play with a friend'}
+                            <IconUserPlus />
                         </button>
                     )}
                     <button
                         type="button"
                         id="restart-btn"
-                        className="btn-secondary game-top-bar__new-btn"
+                        className="btn-secondary game-top-bar__new-btn game-top-bar__restart-btn"
                         disabled={restartDisabled}
                         onClick={onNewPuzzle}
                     >
@@ -105,7 +109,7 @@ export function GameToolbar({
                     <button
                         type="button"
                         id="abort-game-btn"
-                        className="btn-secondary game-top-bar__new-btn"
+                        className="btn-secondary game-top-bar__new-btn game-top-bar__abort-btn"
                         onClick={onAbort}
                     >
                         {messages.abortGame}
@@ -140,10 +144,7 @@ export function GameToolbar({
                     aria-controls={isGameInfoOpen ? 'game-info-dialog' : undefined}
                     onClick={onToggleInfo}
                 >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 11v5m0-8h.01" />
-                    </svg>
+                    <IconInfo />
                 </button>
                 <button
                     type="button"
@@ -155,11 +156,7 @@ export function GameToolbar({
                     aria-controls={isHelpOpen ? 'help-dialog' : undefined}
                     onClick={onToggleGuide}
                 >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                        <path d="M12 17h.01" />
-                    </svg>
+                    <IconHelpCircle />
                 </button>
                 {toolbarActions}
             </div>

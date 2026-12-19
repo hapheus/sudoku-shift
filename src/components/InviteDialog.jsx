@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { useModalFocusTrap } from '../hooks/useModalFocusTrap.js';
+import { DialogCard } from './DialogCard.jsx';
+import { IconCheck, IconCopy, IconShare } from './AppIcons.jsx';
 import {
     canUseNativeShare,
     copyInviteLink,
@@ -15,23 +15,18 @@ export function InviteDialog({
     playerName = null,
     joinsTemporarilyEnabled = false,
     onClose,
+    returnFocusRef = null,
     messages = enMessages,
 }) {
     const [copied, setCopied] = useState(false);
-    const dialogRef = useRef(null);
+    const [copyError, setCopyError] = useState(false);
     const primaryBtnRef = useRef(null);
     const copiedTimerRef = useRef(null);
-
-    useModalFocusTrap({
-        isOpen,
-        containerRef: dialogRef,
-        initialFocusRef: primaryBtnRef,
-        onClose,
-    });
 
     useEffect(() => {
         if (!isOpen) {
             setCopied(false);
+            setCopyError(false);
         }
         return () => {
             if (copiedTimerRef.current) {
@@ -47,6 +42,7 @@ export function InviteDialog({
 
     const markCopied = () => {
         setCopied(true);
+        setCopyError(false);
         if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
         copiedTimerRef.current = setTimeout(() => {
             copiedTimerRef.current = null;
@@ -54,11 +50,15 @@ export function InviteDialog({
         }, 2500);
     };
 
+    const markCopyFailed = () => {
+        setCopied(false);
+        setCopyError(true);
+    };
+
     const handleCopy = async () => {
         const ok = await copyInviteLink(inviteUrl);
-        if (ok) {
-            markCopied();
-        }
+        if (ok) markCopied();
+        else markCopyFailed();
     };
 
     const handleNativeShare = async () => {
@@ -70,136 +70,89 @@ export function InviteDialog({
         const result = await shareInviteLink(payload);
         if (result.shared && result.method === 'clipboard') {
             markCopied();
+        } else if (!result.shared) {
+            markCopyFailed();
         }
     };
 
-    const dialog = (
-        <div
-            className="invite-dialog-backdrop"
-            role="presentation"
-            onClick={(event) => {
-                if (event.target === event.currentTarget) onClose?.();
-            }}
+    const visibleError = copyError
+        ? (messages.inviteCopyFailed || 'Couldn\'t copy the link. Please copy it manually.')
+        : '';
+
+    return (
+        <DialogCard
+            id="invite-dialog"
+            testId="invite-dialog"
+            title={messages.inviteFriendTitle || 'Play with a friend'}
+            closeLabel={messages.closeLabel || 'Close'}
+            onClose={onClose}
+            returnFocusRef={returnFocusRef}
+            initialFocusRef={primaryBtnRef}
+            className="invite-dialog"
         >
-            <div
-                ref={dialogRef}
-                className="invite-dialog"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="invite-dialog-title"
-                data-testid="invite-dialog"
+            <p className="invite-dialog__message">
+                {messages.inviteFriendDesc || 'Share this link so a friend can jump straight into your puzzle.'}
+            </p>
+
+            <button
+                type="button"
+                data-testid="invite-url-box"
+                className="invite-dialog__url-box"
+                aria-label={`${messages.inviteCopyLinkLabel || 'Copy invite link'}: ${inviteUrl}`}
+                title={messages.inviteCopyLinkLabel || 'Copy invite link'}
+                onClick={handleCopy}
             >
-                <h2 id="invite-dialog-title" className="invite-dialog__title">
-                    {messages.inviteFriendTitle || 'Play with a friend'}
-                </h2>
-                <p className="invite-dialog__message">
-                    {messages.inviteFriendDesc || 'Share this link so a friend can jump straight into your puzzle.'}
-                </p>
+                <code className="invite-dialog__url">{inviteUrl}</code>
+            </button>
 
-                {playerName && (
-                    <p className="invite-dialog__watch-hint">
-                        {(messages.inviteWatchSearchHint || 'Or tell your friend to search for {name} in Watch.')
-                            .replace('{name}', playerName)}
-                    </p>
-                )}
-
-                {joinsTemporarilyEnabled && (
-                    <p
-                        className="invite-dialog__notice"
-                        role="status"
-                        data-testid="invite-temp-joins-notice"
-                    >
-                        {messages.inviteTempJoinsNotice || 'Joins are enabled for this match (your global setting remains Off).'}
-                    </p>
-                )}
-
-                <div className="invite-dialog__url-box" data-testid="invite-url-box">
-                    <code className="invite-dialog__url">{inviteUrl}</code>
-                </div>
-
-                <div className="invite-dialog__actions">
-                    {nativeShareAvailable && (
-                        <button
-                            ref={primaryBtnRef}
-                            type="button"
-                            data-testid="invite-share-btn"
-                            className="button button-fill invite-dialog__btn"
-                            onClick={handleNativeShare}
-                        >
-                            <svg
-                                className="invite-dialog__btn-icon"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M12 3v12" />
-                                <path d="m7 8 5-5 5 5" />
-                                <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
-                            </svg>
-                            <span>{messages.inviteShareBtn || 'Share Link'}</span>
-                        </button>
-                    )}
+            <div className="invite-dialog__actions">
+                {nativeShareAvailable && (
                     <button
-                        ref={!nativeShareAvailable ? primaryBtnRef : undefined}
+                        ref={primaryBtnRef}
                         type="button"
-                        data-testid="invite-copy-btn"
-                        className={`button ${nativeShareAvailable ? 'button-tonal' : 'button-fill'} invite-dialog__btn`}
-                        onClick={handleCopy}
+                        data-testid="invite-share-btn"
+                        className="button button-fill invite-dialog__btn"
+                        onClick={handleNativeShare}
                     >
-                        {copied ? (
-                            <svg
-                                className="invite-dialog__btn-icon"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M20 6 9 17l-5-5" />
-                            </svg>
-                        ) : (
-                            <svg
-                                className="invite-dialog__btn-icon"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <rect x="9" y="9" width="13" height="13" rx="2" />
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                            </svg>
-                        )}
-                        <span>
-                            {copied
-                                ? (messages.inviteLinkCopied || 'Invite link copied!')
-                                : (messages.inviteCopyBtn || 'Copy Link')}
-                        </span>
+                        <IconShare className="invite-dialog__btn-icon" />
+                        <span>{messages.inviteShareBtn || 'Share Link'}</span>
                     </button>
-                    <button
-                        type="button"
-                        className="button button-outline invite-dialog__btn"
-                        onClick={onClose}
-                    >
-                        {messages.closeLabel || 'Close'}
-                    </button>
-                </div>
-
-                <p className="sr-only" aria-live="polite" data-testid="invite-copy-status">
-                    {copied ? (messages.inviteLinkCopied || 'Invite link copied!') : ''}
-                </p>
+                )}
+                <button
+                    ref={!nativeShareAvailable ? primaryBtnRef : undefined}
+                    type="button"
+                    data-testid="invite-copy-btn"
+                    className={`button ${nativeShareAvailable ? 'button-tonal' : 'button-fill'} invite-dialog__btn`}
+                    onClick={handleCopy}
+                >
+                    {copied ? <IconCheck className="invite-dialog__btn-icon" /> : <IconCopy className="invite-dialog__btn-icon" />}
+                    <span>
+                        {copied
+                            ? (messages.inviteLinkCopied || 'Invite link copied!')
+                            : (messages.inviteCopyBtn || 'Copy Link')}
+                    </span>
+                </button>
             </div>
-        </div>
-    );
 
-    if (typeof document === 'undefined') return dialog;
-    return createPortal(dialog, document.body);
+            {joinsTemporarilyEnabled && (
+                <p
+                    className="invite-dialog__notice"
+                    role="status"
+                    data-testid="invite-temp-joins-notice"
+                >
+                    {messages.inviteTempJoinsNotice || 'Joins are enabled for this match (your global setting remains Off).'}
+                </p>
+            )}
+            {playerName && (
+                <p className="invite-dialog__watch-hint">
+                    {(messages.inviteWatchSearchHint || 'Or tell your friend to search for {name} in Watch.')
+                        .replace('{name}', playerName)}
+                </p>
+            )}
+            <p className="invite-dialog__error" role="alert">{visibleError}</p>
+            <p className="sr-only" aria-live="polite" data-testid="invite-copy-status">
+                {copied ? (messages.inviteLinkCopied || 'Invite link copied!') : visibleError}
+            </p>
+        </DialogCard>
+    );
 }

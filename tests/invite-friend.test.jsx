@@ -67,6 +67,51 @@ describe('Play with a friend invite flow & open_invitation stamp', () => {
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    it('reports clipboard failures and restores focus to the invite opener on close', async () => {
+        const opener = document.createElement('button');
+        document.body.appendChild(opener);
+        opener.focus();
+        const writeText = vi.fn(() => Promise.reject(new Error('denied')));
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+        const onClose = vi.fn();
+
+        try {
+            const { rerender } = render(
+                <InviteDialog
+                    isOpen
+                    inviteUrl="https://sudoku.fraha.dev/games/room-88"
+                    onClose={onClose}
+                    returnFocusRef={{ current: opener }}
+                    messages={enMessages}
+                />,
+            );
+
+            fireEvent.click(screen.getByTestId('invite-url-box'));
+            await waitFor(() => {
+                expect(screen.getByTestId('invite-copy-status')).toHaveTextContent(
+                    "Couldn't copy the link. Please copy it manually.",
+                );
+                expect(screen.getByRole('alert')).toBeInTheDocument();
+            });
+
+            fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+            expect(onClose).toHaveBeenCalledTimes(1);
+
+            rerender(
+                <InviteDialog
+                    isOpen={false}
+                    inviteUrl="https://sudoku.fraha.dev/games/room-88"
+                    onClose={onClose}
+                    returnFocusRef={{ current: opener }}
+                    messages={enMessages}
+                />,
+            );
+            expect(opener).toHaveFocus();
+        } finally {
+            opener.remove();
+        }
+    });
+
     it('shows Play with a friend button in GameToolbar only when hosting without a partner', () => {
         const onInviteFriend = vi.fn();
         const baseProps = {

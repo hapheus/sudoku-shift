@@ -19,48 +19,59 @@ export function StoreDownloadLinks({
     playStoreId = undefined,
     appStoreTestId = undefined,
     playStoreTestId = undefined,
+    primaryStore = 'ios',
     messages = {},
 }) {
     const playStoreUrl = getPlayStoreUrl();
     const baseClass = 'app-store-link button button-outline button-round';
-    const btnClass = linkClassName ? `${baseClass} ${linkClassName}` : baseClass;
+    const linkClass = (store) => [
+        baseClass,
+        linkClassName,
+        primaryStore === store ? 'app-store-link--primary' : '',
+    ].filter(Boolean).join(' ');
+    const links = [
+        {
+            store: 'ios',
+            id: appStoreId,
+            testId: appStoreTestId,
+            href: APP_STORE_URL,
+            label: messages.appStoreLinkLabel || 'App Store for iPhone and iPad',
+            path: APPLE_LOGO_PATH,
+        },
+        {
+            store: 'android',
+            id: playStoreId,
+            testId: playStoreTestId,
+            href: playStoreUrl,
+            label: messages.playStoreLinkLabel || 'Android Play Store',
+            path: PLAY_STORE_LOGO_PATH,
+        },
+    ];
+    if (primaryStore === 'android') links.reverse();
 
     return (
         <div className={className}>
-            <a
-                id={appStoreId}
-                data-testid={appStoreTestId}
-                className={btnClass}
-                href={APP_STORE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                    e.preventDefault();
-                    openExternalStoreUrl(APP_STORE_URL);
-                }}
-            >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d={APPLE_LOGO_PATH} />
-                </svg>
-                <span>{messages.appStoreLinkLabel || 'App Store for iPhone and iPad'}</span>
-            </a>
-            <a
-                id={playStoreId}
-                data-testid={playStoreTestId}
-                className={btnClass}
-                href={playStoreUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                    e.preventDefault();
-                    openExternalStoreUrl(playStoreUrl);
-                }}
-            >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d={PLAY_STORE_LOGO_PATH} />
-                </svg>
-                <span>{messages.playStoreLinkLabel || 'Android Play Store'}</span>
-            </a>
+            {links.map((link) => (
+                <a
+                    key={link.store}
+                    id={link.id}
+                    data-testid={link.testId}
+                    data-store={link.store}
+                    className={linkClass(link.store)}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(event) => {
+                        event.preventDefault();
+                        openExternalStoreUrl(link.href);
+                    }}
+                >
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d={link.path} />
+                    </svg>
+                    <span>{link.label}</span>
+                </a>
+            ))}
         </div>
     );
 }

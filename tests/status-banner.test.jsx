@@ -69,6 +69,7 @@ describe('GamePlayView host join status indicator & join-settings defaults', () 
             onSelectHint: vi.fn(),
             onApplyHint: vi.fn(),
             bottomControls: <div data-testid="mock-controls" />,
+            showGameInfo: true,
             onCloseGameInfo: vi.fn(),
             gameInfoOpenerRef: { current: null },
             messages: enMessages,
@@ -83,9 +84,11 @@ describe('GamePlayView host join status indicator & join-settings defaults', () 
         );
 
         const joinBtn = screen.getByTestId('board-join-policy-btn');
-        expect(joinBtn).toHaveTextContent('Joins: Allow');
-        fireEvent.click(joinBtn);
-        expect(onCycleJoinPolicy).toHaveBeenCalledTimes(1);
+        expect(joinBtn).toHaveTextContent('Joins: Ask me');
+        expect(joinBtn).toHaveClass('segmented-label--active');
+        expect(screen.getByTestId('board-host-strip')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('radio', { name: 'Joins: Auto' }));
+        expect(onCycleJoinPolicy).toHaveBeenCalledWith('auto');
 
         rerender(
             <GamePlayView
@@ -94,7 +97,8 @@ describe('GamePlayView host join status indicator & join-settings defaults', () 
                 onCycleJoinPolicy={onCycleJoinPolicy}
             />,
         );
-        expect(screen.getByTestId('board-join-policy-btn')).toHaveTextContent('Joins: Auto');
+        expect(screen.getByTestId('board-join-policy-auto')).toHaveTextContent('Joins: Auto');
+        expect(screen.getByTestId('board-join-policy-auto')).toHaveClass('segmented-label--active');
 
         rerender(
             <GamePlayView
@@ -103,7 +107,8 @@ describe('GamePlayView host join status indicator & join-settings defaults', () 
                 onCycleJoinPolicy={onCycleJoinPolicy}
             />,
         );
-        expect(screen.getByTestId('board-join-policy-btn')).toHaveTextContent('Joins: Off');
+        expect(screen.getByTestId('board-join-policy-disabled')).toHaveTextContent('Joins: Off');
+        expect(screen.getByTestId('board-join-policy-disabled')).toHaveClass('segmented-label--active');
 
         // Hidden for spectators
         rerender(

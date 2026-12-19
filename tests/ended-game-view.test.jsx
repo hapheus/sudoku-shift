@@ -21,6 +21,21 @@ describe('EndedGameView component', () => {
         expect(screen.queryByRole('button', { name: 'Browse Live Games' })).not.toBeInTheDocument();
     });
 
+    it('lets users cancel a pending game-link verification', () => {
+        const onCancelVerification = vi.fn();
+        render(
+            <EndedGameView
+                status="verifying"
+                onBrowseLiveGames={vi.fn()}
+                onStartNewPuzzle={vi.fn()}
+                onCancelVerification={onCancelVerification}
+            />,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(onCancelVerification).toHaveBeenCalledTimes(1);
+    });
+
     it('renders ended game state with Browse Live Games and Start a New Puzzle actions', () => {
         const onBrowseLiveGames = vi.fn();
         const onStartNewPuzzle = vi.fn();

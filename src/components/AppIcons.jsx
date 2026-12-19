@@ -279,3 +279,54 @@ export function IconRefresh({ className = '' }) {
         </SvgIcon>
     );
 }
+
+export function IconInfo({ className = '' }) {
+    return (
+        <SvgIcon className={className}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5" />
+            <path d="M12 8h.01" />
+        </SvgIcon>
+    );
+}
+
+export function IconUserPlus({ className = '' }) {
+    return (
+        <SvgIcon className={className}>
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M19 8v6" />
+            <path d="M22 11h-6" />
+        </SvgIcon>
+    );
+}
+
+export function IconDice({ className = '' }) {
+    return (
+        <SvgIcon className={className}>
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+        </SvgIcon>
+    );
+}
+
+export function IconShare({ className = '' }) {
+    return (
+        <SvgIcon className={className}>
+            <path d="M12 15V3" />
+            <path d="m7 8 5-5 5 5" />
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+        </SvgIcon>
+    );
+}
+
+export function IconCopy({ className = '' }) {
+    return (
+        <SvgIcon className={className}>
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </SvgIcon>
+    );
+}

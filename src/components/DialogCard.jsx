@@ -1,25 +1,42 @@
 import React, { useRef } from 'react';
 import { useModalFocusTrap } from '../hooks/useModalFocusTrap.js';
 
-export function DialogCard({ id, title, closeLabel, onClose, panel = false, returnFocusRef, children }) {
-    const cardRef = useRef(null);
-    const closeBtnRef = useRef(null);
+export function DialogCard({
+    id,
+    title,
+    closeLabel,
+    onClose,
+    panel = false,
+    returnFocusRef,
+    initialFocusRef = null,
+    closeButtonRef = null,
+    selectInitialFocus = false,
+    trapTab = true,
+    className = '',
+    testId,
+    children,
+}) {
+    const localCardRef = useRef(null);
+    const localCloseBtnRef = useRef(null);
+    const closeBtnRef = closeButtonRef || localCloseBtnRef;
     const titleId = `${id}-title`;
 
     useModalFocusTrap({
         isOpen: true,
-        containerRef: cardRef,
-        initialFocusRef: closeBtnRef,
+        containerRef: localCardRef,
+        initialFocusRef: initialFocusRef || closeBtnRef,
         returnFocusRef,
-        trapTab: !panel,
+        selectInitialFocus,
+        trapTab: !panel && trapTab,
         onClose,
     });
 
     const content = (
         <section
-            ref={cardRef}
+            ref={localCardRef}
             id={id}
-            className={`dialog-card${panel ? ' dialog-card--panel' : ''}`}
+            data-testid={testId}
+            className={['dialog-card', panel && 'dialog-card--panel', className].filter(Boolean).join(' ')}
             role="dialog"
             aria-modal={panel ? undefined : true}
             aria-labelledby={titleId}
@@ -33,7 +50,7 @@ export function DialogCard({ id, title, closeLabel, onClose, panel = false, retu
             <div className="dialog-card__body">{children}</div>
         </section>
     );
-    if (panel) return content;
+    if (panel || typeof document === 'undefined') return content;
     return (
         <div className="dialog-backdrop" role="presentation" onClick={(event) => {
             if (event.target === event.currentTarget) onClose();

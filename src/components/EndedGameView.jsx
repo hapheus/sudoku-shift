@@ -5,6 +5,7 @@ export function EndedGameView({
     status,
     onBrowseLiveGames,
     onStartNewPuzzle,
+    onCancelVerification = null,
     messages = enMessages,
 }) {
     if (status === 'verifying') {
@@ -26,6 +27,15 @@ export function EndedGameView({
                     <p className="ended-game-card__desc">
                         {messages.gameLinkCheckingDesc || 'Connecting to see if this puzzle is still active.'}
                     </p>
+                    {onCancelVerification && (
+                        <button
+                            type="button"
+                            className="button button-tonal ended-game-card__btn"
+                            onClick={onCancelVerification}
+                        >
+                            {messages.gameLinkCancelCheck || 'Cancel'}
+                        </button>
+                    )}
                 </div>
             </section>
         );

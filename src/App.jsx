@@ -276,6 +276,7 @@ export function App() {
     );
     const [sessionJoinPolicyOverride, setSessionJoinPolicyOverride] = useState(null);
     const invitedGameIdRef = useRef(null);
+    const inviteFriendOpenerRef = useRef(null);
     const [settingsCatOpen, setSettingsCatOpen] = useState(false);
     const [pendingConfirm, setPendingConfirm] = useState(null);
     const isNavVisibleForStamps = canShowNavStamps({
@@ -903,9 +904,9 @@ export function App() {
             messages={messages}
         />
     );
-    const handleCycleJoinPolicy = useCallback(() => {
+    const handleCycleJoinPolicy = useCallback((requestedPolicy) => {
         setSessionJoinPolicyOverride(null);
-        const nextPolicy = getNextJoinPolicy(effectiveJoinPolicy);
+        const nextPolicy = requestedPolicy || getNextJoinPolicy(effectiveJoinPolicy);
         if (nextPolicy === 'disabled') {
             setJoinsAllowed(false);
             setJoinsAutoAccept(false);
@@ -917,14 +918,14 @@ export function App() {
             setJoinsAutoAccept(false);
         }
         const labels = {
-            confirm: messages.boardJoinsAllow || 'Joins: Allow',
+            confirm: messages.boardJoinsAsk || messages.boardJoinsAllow || 'Joins: Ask me',
             auto: messages.boardJoinsAuto || 'Joins: Auto',
             disabled: messages.boardJoinsOff || 'Joins: Off',
         };
         const label = labels[nextPolicy] || labels.confirm;
         const announcementMsg = (messages.boardJoinsChanged || 'Joins policy changed to {label}.').replace('{label}', label);
         announce(announcementMsg);
-    }, [announce, effectiveJoinPolicy, messages.boardJoinsAllow, messages.boardJoinsAuto, messages.boardJoinsChanged, messages.boardJoinsOff, setJoinsAllowed, setJoinsAutoAccept]);
+    }, [announce, effectiveJoinPolicy, messages.boardJoinsAllow, messages.boardJoinsAsk, messages.boardJoinsAuto, messages.boardJoinsChanged, messages.boardJoinsOff, setJoinsAllowed, setJoinsAutoAccept]);
 
     const handleInviteFriend = useCallback(() => {
         const activeGameId = stateRef.current.onlineGameId || generateGameId();
@@ -1084,6 +1085,7 @@ export function App() {
                                 status={gameLinkStatus}
                                 onBrowseLiveGames={() => dismissEndedGameLink('watch')}
                                 onStartNewPuzzle={() => dismissEndedGameLink('play')}
+                                onCancelVerification={() => dismissEndedGameLink('play')}
                                 messages={messages}
                             />
                         )}
@@ -1254,6 +1256,7 @@ export function App() {
                                 onToggleGuide={isHelpOpen ? closePanel : openGuide}
                                 canInviteFriend={!isSpectating && myRole === 'host' && !isCoopSession}
                                 onInviteFriend={handleInviteFriend}
+                                inviteFriendOpenerRef={inviteFriendOpenerRef}
                                 messages={messages}
                             />
                         )}
@@ -1342,6 +1345,7 @@ export function App() {
                     playerName={playerName}
                     joinsTemporarilyEnabled={joinsTemporarilyEnabled}
                     onClose={() => setInviteDialogOpen(false)}
+                    returnFocusRef={inviteFriendOpenerRef}
                     messages={messages}
                 />
                 <JoinLinkWelcomeDialog
