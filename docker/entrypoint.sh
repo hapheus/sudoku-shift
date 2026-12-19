@@ -24,12 +24,9 @@ IOS_APP_ID="${IOS_TEAM_ID_VAL}.${IOS_BUNDLE_ID_VAL}"
 cat > "${WELL_KNOWN_DIR}/apple-app-site-association" <<EOF
 {
   "applinks": {
-    "apps": [],
     "details": [
       {
-        "appID": "${IOS_APP_ID}",
         "appIDs": ["${IOS_APP_ID}"],
-        "paths": ["/games/*"],
         "components": [
           {
             "/": "/games/*",
@@ -44,11 +41,17 @@ EOF
 
 # Generate Android App Links verification file (/.well-known/assetlinks.json)
 ANDROID_PKG_VAL="${ANDROID_PACKAGE_NAME:-dev.fraha.sudoku}"
+ANDROID_FINGERPRINTS_VAL="${ANDROID_SHA256_CERT_FINGERPRINTS:-}"
+# Public Play App Signing certificate fingerprints for the official Sudoku Shift app.
+# Use them even when an existing production .env has no fingerprints configured.
+if [ -z "$ANDROID_FINGERPRINTS_VAL" ] && [ "$ANDROID_PKG_VAL" = "dev.fraha.sudoku" ]; then
+  ANDROID_FINGERPRINTS_VAL="B2:2C:13:EA:32:DE:BE:AA:DD:ED:CB:32:67:B5:F7:96:48:7F:ED:87:E4:B8:A9:61:CE:4C:2F:CC:8B:83:35:21,57:48:2D:9E:4F:5F:97:92:23:CC:08:66:CC:58:3A:18:3C:CC:2A:D9:79:EC:0E:71:21:9E:8A:34:2F:83:97:EE,1C:51:DE:A0:29:74:50:67:5D:6E:54:36:84:93:17:31:09:12:2B:EB:38:F7:B4:F4:FF:B6:6B:F0:58:BA:44:13"
+fi
 FINGERPRINTS_JSON=""
-if [ -n "${ANDROID_SHA256_CERT_FINGERPRINTS:-}" ]; then
+if [ -n "$ANDROID_FINGERPRINTS_VAL" ]; then
   OLD_IFS="$IFS"
   IFS=","
-  for fp in ${ANDROID_SHA256_CERT_FINGERPRINTS}; do
+  for fp in ${ANDROID_FINGERPRINTS_VAL}; do
     trimmed=$(printf '%s' "$fp" | tr -d '[:space:]')
     if [ -n "$trimmed" ]; then
       if [ -n "$FINGERPRINTS_JSON" ]; then

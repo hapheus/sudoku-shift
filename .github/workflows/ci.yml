@@ -81,6 +81,29 @@ jobs:
           curl -fsS http://127.0.0.1:8000/env-config.js | grep -q "window.__APP_CONFIG__"
           curl -fsS http://127.0.0.1:8081/health >/dev/null
 
+          python3 - <<'PYTHON'
+          import json
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          def association(path):
+              with urlopen(f"http://127.0.0.1:8000/.well-known/{path}") as response:
+                  assert response.status == 200
+                  assert response.headers.get_content_type() == "application/json"
+                  return json.load(response)
+
+          expected = next(line.split("=", 1)[1] for line in Path(".env.prod.example").read_text().splitlines()
+                          if line.startswith("ANDROID_SHA256_CERT_FINGERPRINTS=")).split(",")
+          assert len(expected) == 3
+          android = association("assetlinks.json")[0]["target"]
+          assert android["package_name"] == "dev.fraha.sudoku"
+          assert android["sha256_cert_fingerprints"] == expected
+
+          ios = association("apple-app-site-association")["applinks"]["details"][0]
+          assert ios["appIDs"] == ["83EB97U8C3.dev.fraha.sudoku"]
+          assert any(component.get("/") == "/games/*" for component in ios["components"])
+          PYTHON
+
   e2e-playwright:
     name: Playwright E2E & Accessibility
     runs-on: ubuntu-latest
