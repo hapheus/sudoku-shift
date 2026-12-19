@@ -79,7 +79,12 @@ export function JoinLinkWelcomeDialog({
                         className={`join-welcome-dialog__input${isInvalid ? ' player-name-editor__input--invalid' : ''}`}
                         value={draft}
                         maxLength={MAX_PLAYER_NAME_LENGTH}
+                        autoComplete="nickname"
+                        autoCapitalize="words"
+                        spellCheck={false}
+                        enterKeyHint="go"
                         aria-invalid={isInvalid}
+                        aria-describedby={isInvalid ? 'join-welcome-name-error' : undefined}
                         placeholder={messages.playerNamePlaceholder || 'Enter your name'}
                         onChange={(event) => setDraft(event.target.value)}
                     />
@@ -97,7 +102,7 @@ export function JoinLinkWelcomeDialog({
                     )}
                 </div>
                 {isInvalid && (
-                    <p className="player-name-editor__error" role="alert">
+                    <p id="join-welcome-name-error" className="player-name-editor__error" role="alert">
                         {messages.playerNameInvalid || 'Only letters, numbers, - and _ are allowed.'}
                     </p>
                 )}
