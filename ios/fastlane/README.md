@@ -63,6 +63,14 @@ Build and export a signed App Store IPA locally (without uploading)
 
 Build, bump build number, and upload to TestFlight (Internal Testing)
 
+### ios release_notes
+
+```sh
+[bundle exec] fastlane ios release_notes
+```
+
+Upload localized App Store release notes for the current marketing version
+
 ### ios screenshots
 
 ```sh

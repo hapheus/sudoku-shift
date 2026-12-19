@@ -76,6 +76,13 @@ def write_build_number!(next_build)
   next_build
 end
 
+def localized_release_notes
+  %w[en-US de-DE].to_h do |locale|
+    path = File.expand_path("metadata/#{locale}/release_notes.txt", __dir__)
+    [locale, File.read(path, encoding: "UTF-8").strip]
+  end
+end
+
 def build_xcargs(api_key)
   args = ["-allowProvisioningUpdates"]
   key_filepath = ENV["ASC_KEY_FILEPATH"].to_s.strip
@@ -206,12 +213,16 @@ platform :ios do
 
     has_app_specific_password = !ENV["FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD"].to_s.strip.empty?
     if api_key || has_app_specific_password
+      notes = localized_release_notes
       upload_params = {
         app_identifier: APP_IDENTIFIER,
         ipa: File.join(BUILD_OUTPUT_DIR, "SudokuShift.ipa"),
         skip_waiting_for_build_processing: options[:wait] ? false : true,
-        changelog: options[:changelog] || "TestFlight Build"
+        changelog: options[:changelog] || notes.fetch("en-US")
       }
+      unless options[:changelog]
+        upload_params[:localized_build_info] = notes.transform_values { |note| { whats_new: note } }
+      end
       upload_params[:api_key] = api_key if api_key
 
       upload_to_testflight(**upload_params)
@@ -254,6 +265,24 @@ platform :ios do
         plist.unlink
       end
     end
+  end
+
+  desc "Upload localized App Store release notes for the current marketing version"
+  lane :release_notes do |options|
+    api_key = resolve_asc_api_key
+    params = {
+      app_identifier: APP_IDENTIFIER,
+      platform: "ios",
+      app_version: options[:app_version] || read_marketing_version,
+      release_notes: localized_release_notes,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: options[:force] ? true : false
+    }
+    params[:api_key] = api_key if api_key
+    deliver(**params)
   end
 
   desc "Upload App Store screenshots from ios/fastlane/screenshots"
