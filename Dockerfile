@@ -1,7 +1,7 @@
 # ==============================================================================
 # Stage 1: Build React + Vite Frontend Assets
 # ==============================================================================
-FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS frontend-builder
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS frontend-builder
 
 WORKDIR /app
 
@@ -18,7 +18,7 @@ RUN npm run build
 # ==============================================================================
 # Stage 2: Lightweight Nginx Static Web Runtime
 # ==============================================================================
-FROM nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+FROM nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
 
 LABEL org.opencontainers.image.title="Sudoku Shift" \
       org.opencontainers.image.description="Runnable Sudoku Shift SPA container (Game Off 2026) with real-time Centrifugo WebSocket co-op and spectator mode" \
